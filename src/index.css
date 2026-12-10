@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-emerald-deep: #133329;
+  --color-emerald-muted: #1e4a3b;
+  --color-beige-soft: #f6f1e9;
+  --color-beige-warm: #ebe2d3;
+  --color-white: #ffffff;
+  --color-gold-subtle: #b9975b;
+  --color-gold-bright: #d4b475;
+  --color-ink: #18221e;
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background-color: var(--color-beige-soft);
+    color: var(--color-ink);
+    scroll-behavior: auto; /* Controlled by Lenis */
+  }
+
+  body {
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Custom subtle luxury scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-beige-soft);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(19, 51, 41, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(19, 51, 41, 0.48);
+}
+
+/* Hide scrollbars on horizontal pill rails while preserving scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle luxury glass surfaces */
+.glass-alabaster {
+  background: rgba(246, 241, 233, 0.9);
+  backdrop-filter: blur(10px) saturate(125%);
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
+}
+
+.glass-emerald {
+  background: linear-gradient(155deg, rgba(19, 51, 41, 0.93) 0%, rgba(13, 36, 29, 0.95) 100%);
+  backdrop-filter: blur(10px) saturate(125%);
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
+}
+
+/* Crisp keyboard focus ring */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-gold-subtle);
+  outline-offset: 2px;
+}
+
+#ecommerce-catalogue article {
+  content-visibility: auto;
+  contain-intrinsic-size: 320px;
+}
+
+@keyframes marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-marquee-ltr {
+  display: flex;
+  width: max-content;
+  animation: marquee-ltr 60s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .animate-marquee-ltr,
+.marquee-wrapper:focus-within .animate-marquee-ltr {
+  animation-play-state: paused;
+}
+
+.cinematic-grain {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.12) 0 0.45px, transparent 0.55px),
+    radial-gradient(circle at 70% 65%, rgba(255, 255, 255, 0.08) 0 0.4px, transparent 0.5px);
+  background-size: 3px 3px, 5px 5px;
+  mix-blend-mode: soft-light;
+  animation: cinematic-grain-shift 0.18s steps(2) infinite;
+}
+
+@keyframes cinematic-grain-shift {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-1px, 1px, 0); }
+  50% { transform: translate3d(1px, -1px, 0); }
+  75% { transform: translate3d(1px, 1px, 0); }
+  100% { transform: translate3d(-1px, -1px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 639px) {
+  #ecommerce-catalogue {
+    overflow: hidden;
+  }
+
+  #ecommerce-catalogue h2,
+  #ecommerce-catalogue h3 {
+    text-wrap: balance;
+  }
+
+  #ecommerce-catalogue article {
+    contain-intrinsic-size: 280px;
+  }
+
+  #shop-media-showcase .animate-marquee-ltr {
+    gap: 10px;
+  }
+
+  #shop-media-showcase .animate-marquee-ltr > div {
+    width: min(82vw, 330px);
+  }
+
+  #consultation-enquiry-form input,
+  #consultation-enquiry-form textarea,
+  #consultation-enquiry-form select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  button,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+}

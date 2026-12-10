@@ -1,0 +1,1037 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Camera,
+  CheckCircle2,
+  Film,
+  Maximize2,
+  MessageCircle,
+  Pause,
+  Play,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { shopMediaConfig, type ShopVideoSlot } from '../../config/shopMedia';
+import {
+  showroomConfig,
+  type ProductCategory,
+  type ProductItem,
+  type ZoneId,
+} from '../../config/showroomConfig';
+import { getWhatsAppShareUrl } from '../../services/firestoreShop';
+import { useShowroomStore } from '../../store/useShowroomStore';
+import { ProductCard } from './ProductCard';
+
+interface EcommerceSectionProps {
+  onJumpToZone: (progress: number) => void;
+}
+
+const CATEGORIES: Array<'All' | ProductCategory> = [
+  'All',
+  'Surface Finishes',
+  'Modular Kitchen',
+  'Kitchen Essentials',
+  'Architectural Fixtures',
+  'Lighting',
+  'Textiles & Rugs',
+  'Seating',
+  'Dining',
+  'Tables & Storage',
+  'Decor & Art',
+  'Botanicals',
+];
+
+export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
+  const products = useShowroomStore((s) => s.products);
+  const banners = useShowroomStore((s) => s.banners);
+  const wishlistIds = useShowroomStore((s) => s.wishlistIds);
+  const setSelectedProduct = useShowroomStore((s) => s.setSelectedProduct);
+  const addToCart = useShowroomStore((s) => s.addToCart);
+  const toggleWishlist = useShowroomStore((s) => s.toggleWishlist);
+  const submitEnquiry = useShowroomStore((s) => s.submitEnquiry);
+
+  const [selectedCategory, setSelectedCategory] = useState<'All' | ProductCategory>('All');
+  const [selectedZone, setSelectedZone] = useState<'all' | ZoneId>('all');
+  const [catalogueQuery, setCatalogueQuery] = useState('');
+  const [activeModalVideo, setActiveModalVideo] = useState<ShopVideoSlot | null>(null);
+  const [isVideoMarqueePaused, setIsVideoMarqueePaused] = useState(false);
+  const [isProductMarqueePaused, setIsProductMarqueePaused] = useState(false);
+  const [isVideoSectionVisible, setIsVideoSectionVisible] = useState(false);
+  const videoShowcaseRef = useRef<HTMLDivElement | null>(null);
+  const [lightboxPhoto, setLightboxPhoto] = useState<{
+    url: string;
+    title: string;
+    caption: string;
+  } | null>(null);
+  const [clientRole, setClientRole] = useState<'Homeowner' | 'Interior Designer / Trade'>(
+    'Homeowner'
+  );
+  const [enquirySentId, setEnquirySentId] = useState<string | null>(null);
+  const [isSubmittingEnquiry, setIsSubmittingEnquiry] = useState(false);
+  const [whatsappNotice, setWhatsappNotice] = useState<string | null>(null);
+  const [enquiryForm, setEnquiryForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    deliveryAddress: '',
+    city: '',
+    pincode: '',
+    interest: 'Complete Interior Supply & Finishes',
+    notes: '',
+  });
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: products.length };
+    for (const p of products) {
+      counts[p.category] = (counts[p.category] || 0) + 1;
+    }
+    return counts;
+  }, [products]);
+
+  const filteredProducts = useMemo(() => {
+    const q = catalogueQuery.trim().toLowerCase();
+    return products.filter((p) => {
+      const catMatch = selectedCategory === 'All' || p.category === selectedCategory;
+      const zoneMatch = selectedZone === 'all' || p.zoneId === selectedZone;
+      if (!catMatch || !zoneMatch) return false;
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.material.toLowerCase().includes(q) ||
+        p.sku.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q)
+      );
+    });
+  }, [products, selectedCategory, selectedZone, catalogueQuery]);
+
+  const activeBanner = banners.find((b) => b.active);
+
+  const marqueeVideos = useMemo(
+    () =>
+      shopMediaConfig.videos
+        .filter((v) => Boolean(v.videoUrl) && v.aspect === '16:9')
+        .slice(0, 6),
+    []
+  );
+
+  const marqueeProducts = useMemo(() => {
+    const featured = products.filter((p) => p.featured || p.bestSeller);
+    return (featured.length >= 6 ? featured : products).slice(0, 10);
+  }, [products]);
+
+  useEffect(() => {
+    const el = videoShowcaseRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsVideoSectionVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        setIsVideoSectionVisible(visible);
+      },
+      { rootMargin: '120px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = videoShowcaseRef.current;
+    if (!el) return;
+    const videos = el.querySelectorAll('video');
+    videos.forEach((vid) => {
+      if (isVideoSectionVisible && !isVideoMarqueePaused) {
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
+    });
+  }, [isVideoSectionVisible, isVideoMarqueePaused]);
+
+  useEffect(() => {
+    if (!lightboxPhoto && !activeModalVideo) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxPhoto(null);
+        setActiveModalVideo(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxPhoto, activeModalVideo]);
+
+  const handleJumpToZone = (product: ProductItem) => {
+    const zone = showroomConfig.zones.find((z) => z.id === product.zoneId);
+    if (zone) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => onJumpToZone(zone.focusProgress), 350);
+    }
+  };
+
+  return (
+    <section
+      id="ecommerce-catalogue"
+      className="relative z-20 border-t border-[#133329]/15 bg-[#f6f1e9] text-[#18221e]"
+    >
+      {activeBanner && (
+        <div className="bg-[#133329] px-4 py-3 text-center text-xs text-[#f6f1e9]">
+          <span className="font-medium text-[#d4b475]">{activeBanner.title}</span>
+          <span className="mx-2 text-white/40">•</span>
+          <span className="text-[#ebe2d3]/85">{activeBanner.subtitle}</span>
+        </div>
+      )}
+
+      <div className="mx-auto max-w-7xl px-3 pb-10 pt-8 sm:px-8 sm:py-16 lg:py-20">
+        {/* Hero Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-wrap items-end justify-between gap-5 border-b border-[#133329]/12 pb-6 sm:gap-6 sm:pb-8"
+        >
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#b9975b]/35 bg-[#b9975b]/10 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.24em] text-[#9b7a3d]">
+              <Sparkles className="h-3 w-3" />
+              Complete Interior Design Supply Store
+            </div>
+            <h2 className="mt-3 font-serif text-[2.15rem] leading-[1.02] font-semibold text-[#133329] sm:text-4xl lg:text-5xl">
+              Everything for Interior Designing
+            </h2>
+            <p className="mt-2.5 max-w-2xl text-xs leading-relaxed text-[#18221e]/75 sm:text-sm">
+              Source architectural marble slabs, herringbone oak flooring, fluted walnut wall panels, modular kitchens, lighting, textiles, furniture, and botanicals in one showroom.
+            </p>
+          </div>
+          <div className="flex flex-col items-start gap-2.5 sm:items-end sm:gap-3">
+            <div className="flex flex-wrap gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[#133329] sm:gap-2">
+              <span className="rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 sm:px-3">
+                6 Showroom Zones
+              </span>
+              <span className="rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 sm:px-3">
+                {products.length} Curated SKUs
+              </span>
+              <span className="rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 sm:px-3">
+                Trade &amp; Retail Supply
+              </span>
+            </div>
+            <p className="max-w-xs text-[11px] leading-relaxed text-[#18221e]/60 sm:text-right">
+              {showroomConfig.brand.notice}
+            </p>
+          </div>
+        </motion.div>
+
+        {/* ==================== 4x4 SHOWROOM PHOTO GALLERY ==================== */}
+        <div id="showroom-photo-grid" className="mt-10 sm:mt-14">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-wrap items-end justify-between gap-3 border-b border-[#133329]/12 pb-4"
+          >
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#b9975b]">
+                <Camera className="h-3.5 w-3.5" />
+                Real Showroom Collection
+              </div>
+              <h3 className="mt-1 font-serif text-2xl font-semibold text-[#133329] sm:text-3xl lg:text-4xl">
+                Our Collection
+              </h3>
+            </div>
+            <span className="rounded-full border border-[#133329]/15 bg-white px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-[#133329]/75">
+              Tap Any Photo to Zoom
+            </span>
+          </motion.div>
+
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {shopMediaConfig.galleryPhotos.slice(0, 12).map((photo, idx) => (
+              <motion.button
+                key={photo.id}
+                type="button"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{
+                  duration: 0.38,
+                  delay: (idx % 4) * 0.05,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={{ y: -4 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() =>
+                  setLightboxPhoto({
+                    url: photo.imageUrl,
+                    title: photo.title,
+                    caption: photo.caption,
+                  })
+                }
+                className={`group relative w-full overflow-hidden rounded-2xl border border-[#133329]/12 bg-[#133329] text-left shadow-sm transition-shadow hover:border-[#b9975b] hover:shadow-xl sm:rounded-2xl ${
+                  idx === 0 || idx === 7
+                    ? 'col-span-2 aspect-[16/10] sm:col-span-1 sm:aspect-[4/3]'
+                    : 'aspect-[4/5] sm:aspect-[4/3]'
+                }`}
+              >
+                <img
+                  src={photo.imageUrl}
+                  alt={photo.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover opacity-95 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                <div className="absolute inset-0 border-[5px] border-white/0 transition group-hover:border-white/10" />
+                <Maximize2 className="absolute right-2.5 top-2.5 hidden h-3.5 w-3.5 text-white/85 opacity-0 transition group-hover:opacity-100 sm:block" />
+                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-3">
+                  <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#d4b475] sm:text-[9px]">
+                    {photo.tag}
+                  </div>
+                  <div className="mt-0.5 line-clamp-2 font-serif text-[13px] font-medium leading-tight text-white sm:truncate sm:text-base">
+                    {photo.title}
+                  </div>
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+
+        {/* ==================== SHOP TOUR VIDEOS & REELS (LEFT TO RIGHT) ==================== */}
+        <div
+          id="shop-media-showcase"
+          ref={videoShowcaseRef}
+          className="mt-12 scroll-mt-20 sm:mt-16"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-wrap items-end justify-between gap-3 border-b border-[#133329]/12 pb-4"
+          >
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#b9975b]">
+                <Film className="h-3.5 w-3.5" />
+                Live Showroom Videos • Left to Right
+              </div>
+              <h3 className="mt-1 font-serif text-2xl font-semibold text-[#133329] sm:text-3xl lg:text-4xl">
+                Walkthrough Clips &amp; Closeups
+              </h3>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsVideoMarqueePaused((p) => !p)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#133329]/20 bg-white px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#133329] transition hover:border-[#b9975b]"
+              >
+                {isVideoMarqueePaused ? (
+                  <>
+                    <Play className="h-3 w-3 text-[#b9975b]" />
+                    Resume Scroll
+                  </>
+                ) : (
+                  <>
+                    <Pause className="h-3 w-3 text-[#b9975b]" />
+                    Pause Scroll
+                  </>
+                )}
+              </button>
+              <span className="rounded-full border border-[#133329]/15 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-[#133329]/75">
+                {marqueeVideos.length} Videos Playing
+              </span>
+            </div>
+          </motion.div>
+
+          <div className="marquee-wrapper relative -mx-4 mt-6 overflow-hidden px-4 sm:mx-0 sm:px-0">
+            <div
+              className="animate-marquee-ltr gap-5"
+              style={{
+                animationDuration: '52s',
+                animationPlayState: isVideoMarqueePaused ? 'paused' : undefined,
+              }}
+            >
+              {[...marqueeVideos, ...marqueeVideos].map((vid, idx) => (
+                <div
+                  key={`${vid.id}-${idx}`}
+                  onClick={() => setActiveModalVideo(vid)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveModalVideo(vid);
+                    }
+                  }}
+                  className="group relative w-[310px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#133329]/15 bg-[#133329] text-white shadow-lg transition hover:border-[#d4b475] hover:shadow-2xl sm:w-[440px] lg:w-[520px]"
+                >
+                  <div className="relative aspect-video w-full overflow-hidden bg-black">
+                    <video
+                      src={vid.videoUrl || undefined}
+                      poster={vid.posterUrl}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
+                    <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#d4b475] backdrop-blur-sm">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                      {vid.categoryLabel}
+                    </span>
+                    <span className="pointer-events-none absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-sm transition group-hover:border-[#d4b475] group-hover:bg-[#133329]">
+                      <Maximize2 className="h-3.5 w-3.5 text-[#d4b475]" />
+                    </span>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4">
+                      <h4 className="truncate font-serif text-lg font-medium text-white sm:text-xl">
+                        {vid.title}
+                      </h4>
+                      <p className="mt-0.5 truncate text-[11px] text-[#ebe2d3]/80">
+                        {vid.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* ==================== PRODUCT AUTO-SCROLLER (LEFT TO RIGHT) ==================== */}
+        {marqueeProducts.length > 0 && (
+          <div className="mt-14 sm:mt-20">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-wrap items-end justify-between gap-3 border-b border-[#133329]/12 pb-4"
+            >
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#b9975b]">
+                  Curated Pieces • Live Showcase
+                </div>
+                <h3 className="mt-1 font-serif text-2xl font-semibold text-[#133329] sm:text-3xl lg:text-4xl">
+                  Trending Showroom Products
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsProductMarqueePaused((p) => !p)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#133329]/20 bg-white px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#133329] transition hover:border-[#b9975b]"
+              >
+                {isProductMarqueePaused ? (
+                  <>
+                    <Play className="h-3 w-3 text-[#b9975b]" />
+                    Resume Products
+                  </>
+                ) : (
+                  <>
+                    <Pause className="h-3 w-3 text-[#b9975b]" />
+                    Pause Scroll
+                  </>
+                )}
+              </button>
+            </motion.div>
+
+            <div className="marquee-wrapper relative -mx-4 mt-5 overflow-hidden px-4 sm:mx-0 sm:mt-6 sm:px-0">
+              <div
+                className="animate-marquee-ltr gap-3 sm:gap-5"
+                style={{
+                  animationDuration: '65s',
+                  animationPlayState: isProductMarqueePaused ? 'paused' : undefined,
+                }}
+              >
+                {[...marqueeProducts, ...marqueeProducts].map((product, idx) => (
+                  <ProductCard
+                    key={`${product.id}-marquee-${idx}`}
+                    product={product}
+                    isWished={wishlistIds.includes(product.id)}
+                    onSelect={setSelectedProduct}
+                    onToggleWishlist={toggleWishlist}
+                    onAddToCart={addToCart}
+                    onJumpToZone={handleJumpToZone}
+                    animateInView={false}
+                    className="w-[172px] shrink-0 sm:w-[240px] md:w-[290px]"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 3. COMPLETE INTERIOR SUPPLY CATALOGUE ==================== */}
+        <div className="mt-12 sm:mt-20">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-wrap items-end justify-between gap-4 border-b border-[#133329]/12 pb-5"
+          >
+            <div>
+              <div className="text-[10px] uppercase tracking-[0.22em] text-[#b9975b]">
+                Full Architectural Index
+              </div>
+              <h3 className="mt-1 font-serif text-3xl font-semibold text-[#133329] sm:text-4xl">
+                Interior Supply Catalogue ({filteredProducts.length})
+              </h3>
+            </div>
+            <div className="flex w-full items-center gap-2 rounded-full border border-[#133329]/18 bg-white px-3.5 py-2 shadow-sm transition focus-within:border-[#b9975b] focus-within:shadow-md sm:w-72">
+              <Search className="h-3.5 w-3.5 text-[#b9975b]" />
+              <input
+                type="text"
+                value={catalogueQuery}
+                onChange={(e) => setCatalogueQuery(e.target.value)}
+                placeholder="Filter by name, SKU, or finish..."
+                className="w-full bg-transparent text-xs text-[#18221e] placeholder-[#18221e]/45 focus:outline-none"
+              />
+              {catalogueQuery && (
+                <button
+                  type="button"
+                  onClick={() => setCatalogueQuery('')}
+                  className="text-[10px] font-medium text-[#133329]/60 hover:text-[#133329]"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          </motion.div>
+
+          {/* Zone Filter Rail */}
+          <div className="no-scrollbar mt-4 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+            <button
+              type="button"
+              onClick={() => setSelectedZone('all')}
+              className={`relative shrink-0 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
+                selectedZone === 'all'
+                  ? 'text-white'
+                  : 'border border-[#133329]/12 bg-[#fbf8f3] text-[#133329]/75 hover:border-[#b9975b]'
+              }`}
+            >
+              {selectedZone === 'all' && (
+                <motion.span
+                  layoutId="catalogue-zone-pill"
+                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                  className="absolute inset-0 -z-0 rounded-full bg-[#b9975b] shadow-sm"
+                />
+              )}
+              <span className="relative z-10">All Spaces</span>
+            </button>
+            {showroomConfig.zones.map((z) => {
+              const active = selectedZone === z.id;
+              return (
+                <button
+                  key={z.id}
+                  type="button"
+                  onClick={() => setSelectedZone(z.id)}
+                  className={`relative shrink-0 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
+                    active
+                      ? 'text-white'
+                      : 'border border-[#133329]/12 bg-[#fbf8f3] text-[#133329]/75 hover:border-[#b9975b]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="catalogue-zone-pill"
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      className="absolute inset-0 -z-0 rounded-full bg-[#b9975b] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {z.indexLabel}. {z.title}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+            {CATEGORIES.map((cat) => {
+              const count = categoryCounts[cat] || 0;
+              const active = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`relative shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    active
+                      ? 'text-[#f6f1e9]'
+                      : 'border border-[#133329]/15 bg-white text-[#133329]/80 hover:border-[#b9975b]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="catalogue-category-pill"
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      className="absolute inset-0 -z-0 rounded-full bg-[#133329] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {cat}
+                    <span
+                      className={`ml-1.5 text-[10px] ${
+                        active ? 'text-[#d4b475]' : 'text-[#18221e]/45'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-5 grid grid-cols-3 gap-1.5 sm:mt-8 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {filteredProducts.map((product, idx) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                isWished={wishlistIds.includes(product.id)}
+                onSelect={setSelectedProduct}
+                onToggleWishlist={toggleWishlist}
+                onAddToCart={addToCart}
+                onJumpToZone={handleJumpToZone}
+                index={idx}
+              />
+            ))}
+          </div>
+          {filteredProducts.length === 0 && (
+            <div className="mt-8 rounded-2xl border border-dashed border-[#133329]/20 bg-white/70 py-12 text-center text-sm text-[#18221e]/65">
+              No pieces matched your filter. Try clearing the search or selecting &ldquo;All&rdquo;.
+            </div>
+          )}
+        </div>
+
+        {/* ==================== 3B. ARCHITECTURAL SUPPLY PROMISE ==================== */}
+        <div className="mt-20 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {[
+            {
+              tag: '01 • Material Authenticity',
+              title: 'Curated Stone, Timber & Textiles',
+              copy: 'Inspect real surface finishes, request a custom 5-piece swatch box, and match exact tones before ordering.',
+            },
+            {
+              tag: '02 • Bespoke Millwork',
+              title: 'Modular Kitchens & Architectural Fit-Out',
+              copy: 'Marine-ply cabinetry, honed waterfall islands, soft-close hardware, and coordinated 3000K lighting plans.',
+            },
+            {
+              tag: '03 • Direct Trade Desk',
+              title: 'BOQ Estimation & Site Support',
+              copy: 'Built for homeowners, interior designers, and architects with instant BOQ calculations and WhatsApp quote support.',
+            },
+          ].map((card, i) => (
+            <motion.div
+              key={card.tag}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.45, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -4 }}
+              className="rounded-2xl border border-[#133329]/10 bg-white p-6 shadow-sm transition-shadow hover:border-[#b9975b]/45 hover:shadow-md"
+            >
+              <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#b9975b]">
+                {card.tag}
+              </div>
+              <h4 className="mt-2 font-serif text-xl font-medium text-[#133329]">
+                {card.title}
+              </h4>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#18221e]/70">
+                {card.copy}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* ==================== 4. TRADE & HOMEOWNER CONSULTATION FORM ==================== */}
+        <motion.div
+          id="consultation-enquiry-form"
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.18 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-14 grid grid-cols-1 gap-6 rounded-2xl border border-[#133329]/15 bg-[#133329] p-4 text-[#f6f1e9] sm:mt-24 sm:gap-10 sm:rounded-3xl sm:p-8 lg:grid-cols-2 lg:p-12"
+        >
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.26em] text-[#d4b475]">
+              Trade &amp; Homeowner Supply Desk
+            </div>
+            <h2 className="mt-2 font-serif text-3xl font-medium text-white sm:text-4xl">
+              Request Material Quote or Site Visit
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#ebe2d3]/80">
+              Whether you are an architect sourcing marble slabs and custom millwork or a homeowner furnishing a new residence, submit your room schedule or BOQ below.
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              {(['Homeowner', 'Interior Designer / Trade'] as const).map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => setClientRole(role)}
+                  className={`min-h-10 rounded-full px-2.5 py-2 text-[10px] font-medium leading-tight transition sm:min-h-0 sm:px-3.5 sm:py-1.5 sm:text-xs ${
+                    clientRole === role
+                      ? 'bg-[#d4b475] text-[#133329]'
+                      : 'border border-white/25 text-white/80'
+                  }`}
+                >
+                  {role}
+                </button>
+              ))}
+            </div>
+            <div className="mt-6 space-y-2 text-xs text-[#ebe2d3]/85">
+              <div>Showroom: {showroomConfig.brand.addressPlaceholder}</div>
+              <div>Telephone: {showroomConfig.brand.phonePlaceholder}</div>
+              <div>Email: {showroomConfig.brand.emailPlaceholder}</div>
+            </div>
+            <div className="mt-6 space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const summary = `Hello FLORA HUB Interiors! (${clientRole}) Enquiry for: ${enquiryForm.interest}. ${enquiryForm.notes ? `Notes: ${enquiryForm.notes}` : ''}`;
+                  const url = getWhatsAppShareUrl(summary);
+                  if (url) {
+                    setWhatsappNotice(null);
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                  } else {
+                    setWhatsappNotice(
+                      'Configure VITE_WHATSAPP_NUMBER in .env (e.g. 91XXXXXXXXXX) to enable direct WhatsApp chat.'
+                    );
+                  }
+                }}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#d4b475] bg-[#d4b475]/15 px-4 py-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[#d4b475] transition hover:bg-[#d4b475] hover:text-[#133329] sm:w-auto"
+              >
+                <MessageCircle className="h-4 w-4" />
+                WhatsApp Trade Desk
+              </button>
+              {whatsappNotice && (
+                <p className="text-[11px] text-[#ebe2d3]/80">{whatsappNotice}</p>
+              )}
+            </div>
+          </div>
+
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const phoneDigits = enquiryForm.phone.replace(/\D/g, '');
+              if (phoneDigits.length < 10) {
+                setWhatsappNotice('Please enter a valid 10-digit phone number.');
+                return;
+              }
+              if (enquiryForm.deliveryAddress.trim().length < 8) {
+                setWhatsappNotice('Please enter the complete delivery address.');
+                return;
+              }
+              if (!/^\d{6}$/.test(enquiryForm.pincode.trim())) {
+                setWhatsappNotice('Please enter a valid 6-digit pincode.');
+                return;
+              }
+              setWhatsappNotice(null);
+              setIsSubmittingEnquiry(true);
+              try {
+                const record = await submitEnquiry({
+                  name: enquiryForm.name,
+                  email: enquiryForm.email,
+                  phone: enquiryForm.phone,
+                  deliveryAddress: enquiryForm.deliveryAddress,
+                  city: enquiryForm.city,
+                  pincode: enquiryForm.pincode,
+                  clientRole,
+                  interest: enquiryForm.interest,
+                  notes: enquiryForm.notes,
+                  type: 'quote',
+                });
+                setEnquirySentId(record.id);
+              } finally {
+                setIsSubmittingEnquiry(false);
+              }
+            }}
+            className="space-y-4 rounded-xl bg-white/8 p-3.5 sm:rounded-2xl sm:p-6"
+          >
+            <AnimatePresence mode="wait">
+              {enquirySentId ? (
+                <motion.div
+                  key="enquiry-sent"
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.3 }}
+                  className="flex flex-col items-center justify-center py-10 text-center"
+                >
+                  <CheckCircle2 className="h-10 w-10 text-[#d4b475]" />
+                  <h3 className="mt-3 font-serif text-2xl text-white">
+                    Project Quote Saved ({enquirySentId})
+                  </h3>
+                  <p className="mt-1 text-xs text-[#ebe2d3]/80">
+                    {clientRole} enquiry logged to showroom backend for {enquiryForm.interest}.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setEnquirySentId(null)}
+                    className="mt-4 rounded-full border border-white/25 px-4 py-1.5 text-xs text-white"
+                  >
+                    Send Another Request
+                  </button>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="enquiry-fields"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="space-y-4"
+                >
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <input
+                      required
+                      type="text"
+                      placeholder="Name / Studio Name"
+                      value={enquiryForm.name}
+                      onChange={(e) =>
+                        setEnquiryForm({ ...enquiryForm, name: e.target.value })
+                      }
+                      className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs text-white placeholder-white/50 focus:border-[#d4b475] focus:outline-none"
+                    />
+                    <input
+                      required
+                      type="email"
+                      placeholder="Email Address"
+                      value={enquiryForm.email}
+                      onChange={(e) =>
+                        setEnquiryForm({ ...enquiryForm, email: e.target.value })
+                      }
+                      className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs text-white placeholder-white/50 focus:border-[#d4b475] focus:outline-none"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <input
+                      required
+                      type="tel"
+                      inputMode="numeric"
+                      placeholder="Phone Number"
+                      value={enquiryForm.phone}
+                      onChange={(e) =>
+                        setEnquiryForm({ ...enquiryForm, phone: e.target.value })
+                      }
+                      className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs text-white placeholder-white/50 focus:border-[#d4b475] focus:outline-none"
+                    />
+                    <input
+                      required
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="Pincode"
+                      value={enquiryForm.pincode}
+                      onChange={(e) =>
+                        setEnquiryForm({
+                          ...enquiryForm,
+                          pincode: e.target.value.replace(/\D/g, '').slice(0, 6),
+                        })
+                      }
+                      className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs text-white placeholder-white/50 focus:border-[#d4b475] focus:outline-none"
+                    />
+                  </div>
+                  <textarea
+                    required
+                    rows={2}
+                    placeholder="Full Delivery / Site Address"
+                    value={enquiryForm.deliveryAddress}
+                    onChange={(e) =>
+                      setEnquiryForm({ ...enquiryForm, deliveryAddress: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs text-white placeholder-white/50 focus:border-[#d4b475] focus:outline-none"
+                  />
+                  <input
+                    required
+                    type="text"
+                    placeholder="City"
+                    value={enquiryForm.city}
+                    onChange={(e) =>
+                      setEnquiryForm({ ...enquiryForm, city: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs text-white placeholder-white/50 focus:border-[#d4b475] focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={enquiryForm.interest}
+                    onChange={(e) =>
+                      setEnquiryForm({ ...enquiryForm, interest: e.target.value })
+                    }
+                    placeholder="Project Scope (e.g. Modular Kitchen, Surface Finishes)"
+                    className="w-full rounded-lg border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs text-white placeholder-white/50 focus:border-[#d4b475] focus:outline-none"
+                  />
+                  <textarea
+                    rows={4}
+                    placeholder="Room dimensions, BOQ quantities, marble/wood preferences, or delivery city..."
+                    value={enquiryForm.notes}
+                    onChange={(e) =>
+                      setEnquiryForm({ ...enquiryForm, notes: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs text-white placeholder-white/50 focus:border-[#d4b475] focus:outline-none"
+                  />
+                  <motion.button
+                    type="submit"
+                    disabled={isSubmittingEnquiry}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full rounded-full bg-[#d4b475] py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#133329] transition hover:bg-[#e1c489] disabled:opacity-60"
+                  >
+                    {isSubmittingEnquiry ? 'Saving Request...' : `Request ${clientRole} Quote`}
+                  </motion.button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </form>
+        </motion.div>
+      </div>
+
+      {/* Luxury Footer */}
+      <footer className="border-t border-[#133329]/15 bg-[#ebe2d3]/75 px-4 py-12 text-xs text-[#18221e]/75 sm:px-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="lg:col-span-2">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#133329] font-serif text-xs font-semibold text-[#d4b475]">
+                FH
+              </span>
+              <span className="font-serif text-xl font-semibold tracking-[0.14em] text-[#133329]">
+                {showroomConfig.brand.name}
+              </span>
+            </div>
+            <p className="mt-2.5 max-w-md text-xs leading-relaxed text-[#18221e]/70">
+              {showroomConfig.brand.tagline}
+            </p>
+            <p className="mt-3 text-[11px] text-[#18221e]/55">
+              Complete Interior Design Supply • Photo &amp; Video Showroom Showcase
+            </p>
+          </div>
+
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#b9975b]">
+              Showroom Zones
+            </div>
+            <ul className="mt-3 space-y-1.5">
+              {showroomConfig.zones.map((z) => (
+                <li key={z.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      setTimeout(() => onJumpToZone(z.focusProgress), 350);
+                    }}
+                    className="text-left text-xs text-[#133329]/80 transition hover:text-[#b9975b]"
+                  >
+                    {z.indexLabel}. {z.title}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#b9975b]">
+              Trade &amp; Showroom Desk
+            </div>
+            <div className="mt-3 space-y-1.5 text-xs text-[#18221e]/75">
+              <div>{showroomConfig.brand.addressPlaceholder}</div>
+              <div>{showroomConfig.brand.phonePlaceholder}</div>
+              <div>{showroomConfig.brand.emailPlaceholder}</div>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      <AnimatePresence>
+        {activeModalVideo && activeModalVideo.videoUrl && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setActiveModalVideo(null)}
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-3 backdrop-blur-md sm:p-6"
+          >
+            <button
+              type="button"
+              aria-label="Close video player"
+              onClick={() => setActiveModalVideo(null)}
+              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 sm:right-6 sm:top-6"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#133329] shadow-2xl"
+            >
+              <video
+                src={activeModalVideo.videoUrl}
+                poster={activeModalVideo.posterUrl}
+                controls
+                autoPlay
+                playsInline
+                className="aspect-video max-h-[72dvh] w-full bg-black object-contain"
+              />
+              <div className="px-4 py-3 text-[#f6f1e9] sm:px-5 sm:py-3.5">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d4b475]">
+                  {activeModalVideo.categoryLabel}
+                </div>
+                <div className="mt-0.5 font-serif text-lg font-medium text-white sm:text-xl">
+                  {activeModalVideo.title}
+                </div>
+                <div className="mt-0.5 text-xs text-[#ebe2d3]/80">
+                  {activeModalVideo.subtitle}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {lightboxPhoto && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxPhoto(null)}
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-3 backdrop-blur-md sm:p-6"
+          >
+            <button
+              type="button"
+              aria-label="Close photo preview"
+              onClick={() => setLightboxPhoto(null)}
+              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 sm:right-6 sm:top-6"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#133329] shadow-2xl"
+            >
+              <img
+                src={lightboxPhoto.url}
+                alt={lightboxPhoto.title}
+                className="max-h-[70dvh] w-full bg-black object-contain sm:max-h-[76vh]"
+              />
+              <div className="px-4 py-3 text-[#f6f1e9] sm:px-5 sm:py-3.5">
+                <div className="font-serif text-lg font-medium text-white sm:text-xl">
+                  {lightboxPhoto.title}
+                </div>
+                <div className="mt-0.5 text-xs text-[#ebe2d3]/80">
+                  {lightboxPhoto.caption}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}

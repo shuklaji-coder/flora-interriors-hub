@@ -1,0 +1,410 @@
+import {
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+  type Unsubscribe,
+} from 'firebase/firestore';
+import {
+  getDownloadURL,
+  ref,
+  uploadBytesResumable,
+} from 'firebase/storage';
+import type { ProductItem } from '../config/showroomConfig';
+import { db, storage } from '../lib/firebase';
+
+export interface BannerRecord {
+  id: string;
+  title: string;
+  subtitle: string;
+  active: boolean;
+}
+
+export interface CloudCartItemRef {
+  productId: string;
+  quantity: number;
+}
+
+export type OrderStatus =
+  | 'Payment Pending'
+  | 'Payment Verified'
+  | 'Confirmed'
+  | 'In Fabrication'
+  | 'Out for Delivery'
+  | 'Dispatched'
+  | 'Delivered'
+  | 'Cancelled'
+  | 'Confirmed (Placeholder)'
+  | 'In Fabrication (Placeholder)';
+
+export interface CloudOrderPayload {
+  id: string;
+  userId?: string | null;
+  customerEmail: string;
+  customerName?: string;
+  customerPhone?: string;
+  deliveryAddress?: string;
+  deliveryCity?: string;
+  deliveryPincode?: string;
+  items: Array<{ product: ProductItem; quantity: number }>;
+  couponCode?: string;
+  subtotalValue: number;
+  discountValue: number;
+  totalValue: number;
+  paymentProvider: 'cod' | 'razorpay';
+  paymentId?: string;
+  gatewayOrderId?: string;
+  status: OrderStatus;
+  createdAt: string;
+  createdAtMs: number;
+}
+
+export type EnquiryStatus = 'New' | 'Quoted' | 'Scheduled' | 'Closed';
+
+export interface EnquiryRecord {
+  id: string;
+  userId?: string | null;
+  name: string;
+  email: string;
+  phone?: string;
+  deliveryAddress?: string;
+  city?: string;
+  pincode?: string;
+  clientRole: 'Homeowner' | 'Interior Designer / Trade';
+  interest: string;
+  notes: string;
+  swatches?: string[];
+  type: 'quote' | 'swatch-box';
+  status: EnquiryStatus;
+  createdAt: string;
+  createdAtMs: number;
+}
+
+function stripUndefined<T extends Record<string, unknown>>(obj: T): T {
+  const clean: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(obj)) {
+    if (val !== undefined) {
+      clean[key] = val;
+    }
+  }
+  return clean as T;
+}
+
+export function getWhatsAppShareUrl(message: string): string | null {
+  const raw = import.meta.env.VITE_WHATSAPP_NUMBER || '';
+  const digits = raw.replace(/[^\d]/g, '');
+  if (!digits) return null;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}
+
+// ==================== STORAGE IMAGE UPLOAD ====================
+
+export function uploadShowroomImage(
+  file: File,
+  folder: 'products' | 'banners' | 'showroom',
+  onProgress?: (percent: number) => void
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!storage) {
+      reject(new Error('Firebase Storage is not initialized.'));
+      return;
+    }
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const storageRef = ref(
+      storage,
+      `showroom-uploads/${folder}/${Date.now()}_${safeName}`
+    );
+    const task = uploadBytesResumable(storageRef, file, {
+      contentType: file.type || 'image/jpeg',
+    });
+
+    task.on(
+      'state_changed',
+      (snap) => {
+        if (onProgress && snap.totalBytes > 0) {
+          onProgress(Math.round((snap.bytesTransferred / snap.totalBytes) * 100));
+        }
+      },
+      (err) => reject(err),
+      async () => {
+        try {
+          const url = await getDownloadURL(task.snapshot.ref);
+          resolve(url);
+        } catch (err) {
+          reject(err);
+        }
+      }
+    );
+  });
+}
+
+// ==================== PRODUCTS & BANNERS CATALOG ====================
+
+export function subscribeCatalogFromFirestore(
+  onProducts: (items: ProductItem[]) => void,
+  onBanners: (banners: BannerRecord[]) => void,
+  onStatus?: (ready: boolean, note?: string) => void
+): Unsubscribe {
+  if (!db) {
+    onStatus?.(false, 'Firestore unavailable; using local catalog');
+    return () => {};
+  }
+
+  const unsubProducts = onSnapshot(
+    collection(db, 'products'),
+    (snap) => {
+      if (!snap.empty) {
+        const loaded = snap.docs
+          .map((d) => d.data() as ProductItem)
+          .filter((p) => Boolean(p?.id && p?.name));
+        if (loaded.length > 0) {
+          onProducts(loaded);
+        }
+      }
+      onStatus?.(true);
+    },
+    (err) => {
+      onStatus?.(false, err.message);
+    }
+  );
+
+  const unsubBanners = onSnapshot(
+    collection(db, 'banners'),
+    (snap) => {
+      if (!snap.empty) {
+        const loaded = snap.docs
+          .map((d) => d.data() as BannerRecord)
+          .filter((b) => Boolean(b?.id && b?.title));
+        if (loaded.length > 0) {
+          onBanners(loaded);
+        }
+      }
+    },
+    () => {
+      // Fall back silently to local banners if rules restrict read
+    }
+  );
+
+  return () => {
+    unsubProducts();
+    unsubBanners();
+  };
+}
+
+export async function seedCatalogToFirestore(
+  products: ProductItem[],
+  banners: BannerRecord[]
+): Promise<void> {
+  if (!db) throw new Error('Firestore not initialized');
+  const batch = writeBatch(db);
+  for (const product of products) {
+    batch.set(
+      doc(db, 'products', product.id),
+      stripUndefined({
+        ...product,
+        updatedAt: serverTimestamp(),
+      }),
+      { merge: true }
+    );
+  }
+  for (const banner of banners) {
+    batch.set(
+      doc(db, 'banners', banner.id),
+      stripUndefined({
+        ...banner,
+        updatedAt: serverTimestamp(),
+      }),
+      { merge: true }
+    );
+  }
+  await batch.commit();
+}
+
+export async function upsertProductInFirestore(product: ProductItem): Promise<void> {
+  if (!db) return;
+  await setDoc(
+    doc(db, 'products', product.id),
+    stripUndefined({
+      ...product,
+      updatedAt: serverTimestamp(),
+    }),
+    { merge: true }
+  );
+}
+
+export async function deleteProductInFirestore(productId: string): Promise<void> {
+  if (!db) return;
+  await deleteDoc(doc(db, 'products', productId));
+}
+
+export async function upsertBannerInFirestore(banner: BannerRecord): Promise<void> {
+  if (!db) return;
+  await setDoc(
+    doc(db, 'banners', banner.id),
+    stripUndefined({
+      ...banner,
+      updatedAt: serverTimestamp(),
+    }),
+    { merge: true }
+  );
+}
+
+export async function deleteBannerInFirestore(bannerId: string): Promise<void> {
+  if (!db) return;
+  await deleteDoc(doc(db, 'banners', bannerId));
+}
+
+// ==================== USER CART & WISHLIST SYNC ====================
+
+export function subscribeUserBagAndWishlist(
+  uid: string,
+  onSync: (data: { items: CloudCartItemRef[]; wishlistIds: string[] }) => void
+): Unsubscribe {
+  if (!db || !uid) return () => {};
+  return onSnapshot(
+    doc(db, 'users', uid),
+    (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data() as {
+        cartItems?: CloudCartItemRef[];
+        wishlistIds?: string[];
+      };
+      onSync({
+        items: Array.isArray(data.cartItems) ? data.cartItems : [],
+        wishlistIds: Array.isArray(data.wishlistIds) ? data.wishlistIds : [],
+      });
+    },
+    () => {
+      // Keep local state if Firestore rules or offline block read
+    }
+  );
+}
+
+export async function saveUserBagAndWishlist(
+  uid: string,
+  cartItems: CloudCartItemRef[],
+  wishlistIds: string[]
+): Promise<void> {
+  if (!db || !uid) return;
+  await setDoc(
+    doc(db, 'users', uid),
+    {
+      cartItems,
+      wishlistIds,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
+}
+
+// ==================== ORDERS COLLECTION ====================
+
+export async function createOrderInFirestore(
+  order: CloudOrderPayload
+): Promise<void> {
+  if (!db) return;
+  await setDoc(
+    doc(db, 'orders', order.id),
+    stripUndefined({
+      ...order,
+      items: order.items.map((entry) => ({
+        quantity: entry.quantity,
+        product: stripUndefined({ ...entry.product }),
+      })),
+      createdAtServer: serverTimestamp(),
+    })
+  );
+}
+
+export function subscribeOrdersFromFirestore(
+  uid: string | undefined,
+  isAdmin: boolean,
+  onOrders: (orders: CloudOrderPayload[]) => void
+): Unsubscribe {
+  if (!db || (!uid && !isAdmin)) return () => {};
+
+  const ordersCol = collection(db, 'orders');
+  const q = isAdmin
+    ? query(ordersCol, orderBy('createdAtMs', 'desc'))
+    : query(
+        ordersCol,
+        where('userId', '==', uid),
+        orderBy('createdAtMs', 'desc')
+      );
+
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => d.data() as CloudOrderPayload);
+      onOrders(list);
+    },
+    () => {
+      // Fallback gracefully if composite index or rules not deployed yet
+    }
+  );
+}
+
+export async function updateOrderStatusInFirestore(
+  orderId: string,
+  status: OrderStatus
+): Promise<void> {
+  if (!db) return;
+  await updateDoc(doc(db, 'orders', orderId), {
+    status,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+// ==================== ENQUIRIES COLLECTION ====================
+
+export async function createEnquiryInFirestore(
+  enquiry: EnquiryRecord
+): Promise<void> {
+  if (!db) return;
+  await setDoc(
+    doc(db, 'enquiries', enquiry.id),
+    stripUndefined({
+      ...enquiry,
+      createdAtServer: serverTimestamp(),
+    })
+  );
+}
+
+export function subscribeEnquiriesFromFirestore(
+  isAdmin: boolean,
+  onEnquiries: (enquiries: EnquiryRecord[]) => void
+): Unsubscribe {
+  if (!db || !isAdmin) return () => {};
+  const q = query(
+    collection(db, 'enquiries'),
+    orderBy('createdAtMs', 'desc')
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => d.data() as EnquiryRecord);
+      onEnquiries(list);
+    },
+    () => {
+      // Ignore permission issues gracefully
+    }
+  );
+}
+
+export async function updateEnquiryStatusInFirestore(
+  enquiryId: string,
+  status: EnquiryStatus
+): Promise<void> {
+  if (!db) return;
+  await updateDoc(doc(db, 'enquiries', enquiryId), {
+    status,
+    updatedAt: serverTimestamp(),
+  });
+}

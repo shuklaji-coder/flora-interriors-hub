@@ -56,6 +56,7 @@ export function PhotorealShowroomCanvas() {
   const setSceneReady = useShowroomStore((s) => s.setSceneReady);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const imagesRef = useRef<(HTMLImageElement | null)[]>(
     Array.from({ length: SCENE_URLS.length }, () => null)
   );
@@ -133,13 +134,36 @@ export function PhotorealShowroomCanvas() {
     setActiveVideoIndex(0);
 
     const timer = window.setInterval(() => {
-      if (useShowroomStore.getState().inEcommerceView) return;
+      if (
+        document.visibilityState !== 'visible' ||
+        useShowroomStore.getState().inEcommerceView
+      ) {
+        return;
+      }
       slideIndex = (slideIndex + 1) % HOME_VIDEOS.length;
       setActiveVideoIndex(slideIndex);
     }, 2000);
 
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const syncHeroVideoPlayback = () => {
+      const video = heroVideoRef.current;
+      if (!video) return;
+
+      if (inEcommerceView || document.visibilityState !== 'visible') {
+        video.pause();
+        return;
+      }
+
+      video.play().catch(() => {});
+    };
+
+    syncHeroVideoPlayback();
+    document.addEventListener('visibilitychange', syncHeroVideoPlayback);
+    return () => document.removeEventListener('visibilitychange', syncHeroVideoPlayback);
+  }, [activeVideoIndex, inEcommerceView]);
 
   // Register viewport capturer for AI Studio
   useEffect(() => {
@@ -348,12 +372,13 @@ export function PhotorealShowroomCanvas() {
         {activeVideoIndex !== null && HOME_VIDEOS[activeVideoIndex]?.videoUrl && (
           <motion.video
             key={HOME_VIDEOS[activeVideoIndex].id}
+            ref={heroVideoRef}
             src={HOME_VIDEOS[activeVideoIndex].videoUrl || undefined}
             poster={HOME_VIDEOS[activeVideoIndex].posterUrl}
-            autoPlay
             muted
             loop
             playsInline
+            preload="metadata"
             initial={{ opacity: 0, scale: 1.025 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.015 }}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Camera,
@@ -61,8 +61,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   const [isVideoMarqueePaused, setIsVideoMarqueePaused] = useState(false);
   const [isProductMarqueePaused, setIsProductMarqueePaused] = useState(false);
   const [isGalleryMarqueePaused, setIsGalleryMarqueePaused] = useState(false);
-  const [isVideoSectionVisible, setIsVideoSectionVisible] = useState(false);
-  const videoShowcaseRef = useRef<HTMLDivElement | null>(null);
   const [lightboxPhoto, setLightboxPhoto] = useState<{
     url: string;
     title: string;
@@ -127,36 +125,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
     const featured = products.filter((p) => p.featured || p.bestSeller);
     return (featured.length >= 6 ? featured : products).slice(0, 10);
   }, [products]);
-
-  useEffect(() => {
-    const el = videoShowcaseRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setIsVideoSectionVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.some((entry) => entry.isIntersecting);
-        setIsVideoSectionVisible(visible);
-      },
-      { rootMargin: '120px 0px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const el = videoShowcaseRef.current;
-    if (!el) return;
-    const videos = el.querySelectorAll('video');
-    videos.forEach((vid) => {
-      if (isVideoSectionVisible && !isVideoMarqueePaused) {
-        vid.play().catch(() => {});
-      } else {
-        vid.pause();
-      }
-    });
-  }, [isVideoSectionVisible, isVideoMarqueePaused]);
 
   useEffect(() => {
     if (!lightboxPhoto && !activeModalVideo) return;
@@ -321,7 +289,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
         {/* ==================== SHOP TOUR VIDEOS & REELS (LEFT TO RIGHT) ==================== */}
         <div
           id="shop-media-showcase"
-          ref={videoShowcaseRef}
           className="mt-12 scroll-mt-20 sm:mt-16"
         >
           <motion.div
@@ -359,7 +326,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                 )}
               </button>
               <span className="rounded-full border border-[#133329]/15 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-[#133329]/75">
-                {marqueeVideos.length} Videos Playing
+                Tap a Clip to Watch
               </span>
             </div>
           </motion.div>
@@ -390,11 +357,9 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                     <video
                       src={vid.videoUrl || undefined}
                       poster={vid.posterUrl}
-                      autoPlay
                       muted
-                      loop
                       playsInline
-                      preload="metadata"
+                      preload="none"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />

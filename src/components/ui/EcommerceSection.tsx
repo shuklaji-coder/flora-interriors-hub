@@ -4,9 +4,12 @@ import {
   Camera,
   CheckCircle2,
   Film,
+  Mail,
+  MapPin,
   Maximize2,
   MessageCircle,
   Pause,
+  Phone,
   Play,
   Search,
   Sparkles,
@@ -57,6 +60,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   const [activeModalVideo, setActiveModalVideo] = useState<ShopVideoSlot | null>(null);
   const [isVideoMarqueePaused, setIsVideoMarqueePaused] = useState(false);
   const [isProductMarqueePaused, setIsProductMarqueePaused] = useState(false);
+  const [isGalleryMarqueePaused, setIsGalleryMarqueePaused] = useState(false);
   const [isVideoSectionVisible, setIsVideoSectionVisible] = useState(false);
   const videoShowcaseRef = useRef<HTMLDivElement | null>(null);
   const [lightboxPhoto, setLightboxPhoto] = useState<{
@@ -106,6 +110,10 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   }, [products, selectedCategory, selectedZone, catalogueQuery]);
 
   const activeBanner = banners.find((b) => b.active);
+  const galleryPhotos = shopMediaConfig.galleryPhotos.slice(0, 12);
+  const showroomMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    showroomConfig.brand.address
+  )}`;
 
   const marqueeVideos = useMemo(
     () =>
@@ -222,7 +230,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
           </div>
         </motion.div>
 
-        {/* ==================== 4x4 SHOWROOM PHOTO GALLERY ==================== */}
+        {/* ==================== SHOWROOM PHOTO MARQUEE ==================== */}
         <div id="showroom-photo-grid" className="mt-10 sm:mt-14">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -240,58 +248,73 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                 Our Collection
               </h3>
             </div>
-            <span className="rounded-full border border-[#133329]/15 bg-white px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-[#133329]/75">
-              Tap Any Photo to Zoom
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsGalleryMarqueePaused((paused) => !paused)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#133329]/20 bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#133329] transition hover:border-[#b9975b]"
+              >
+                {isGalleryMarqueePaused ? (
+                  <>
+                    <Play className="h-3 w-3 text-[#b9975b]" />
+                    Resume
+                  </>
+                ) : (
+                  <>
+                    <Pause className="h-3 w-3 text-[#b9975b]" />
+                    Pause
+                  </>
+                )}
+              </button>
+              <span className="rounded-full border border-[#133329]/15 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-[#133329]/75">
+                Tap Any Photo to Zoom
+              </span>
+            </div>
           </motion.div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {shopMediaConfig.galleryPhotos.slice(0, 12).map((photo, idx) => (
-              <motion.button
-                key={photo.id}
-                type="button"
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{
-                  duration: 0.38,
-                  delay: (idx % 4) * 0.05,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                whileHover={{ y: -4 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() =>
-                  setLightboxPhoto({
-                    url: photo.imageUrl,
-                    title: photo.title,
-                    caption: photo.caption,
-                  })
-                }
-                className={`group relative w-full overflow-hidden rounded-2xl border border-[#133329]/12 bg-[#133329] text-left shadow-sm transition-shadow hover:border-[#b9975b] hover:shadow-xl sm:rounded-2xl ${
-                  idx === 0 || idx === 7
-                    ? 'col-span-2 aspect-[16/10] sm:col-span-1 sm:aspect-[4/3]'
-                    : 'aspect-[4/5] sm:aspect-[4/3]'
-                }`}
-              >
-                <img
-                  src={photo.imageUrl}
-                  alt={photo.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover opacity-95 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                <div className="absolute inset-0 border-[5px] border-white/0 transition group-hover:border-white/10" />
-                <Maximize2 className="absolute right-2.5 top-2.5 hidden h-3.5 w-3.5 text-white/85 opacity-0 transition group-hover:opacity-100 sm:block" />
-                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-3">
-                  <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#d4b475] sm:text-[9px]">
-                    {photo.tag}
+          <div className="marquee-wrapper relative -mx-4 mt-4 overflow-hidden px-4 sm:mx-0 sm:mt-5 sm:px-0">
+            <div
+              className="animate-marquee-ltr gap-2.5 sm:gap-4"
+              style={{
+                animationDuration: '48s',
+                animationPlayState: isGalleryMarqueePaused ? 'paused' : undefined,
+              }}
+            >
+              {[...galleryPhotos, ...galleryPhotos].map((photo, idx) => (
+                <motion.button
+                  key={`${photo.id}-${idx}`}
+                  type="button"
+                  whileHover={{ y: -4 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() =>
+                    setLightboxPhoto({
+                      url: photo.imageUrl,
+                      title: photo.title,
+                      caption: photo.caption,
+                    })
+                  }
+                  className="group relative aspect-[16/11] w-[220px] shrink-0 overflow-hidden rounded-xl border border-[#133329]/12 bg-[#133329] text-left shadow-sm transition-shadow hover:border-[#b9975b] hover:shadow-xl sm:w-[300px] sm:rounded-2xl"
+                >
+                  <img
+                    src={photo.imageUrl}
+                    alt={photo.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover opacity-95 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 border-[5px] border-white/0 transition group-hover:border-white/10" />
+                  <Maximize2 className="absolute right-2.5 top-2.5 hidden h-3.5 w-3.5 text-white/85 opacity-0 transition group-hover:opacity-100 sm:block" />
+                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-3">
+                    <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#d4b475] sm:text-[9px]">
+                      {photo.tag}
+                    </div>
+                    <div className="mt-0.5 line-clamp-2 font-serif text-[13px] font-medium leading-tight text-white sm:truncate sm:text-base">
+                      {photo.title}
+                    </div>
                   </div>
-                  <div className="mt-0.5 line-clamp-2 font-serif text-[13px] font-medium leading-tight text-white sm:truncate sm:text-base">
-                    {photo.title}
-                  </div>
-                </div>
-              </motion.button>
-            ))}
+                </motion.button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -681,9 +704,29 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
               ))}
             </div>
             <div className="mt-6 space-y-2 text-xs text-[#ebe2d3]/85">
-              <div>Showroom: {showroomConfig.brand.addressPlaceholder}</div>
-              <div>Telephone: {showroomConfig.brand.phonePlaceholder}</div>
-              <div>Email: {showroomConfig.brand.emailPlaceholder}</div>
+              <a
+                href={showroomMapUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-start gap-2 transition hover:text-[#d4b475]"
+              >
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#d4b475]" />
+                <span>Showroom: {showroomConfig.brand.address}</span>
+              </a>
+              <a
+                href={`tel:${showroomConfig.brand.phone}`}
+                className="flex items-center gap-2 transition hover:text-[#d4b475]"
+              >
+                <Phone className="h-4 w-4 shrink-0 text-[#d4b475]" />
+                <span>Telephone: {showroomConfig.brand.phone}</span>
+              </a>
+              <a
+                href={`mailto:${showroomConfig.brand.email}`}
+                className="flex items-center gap-2 transition hover:text-[#d4b475]"
+              >
+                <Mail className="h-4 w-4 shrink-0 text-[#d4b475]" />
+                <span>Email: {showroomConfig.brand.email}</span>
+              </a>
             </div>
             <div className="mt-6 space-y-2">
               <button
@@ -888,7 +931,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
 
       {/* Luxury Footer */}
       <footer className="border-t border-[#133329]/15 bg-[#ebe2d3]/75 px-4 py-12 text-xs text-[#18221e]/75 sm:px-8">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#133329] font-serif text-xs font-semibold text-[#d4b475]">
@@ -930,12 +973,43 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
 
           <div>
             <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#b9975b]">
+              Products &amp; Services
+            </div>
+            <ul className="mt-3 space-y-1.5">
+              {showroomConfig.brand.services.map((service) => (
+                <li key={service}>{service}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#b9975b]">
               Trade &amp; Showroom Desk
             </div>
             <div className="mt-3 space-y-1.5 text-xs text-[#18221e]/75">
-              <div>{showroomConfig.brand.addressPlaceholder}</div>
-              <div>{showroomConfig.brand.phonePlaceholder}</div>
-              <div>{showroomConfig.brand.emailPlaceholder}</div>
+              <a
+                href={showroomMapUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-start gap-1.5 transition hover:text-[#b9975b]"
+              >
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>{showroomConfig.brand.address}</span>
+              </a>
+              <a
+                href={`tel:${showroomConfig.brand.phone}`}
+                className="flex items-center gap-1.5 transition hover:text-[#b9975b]"
+              >
+                <Phone className="h-3.5 w-3.5 shrink-0" />
+                <span>{showroomConfig.brand.phone}</span>
+              </a>
+              <a
+                href={`mailto:${showroomConfig.brand.email}`}
+                className="flex items-center gap-1.5 transition hover:text-[#b9975b]"
+              >
+                <Mail className="h-3.5 w-3.5 shrink-0" />
+                <span className="break-all">{showroomConfig.brand.email}</span>
+              </a>
             </div>
           </div>
         </div>

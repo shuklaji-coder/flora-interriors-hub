@@ -12,6 +12,7 @@ import { useScrollCameraSync } from './hooks/useScrollCameraSync';
 import { useShowroomStore } from './store/useShowroomStore';
 import { PhotorealShowroomCanvas } from './components/scene/PhotorealShowroomCanvas';
 import { Navbar } from './components/ui/Navbar';
+import { CheckoutPage } from './components/ui/CheckoutPage';
 import { ProductQuickView } from './components/ui/ProductQuickView';
 import { QualityControls } from './components/ui/QualityControls';
 import { Fallback2DView } from './components/ui/Fallback2DView';
@@ -147,6 +148,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-[#f6f1e9] text-[#18221e]">
       <Navbar onJumpToProgress={scrollToProgress} />
+      <CheckoutPage />
 
       {/* Initial Showroom Loading Curtain */}
       <AnimatePresence>

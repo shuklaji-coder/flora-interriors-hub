@@ -4,7 +4,6 @@ import { jsPDF } from 'jspdf';
 import {
   ArrowRight,
   CheckCircle2,
-  CreditCard,
   Download,
   Heart,
   Minus,
@@ -20,26 +19,6 @@ import { showroomConfig } from '../../config/showroomConfig';
 import { useShowroomStore, type OrderRecord } from '../../store/useShowroomStore';
 import { ProductThumbnail } from './ProductThumbnail';
 
-interface RazorpayWindow extends Window {
-  Razorpay?: new (options: Record<string, unknown>) => {
-    open: () => void;
-    on: (event: string, cb: () => void) => void;
-  };
-}
-
-function loadRazorpayCheckoutScript(): Promise<boolean> {
-  if (typeof window === 'undefined') return Promise.resolve(false);
-  if ((window as RazorpayWindow).Razorpay) return Promise.resolve(true);
-  return new Promise((resolve) => {
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-}
-
 interface NavbarProps {
   onJumpToProgress: (progress: number) => void;
 }
@@ -47,18 +26,6 @@ interface NavbarProps {
 export function Navbar({ onJumpToProgress }: NavbarProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartTab, setCartTab] = useState<'bag' | 'orders'>('bag');
-  const [couponInput, setCouponInput] = useState('');
-  const [couponMessage, setCouponMessage] = useState<string | null>(null);
-  const [checkoutName, setCheckoutName] = useState('');
-  const [checkoutEmail, setCheckoutEmail] = useState('');
-  const [checkoutPhone, setCheckoutPhone] = useState('');
-  const [checkoutAddress, setCheckoutAddress] = useState('');
-  const [checkoutCity, setCheckoutCity] = useState('');
-  const [checkoutPincode, setCheckoutPincode] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'razorpay'>('cod');
-  const [razorpayAvailable, setRazorpayAvailable] = useState(false);
-  const [isPaying, setIsPaying] = useState(false);
-  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [lastOrderId, setLastOrderId] = useState<string | null>(null);
   const [completedOrder, setCompletedOrder] = useState<OrderRecord | null>(null);
   const [flyingItem, setFlyingItem] = useState<{
@@ -77,7 +44,6 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
   const orders = useShowroomStore((s) => s.orders);
   const coupons = useShowroomStore((s) => s.coupons);
   const appliedCoupon = useShowroomStore((s) => s.appliedCoupon);
-  const userEmail = useShowroomStore((s) => s.userEmail);
   const userProfile = useShowroomStore((s) => s.userProfile);
   const isAdminAuthorized = useShowroomStore((s) => s.isAdminAuthorized);
   const isCartOpen = useShowroomStore((s) => s.isCartOpen);
@@ -86,6 +52,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
   const searchQuery = useShowroomStore((s) => s.searchQuery);
 
   const setCartOpen = useShowroomStore((s) => s.setCartOpen);
+  const setCheckoutOpen = useShowroomStore((s) => s.setCheckoutOpen);
   const setWishlistOpen = useShowroomStore((s) => s.setWishlistOpen);
   const setAiStudioOpen = useShowroomStore((s) => s.setAiStudioOpen);
   const openAuthModal = useShowroomStore((s) => s.openAuthModal);
@@ -95,23 +62,17 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
   const updateCartQuantity = useShowroomStore((s) => s.updateCartQuantity);
   const removeFromCart = useShowroomStore((s) => s.removeFromCart);
   const toggleWishlist = useShowroomStore((s) => s.toggleWishlist);
-  const applyCoupon = useShowroomStore((s) => s.applyCoupon);
-  const placeVerifiedOrder = useShowroomStore((s) => s.placeVerifiedOrder);
 
   useEffect(() => {
-    if (userProfile?.name && !checkoutName) {
-      setCheckoutName(userProfile.name);
-    }
-    if (userEmail && !checkoutEmail) {
-      setCheckoutEmail(userEmail);
-    }
-  }, [userProfile, userEmail, checkoutName, checkoutEmail]);
-
-  useEffect(() => {
-    fetch('/api/payments/status')
-      .then((res) => res.json())
-      .then((data: { configured?: boolean }) => setRazorpayAvailable(Boolean(data.configured)))
-      .catch(() => setRazorpayAvailable(false));
+    const handleOrderCompleted = (event: Event) => {
+      const order = (event as CustomEvent<OrderRecord>).detail;
+      if (!order) return;
+      setLastOrderId(order.id);
+      setCompletedOrder(order);
+      setCartTab('orders');
+    };
+    window.addEventListener('flora:order-completed', handleOrderCompleted);
+    return () => window.removeEventListener('flora:order-completed', handleOrderCompleted);
   }, []);
 
   useEffect(() => {
@@ -353,178 +314,6 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
     doc.text('Thank you for choosing our showroom', pageWidth - 18, pageHeight - 10, { align: 'right' });
 
     doc.save(`Flora-Hub-Bill-${order.id}.pdf`);
-  };
-
-  const handleCheckout = async () => {
-    if (!userProfile) {
-      setCheckoutError('Please sign in to place an order.');
-      setCartOpen(false);
-      openAuthModal('login');
-      return;
-    }
-    if (subtotalValue <= 0) {
-      setCheckoutError(
-        'This showroom catalogue currently has placeholder prices. Use WhatsApp or the quote enquiry form instead of payment.'
-      );
-      return;
-    }
-    const email = checkoutEmail.trim() || userEmail;
-    if (!email || !email.includes('@')) {
-      setCheckoutError('Please enter your email or sign in first.');
-      return;
-    }
-    if (checkoutName.trim().length < 2) {
-      setCheckoutError('Please enter the customer name.');
-      return;
-    }
-    const phoneDigits = checkoutPhone.replace(/\D/g, '');
-    if (phoneDigits.length < 10) {
-      setCheckoutError('Please enter a valid 10-digit phone number.');
-      return;
-    }
-    if (checkoutAddress.trim().length < 8) {
-      setCheckoutError('Please enter the complete delivery address.');
-      return;
-    }
-    if (checkoutCity.trim().length < 2) {
-      setCheckoutError('Please enter your city.');
-      return;
-    }
-    if (!/^\d{6}$/.test(checkoutPincode.trim())) {
-      setCheckoutError('Please enter a valid 6-digit pincode.');
-      return;
-    }
-
-    setCheckoutError(null);
-
-    if (paymentMethod === 'cod') {
-      setIsPaying(true);
-      try {
-        const saved = await placeVerifiedOrder({
-          customerEmail: email,
-          customerName: checkoutName.trim() || userProfile?.name,
-          customerPhone: checkoutPhone.trim(),
-          deliveryAddress: checkoutAddress.trim(),
-          deliveryCity: checkoutCity.trim(),
-          deliveryPincode: checkoutPincode.trim(),
-          subtotalValue,
-          discountValue,
-          totalValue: totalPayable,
-          paymentProvider: 'cod',
-          paymentId: undefined,
-          gatewayOrderId: undefined,
-        });
-        setLastOrderId(saved.id);
-        setCompletedOrder(saved);
-        setCartOpen(false);
-        setCartTab('orders');
-      } catch (err) {
-        setCheckoutError(err instanceof Error ? err.message : 'Could not place COD order');
-      } finally {
-        setIsPaying(false);
-      }
-      return;
-    }
-
-    if (!razorpayAvailable) {
-      setCheckoutError(
-        'Online payment is not configured yet. Choose Cash on Delivery or ask the admin to add Razorpay keys.'
-      );
-      return;
-    }
-
-    setIsPaying(true);
-
-    try {
-      const amountSubunits = Math.max(100, Math.round(totalPayable * 100));
-      const createRes = await fetch('/api/payments/create-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amountSubunits,
-          currency: 'INR',
-          receipt: `FH-${Date.now()}`,
-          notes: { email, coupon: appliedCoupon || '' },
-        }),
-      });
-      const createData = await createRes.json();
-      if (!createRes.ok) {
-        throw new Error(createData.error || 'Could not initialize payment order');
-      }
-
-      if (createData.mode === 'razorpay' && createData.keyId) {
-        const scriptReady = await loadRazorpayCheckoutScript();
-        const Rzp = (window as RazorpayWindow).Razorpay;
-        if (!scriptReady || !Rzp) {
-          throw new Error('Could not load Razorpay Checkout script');
-        }
-
-        await new Promise<void>((resolve, reject) => {
-          const instance = new Rzp({
-            key: createData.keyId,
-            amount: createData.order.amount,
-            currency: createData.order.currency || 'INR',
-            name: showroomConfig.brand.name,
-            description: `${totalCartItems} Showroom Item(s)`,
-            order_id: createData.order.id,
-            prefill: {
-              name: userProfile?.name || '',
-              email,
-            },
-            theme: { color: '#133329' },
-            handler: async (response: Record<string, string>) => {
-              try {
-                const verifyRes = await fetch('/api/payments/verify', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    mode: 'razorpay',
-                    ...response,
-                  }),
-                });
-                const verifyData = await verifyRes.json();
-                if (!verifyRes.ok || !verifyData.verified) {
-                  throw new Error(verifyData.error || 'Payment verification failed');
-                }
-                const saved = await placeVerifiedOrder({
-                  customerEmail: email,
-                  customerName: checkoutName.trim() || userProfile?.name,
-                  customerPhone: checkoutPhone.trim(),
-                  deliveryAddress: checkoutAddress.trim(),
-                  deliveryCity: checkoutCity.trim(),
-                  deliveryPincode: checkoutPincode.trim(),
-                  subtotalValue,
-                  discountValue,
-                  totalValue: totalPayable,
-                  paymentProvider: 'razorpay',
-                  paymentId: verifyData.paymentId,
-                  gatewayOrderId: createData.order.id,
-                });
-                setLastOrderId(saved.id);
-                setCompletedOrder(saved);
-                setCartOpen(false);
-                resolve();
-              } catch (err) {
-                reject(err);
-              }
-            },
-            modal: {
-              ondismiss: () => reject(new Error('Payment cancelled by user')),
-            },
-          });
-          instance.open();
-        });
-      } else {
-        throw new Error(
-          createData.error ||
-            'Online payment is unavailable. Please configure Razorpay or choose COD.'
-        );
-      }
-    } catch (err) {
-      setCheckoutError(err instanceof Error ? err.message : 'Checkout failed');
-    } finally {
-      setIsPaying(false);
-    }
   };
 
   const totalCartItems = cart.reduce((acc, item) => acc + item.quantity, 0);
@@ -1017,11 +806,13 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
 
                   {cart.length > 0 && (
                     <div className="mt-4 space-y-3 border-t border-[#133329]/10 pt-4">
-                      <div className="space-y-1.5 rounded-2xl border border-[#133329]/10 bg-white p-3.5 text-xs shadow-sm">
+                      <div className="space-y-2 rounded-2xl border border-[#133329]/10 bg-white p-4 text-xs shadow-sm">
                         <div className="flex justify-between text-[#18221e]/70">
                           <span>Subtotal ({totalCartItems} pcs)</span>
                           <span>
-                            {subtotalValue > 0 ? `₹${subtotalValue.toLocaleString('en-IN')}` : 'Custom Quote / Placeholder'}
+                            {subtotalValue > 0
+                              ? `₹${subtotalValue.toLocaleString('en-IN')}`
+                              : 'Custom quote'}
                           </span>
                         </div>
                         {discountValue > 0 && (
@@ -1033,148 +824,19 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                         <div className="flex justify-between border-t border-[#133329]/10 pt-2 font-semibold text-[#133329]">
                           <span>Total</span>
                           <span>
-                            {totalPayable > 0 ? `₹${totalPayable.toLocaleString('en-IN')}` : 'Placeholder Total'}
+                            {totalPayable > 0
+                              ? `₹${totalPayable.toLocaleString('en-IN')}`
+                              : 'Custom quote'}
                           </span>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={couponInput}
-                          onChange={(e) => setCouponInput(e.target.value)}
-                          placeholder="Coupon code (e.g. FLORA10)"
-                          className="flex-1 rounded-full border border-[#133329]/20 bg-white px-3.5 py-2 text-xs focus:border-[#b9975b] focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const ok = applyCoupon(couponInput);
-                            setCouponMessage(
-                              ok
-                                ? `Applied ${couponInput.toUpperCase()}`
-                                : 'Invalid code (Try FLORA10)'
-                            );
-                          }}
-                          className="rounded-full border border-[#133329] px-4 py-2 text-xs font-medium text-[#133329] transition hover:bg-[#133329] hover:text-white"
-                        >
-                          Apply
-                        </button>
-                      </div>
-                      {couponMessage && (
-                        <div className="text-[11px] text-[#b9975b]">{couponMessage}</div>
-                      )}
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPaymentMethod('cod');
-                            setCheckoutError(null);
-                          }}
-                          className={`rounded-2xl border px-3 py-3 text-left transition ${
-                            paymentMethod === 'cod'
-                              ? 'border-[#133329] bg-[#133329] text-white'
-                              : 'border-[#133329]/15 bg-white text-[#133329]'
-                          }`}
-                        >
-                          <div className="text-xs font-semibold">Cash on Delivery</div>
-                          <div className={`mt-1 text-[10px] ${paymentMethod === 'cod' ? 'text-[#d4b475]' : 'text-[#18221e]/55'}`}>
-                            Pay when delivered
-                          </div>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPaymentMethod('razorpay');
-                            setCheckoutError(null);
-                          }}
-                          className={`rounded-2xl border px-3 py-3 text-left transition ${
-                            paymentMethod === 'razorpay'
-                              ? 'border-[#133329] bg-[#133329] text-white'
-                              : 'border-[#133329]/15 bg-white text-[#133329]'
-                          }`}
-                        >
-                          <div className="text-xs font-semibold">Pay Online</div>
-                          <div className={`mt-1 text-[10px] ${paymentMethod === 'razorpay' ? 'text-[#d4b475]' : 'text-[#18221e]/55'}`}>
-                            {razorpayAvailable ? 'UPI / Cards / Netbanking' : 'Razorpay setup pending'}
-                          </div>
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <input
-                          type="text"
-                          value={checkoutName}
-                          onChange={(e) => setCheckoutName(e.target.value)}
-                          placeholder="Full Name"
-                          className="sm:col-span-2 w-full rounded-full border border-[#133329]/20 bg-white px-3.5 py-2 text-xs focus:border-[#b9975b] focus:outline-none"
-                        />
-                        <input
-                          type="email"
-                          value={checkoutEmail}
-                          onChange={(e) => setCheckoutEmail(e.target.value)}
-                          placeholder="Email Address"
-                          className="w-full rounded-full border border-[#133329]/20 bg-white px-3.5 py-2 text-xs focus:border-[#b9975b] focus:outline-none"
-                        />
-                        <input
-                          type="tel"
-                          inputMode="numeric"
-                          value={checkoutPhone}
-                          onChange={(e) => setCheckoutPhone(e.target.value)}
-                          placeholder="Phone Number"
-                          className="w-full rounded-full border border-[#133329]/20 bg-white px-3.5 py-2 text-xs focus:border-[#b9975b] focus:outline-none"
-                        />
-                        <textarea
-                          value={checkoutAddress}
-                          onChange={(e) => setCheckoutAddress(e.target.value)}
-                          placeholder="Full Delivery Address"
-                          rows={2}
-                          className="sm:col-span-2 w-full resize-none rounded-2xl border border-[#133329]/20 bg-white px-3.5 py-2 text-xs focus:border-[#b9975b] focus:outline-none"
-                        />
-                        <input
-                          type="text"
-                          value={checkoutCity}
-                          onChange={(e) => setCheckoutCity(e.target.value)}
-                          placeholder="City"
-                          className="w-full rounded-full border border-[#133329]/20 bg-white px-3.5 py-2 text-xs focus:border-[#b9975b] focus:outline-none"
-                        />
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          maxLength={6}
-                          value={checkoutPincode}
-                          onChange={(e) => setCheckoutPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                          placeholder="Pincode"
-                          className="w-full rounded-full border border-[#133329]/20 bg-white px-3.5 py-2 text-xs focus:border-[#b9975b] focus:outline-none"
-                        />
-                      </div>
-                      {checkoutError && (
-                        <div className="text-[11px] text-red-600">{checkoutError}</div>
-                      )}
-                      {!userProfile && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCartOpen(false);
-                            openAuthModal('login');
-                          }}
-                          className="flex w-full items-center justify-center rounded-full border border-[#133329]/20 bg-white py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#133329]"
-                        >
-                          Sign In to Place Order
-                        </button>
-                      )}
                       <button
                         type="button"
-                        disabled={isPaying || !userProfile}
-                        onClick={handleCheckout}
-                        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#133329] py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#f6f1e9] shadow-md transition hover:bg-[#1e4a3b] disabled:opacity-60"
+                        onClick={() => setCheckoutOpen(true)}
+                        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#133329] py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#f6f1e9] shadow-md transition hover:bg-[#1e4a3b]"
                       >
-                        <CreditCard className="h-3.5 w-3.5 text-[#d4b475]" />
-                        {isPaying
-                          ? 'Processing Order...'
-                          : subtotalValue > 0
-                            ? paymentMethod === 'cod'
-                              ? `Place COD Order${appliedCoupon ? ` • ${appliedCoupon}` : ''}`
-                              : `Pay Online${appliedCoupon ? ` • ${appliedCoupon}` : ''}`
-                            : 'Request Quote Instead'}
+                        Continue to checkout
+                        <ArrowRight className="h-4 w-4 text-[#d4b475]" />
                       </button>
                     </div>
                   )}

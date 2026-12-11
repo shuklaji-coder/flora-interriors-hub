@@ -120,10 +120,23 @@ const baseShowroomConfig = {
   brand: {
     name: 'FLORA HUB INTERIORS',
     tagline: 'Complete Interior Design Supply, Surfaces, Kitchens & Bespoke Furniture',
-    addressPlaceholder: '[SHOWROOM_ADDRESS_PLACEHOLDER]',
-    phonePlaceholder: '[PHONE_PLACEHOLDER]',
-    emailPlaceholder: '[EMAIL_PLACEHOLDER]',
-    whatsappPlaceholder: '[WHATSAPP_NUMBER_PLACEHOLDER]',
+    address:
+      'GRD. FLOOR, G. NO. 913, "THE PUNE EAST" BUILDING, NEAR LONI KALBHOR TOLL, KADAMWAK WASTI, SOLAPUR ROAD, PUNE - 412201 (MAHARASHTRA).',
+    phone: '8655870090',
+    email: 'florainteriorshub@gmail.com',
+    services: [
+      'Sanitary',
+      'Hardware',
+      'Plywood',
+      'Veneer',
+      'Laminate',
+      'Lights',
+      'Decor',
+      'Furnishing',
+      'Modular Kitchen',
+      'Wallpapers',
+      'Artifacts',
+    ],
     notice:
       'Stock availability and live prices are managed through the showroom admin catalogue.',
   },

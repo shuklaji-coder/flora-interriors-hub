@@ -10,7 +10,12 @@ export function useScrollCameraSync(enabled: boolean) {
   const lenisRef = useRef<Lenis | null>(null);
   const syncScrollMeta = useShowroomStore((s) => s.syncScrollMeta);
   const isModalBlockingScroll = useShowroomStore(
-    (s) => s.isAdminOpen || s.isAuthOpen || s.isCartOpen || s.isWishlistOpen
+    (s) =>
+      s.isAdminOpen ||
+      s.isAuthOpen ||
+      s.isCartOpen ||
+      s.isCheckoutOpen ||
+      s.isWishlistOpen
   );
 
   useEffect(() => {

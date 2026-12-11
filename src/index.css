@@ -104,6 +104,10 @@ select:focus-visible {
   will-change: transform;
 }
 
+#ecommerce-catalogue .animate-marquee-ltr article {
+  content-visibility: visible;
+}
+
 .marquee-wrapper:hover .animate-marquee-ltr,
 .marquee-wrapper:focus-within .animate-marquee-ltr {
   animation-play-state: paused;

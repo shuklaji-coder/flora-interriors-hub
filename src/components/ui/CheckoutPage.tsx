@@ -171,12 +171,6 @@ export function CheckoutPage() {
         return;
       }
 
-      if (!razorpayAvailable) {
-        throw new Error(
-          'Online payment is not configured yet. Choose Cash on Delivery or contact the showroom.'
-        );
-      }
-
       const createRes = await fetch('/api/payments/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

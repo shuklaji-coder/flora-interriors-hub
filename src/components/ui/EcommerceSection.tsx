@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Camera,
   CheckCircle2,
-  Film,
   Mail,
   MapPin,
   Maximize2,
@@ -15,7 +14,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { shopMediaConfig, type ShopVideoSlot } from '../../config/shopMedia';
+import { shopMediaConfig } from '../../config/shopMedia';
 import {
   showroomConfig,
   type ProductCategory,
@@ -57,8 +56,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<'All' | ProductCategory>('All');
   const [selectedZone, setSelectedZone] = useState<'all' | ZoneId>('all');
   const [catalogueQuery, setCatalogueQuery] = useState('');
-  const [activeModalVideo, setActiveModalVideo] = useState<ShopVideoSlot | null>(null);
-  const [isVideoMarqueePaused, setIsVideoMarqueePaused] = useState(false);
   const [isProductMarqueePaused, setIsProductMarqueePaused] = useState(false);
   const [isGalleryMarqueePaused, setIsGalleryMarqueePaused] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState<{
@@ -113,30 +110,21 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
     showroomConfig.brand.address
   )}`;
 
-  const marqueeVideos = useMemo(
-    () =>
-      shopMediaConfig.videos
-        .filter((v) => Boolean(v.videoUrl) && v.aspect === '16:9')
-        .slice(0, 6),
-    []
-  );
-
   const marqueeProducts = useMemo(() => {
     const featured = products.filter((p) => p.featured || p.bestSeller);
     return (featured.length >= 6 ? featured : products).slice(0, 10);
   }, [products]);
 
   useEffect(() => {
-    if (!lightboxPhoto && !activeModalVideo) return;
+    if (!lightboxPhoto) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLightboxPhoto(null);
-        setActiveModalVideo(null);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [lightboxPhoto, activeModalVideo]);
+  }, [lightboxPhoto]);
 
   const handleJumpToZone = (product: ProductItem) => {
     const zone = showroomConfig.zones.find((z) => z.id === product.zoneId);
@@ -281,105 +269,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                     </div>
                   </div>
                 </motion.button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* ==================== SHOP TOUR VIDEOS & REELS (LEFT TO RIGHT) ==================== */}
-        <div
-          id="shop-media-showcase"
-          className="mt-12 scroll-mt-20 sm:mt-16"
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-wrap items-end justify-between gap-3 border-b border-[#133329]/12 pb-4"
-          >
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#b9975b]">
-                <Film className="h-3.5 w-3.5" />
-                Live Showroom Videos • Left to Right
-              </div>
-              <h3 className="mt-1 font-serif text-2xl font-semibold text-[#133329] sm:text-3xl lg:text-4xl">
-                Walkthrough Clips &amp; Closeups
-              </h3>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsVideoMarqueePaused((p) => !p)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#133329]/20 bg-white px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#133329] transition hover:border-[#b9975b]"
-              >
-                {isVideoMarqueePaused ? (
-                  <>
-                    <Play className="h-3 w-3 text-[#b9975b]" />
-                    Resume Scroll
-                  </>
-                ) : (
-                  <>
-                    <Pause className="h-3 w-3 text-[#b9975b]" />
-                    Pause Scroll
-                  </>
-                )}
-              </button>
-              <span className="rounded-full border border-[#133329]/15 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-[#133329]/75">
-                Tap a Clip to Watch
-              </span>
-            </div>
-          </motion.div>
-
-          <div className="marquee-wrapper relative -mx-4 mt-6 overflow-hidden px-4 sm:mx-0 sm:px-0">
-            <div
-              className="animate-marquee-ltr gap-5"
-              style={{
-                animationDuration: '52s',
-                animationPlayState: isVideoMarqueePaused ? 'paused' : undefined,
-              }}
-            >
-              {[...marqueeVideos, ...marqueeVideos].map((vid, idx) => (
-                <div
-                  key={`${vid.id}-${idx}`}
-                  onClick={() => setActiveModalVideo(vid)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setActiveModalVideo(vid);
-                    }
-                  }}
-                  className="group relative w-[310px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#133329]/15 bg-[#133329] text-white shadow-lg transition hover:border-[#d4b475] hover:shadow-2xl sm:w-[440px] lg:w-[520px]"
-                >
-                  <div className="relative aspect-video w-full overflow-hidden bg-black">
-                    <video
-                      src={vid.videoUrl || undefined}
-                      poster={vid.posterUrl}
-                      muted
-                      playsInline
-                      preload="none"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
-                    <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#d4b475] backdrop-blur-sm">
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                      {vid.categoryLabel}
-                    </span>
-                    <span className="pointer-events-none absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-sm transition group-hover:border-[#d4b475] group-hover:bg-[#133329]">
-                      <Maximize2 className="h-3.5 w-3.5 text-[#d4b475]" />
-                    </span>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4">
-                      <h4 className="truncate font-serif text-lg font-medium text-white sm:text-xl">
-                        {vid.title}
-                      </h4>
-                      <p className="mt-0.5 truncate text-[11px] text-[#ebe2d3]/80">
-                        {vid.subtitle}
-                      </p>
-                    </div>
-                  </div>
-                </div>
               ))}
             </div>
           </div>
@@ -980,54 +869,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
         </div>
       </footer>
 
-      <AnimatePresence>
-        {activeModalVideo && activeModalVideo.videoUrl && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActiveModalVideo(null)}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-3 backdrop-blur-md sm:p-6"
-          >
-            <button
-              type="button"
-              aria-label="Close video player"
-              onClick={() => setActiveModalVideo(null)}
-              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 sm:right-6 sm:top-6"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#133329] shadow-2xl"
-            >
-              <video
-                src={activeModalVideo.videoUrl}
-                poster={activeModalVideo.posterUrl}
-                controls
-                autoPlay
-                playsInline
-                className="aspect-video max-h-[72dvh] w-full bg-black object-contain"
-              />
-              <div className="px-4 py-3 text-[#f6f1e9] sm:px-5 sm:py-3.5">
-                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d4b475]">
-                  {activeModalVideo.categoryLabel}
-                </div>
-                <div className="mt-0.5 font-serif text-lg font-medium text-white sm:text-xl">
-                  {activeModalVideo.title}
-                </div>
-                <div className="mt-0.5 text-xs text-[#ebe2d3]/80">
-                  {activeModalVideo.subtitle}
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <AnimatePresence>
         {lightboxPhoto && (

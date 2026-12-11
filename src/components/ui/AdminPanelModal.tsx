@@ -1339,10 +1339,12 @@ export function AdminPanelModal() {
                                     : 'Set VITE_WHATSAPP_NUMBER in .env',
                                 },
                                 {
-                                  name: 'Razorpay Live Checkout (VITE_RAZORPAY_KEY_ID)',
+                                  name: 'Razorpay Checkout (VITE_RAZORPAY_KEY_ID)',
                                   ready: Boolean(import.meta.env.VITE_RAZORPAY_KEY_ID),
                                   detail: import.meta.env.VITE_RAZORPAY_KEY_ID
-                                    ? 'Razorpay live gateway configured'
+                                    ? import.meta.env.VITE_RAZORPAY_KEY_ID.startsWith('rzp_test_')
+                                      ? 'Razorpay test gateway configured'
+                                      : 'Razorpay live gateway configured'
                                     : 'Cash on Delivery active; live keys pending',
                                 },
                               ].map((svc) => (

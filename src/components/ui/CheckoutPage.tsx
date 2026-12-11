@@ -16,7 +16,10 @@ import { ProductThumbnail } from './ProductThumbnail';
 interface RazorpayWindow extends Window {
   Razorpay?: new (options: Record<string, unknown>) => {
     open: () => void;
-    on: (event: string, cb: () => void) => void;
+    on: (
+      event: string,
+      cb: (response: { error?: { description?: string } }) => void
+    ) => void;
   };
 }
 
@@ -244,6 +247,14 @@ export function CheckoutPage() {
           modal: {
             ondismiss: () => reject(new Error('Payment cancelled.')),
           },
+        });
+        instance.on('payment.failed', (response) => {
+          reject(
+            new Error(
+              response.error?.description ||
+                'Payment failed. Please try again or choose Cash on Delivery.'
+            )
+          );
         });
         instance.open();
       });

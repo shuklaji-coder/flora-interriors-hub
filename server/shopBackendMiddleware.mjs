@@ -8,7 +8,12 @@
  * - /api/concierge/chat (Gemini / OpenAI AI concierge with catalog grounding)
  */
 
-import crypto from 'node:crypto';
+import {
+  createRazorpayOrder,
+  getRazorpayStatus,
+  RazorpayServiceError,
+  verifyRazorpayPayment,
+} from './razorpayService.mjs';
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2 MB
 
@@ -25,7 +30,7 @@ function readJsonBody(req) {
     req.on('data', (chunk) => {
       total += chunk.length;
       if (total > MAX_BODY_BYTES) {
-        reject(new Error('Request payload too large'));
+        reject(new RazorpayServiceError('Request payload too large.', 413));
         req.destroy();
         return;
       }
@@ -36,7 +41,7 @@ function readJsonBody(req) {
         const raw = Buffer.concat(chunks).toString('utf8');
         resolve(raw ? JSON.parse(raw) : {});
       } catch {
-        reject(new Error('Invalid JSON payload'));
+        reject(new RazorpayServiceError('Invalid JSON payload.', 400));
       }
     });
     req.on('error', reject);
@@ -60,60 +65,22 @@ export function createShopBackendMiddleware(getEnv) {
 
     try {
       if (url.pathname === '/api/payments/status' && req.method === 'GET') {
-        const rzpKeyId = env.RAZORPAY_KEY_ID?.trim() || env.VITE_RAZORPAY_KEY_ID?.trim();
-        const rzpSecret = env.RAZORPAY_KEY_SECRET?.trim();
-        sendJson(res, 200, {
-          configured: Boolean(rzpKeyId && rzpSecret),
-          mode: rzpKeyId && rzpSecret ? 'live' : 'unconfigured',
-        });
+        sendJson(res, 200, getRazorpayStatus(env));
         return;
       }
 
-      // 1. Create Payment Order (Razorpay live or Payment-Ready Sandbox)
+      // 1. Create a test or live Razorpay order.
       if (url.pathname === '/api/payments/create-order' && req.method === 'POST') {
         const body = await readJsonBody(req);
-        const amountSubunits = Math.max(100, Math.round(Number(body.amountSubunits) || 10000));
-        const currency = String(body.currency || 'INR').toUpperCase();
-        const receipt = String(body.receipt || `FH-${Date.now()}`);
-
-        const rzpKeyId = env.RAZORPAY_KEY_ID?.trim() || env.VITE_RAZORPAY_KEY_ID?.trim();
-        const rzpSecret = env.RAZORPAY_KEY_SECRET?.trim();
-
-        if (!rzpKeyId || !rzpSecret) {
-          sendJson(res, 503, {
-            error:
-              'Online payment is unavailable. Configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET on the server.',
-          });
-          return;
-        }
-
-        const auth = Buffer.from(`${rzpKeyId}:${rzpSecret}`).toString('base64');
-        const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
-          method: 'POST',
-          headers: {
-            Authorization: `Basic ${auth}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            amount: amountSubunits,
-            currency,
-            receipt,
-            notes: body.notes || {},
-          }),
-        });
-
-        const rzpData = await rzpRes.json().catch(() => ({}));
-        if (!rzpRes.ok) {
-          sendJson(res, rzpRes.status, {
-            error: rzpData?.error?.description || 'Failed to create Razorpay order',
-          });
-          return;
-        }
-
+        const result = await createRazorpayOrder(body, env);
         sendJson(res, 200, {
           mode: 'razorpay',
-          keyId: rzpKeyId,
-          order: rzpData,
+          environment: getRazorpayStatus(env).mode,
+          keyId: result.keyId,
+          order: result.order,
+          order_id: result.order.id,
+          amount: result.order.amount,
+          currency: result.order.currency,
         });
         return;
       }
@@ -121,37 +88,13 @@ export function createShopBackendMiddleware(getEnv) {
       // 2. Verify Payment Signature
       if (url.pathname === '/api/payments/verify' && req.method === 'POST') {
         const body = await readJsonBody(req);
-        const rzpSecret = env.RAZORPAY_KEY_SECRET?.trim();
-
-        if (!rzpSecret) {
-          sendJson(res, 503, {
-            verified: false,
-            error: 'Razorpay secret is not configured.',
-          });
-          return;
-        }
-
-        const orderId = String(body.razorpay_order_id || '');
-        const paymentId = String(body.razorpay_payment_id || '');
-        const signature = String(body.razorpay_signature || '');
-
-        if (!orderId || !paymentId || !signature) {
-          sendJson(res, 400, { verified: false, error: 'Missing Razorpay signature fields' });
-          return;
-        }
-
-        const expected = crypto
-          .createHmac('sha256', rzpSecret)
-          .update(`${orderId}|${paymentId}`)
-          .digest('hex');
-
-        const verified = expected === signature;
-        sendJson(res, verified ? 200 : 400, {
-          verified,
+        const result = verifyRazorpayPayment(body, env);
+        sendJson(res, result.verified ? 200 : 400, {
+          verified: result.verified,
           mode: 'razorpay',
-          paymentId,
-          orderId,
-          error: verified ? undefined : 'Invalid Razorpay signature',
+          paymentId: result.paymentId,
+          orderId: result.orderId,
+          error: result.verified ? undefined : 'Invalid Razorpay signature.',
         });
         return;
       }
@@ -302,7 +245,7 @@ export function createShopBackendMiddleware(getEnv) {
 
       sendJson(res, 404, { error: `Unknown shop backend endpoint: ${url.pathname}` });
     } catch (error) {
-      sendJson(res, 500, {
+      sendJson(res, Number(error?.statusCode) || 500, {
         error: error instanceof Error ? error.message : 'Internal server error',
       });
     }

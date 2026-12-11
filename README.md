@@ -2,7 +2,7 @@
 
 A responsive interior showroom website for **FLORA HUB INTERIORS**, built with React, TypeScript, video/photo media, Lenis, Tailwind CSS, Framer Motion, Firebase and Zustand.
 
-> **Phase 1 Scope (Current Build):** Storefront entrance, **Zone 01: Reception & Concierge**, and **Zone 02: The Living Gallery**, built at 1:1 metric scale (`1 unit = 1 meter`) with real CC0 GLB models, 2K PBR textures, and 2K indoor HDRI lighting. All prices, SKUs, and contact values are placeholders.
+> **Phase 1 Scope (Current Build):** Storefront entrance, **Zone 01: Reception & Concierge**, and **Zone 02: The Living Gallery**, built at 1:1 metric scale (`1 unit = 1 meter`) with real CC0 GLB models, 2K PBR textures, and 2K indoor HDRI lighting. Catalog prices are demo values and must be replaced with verified business prices before accepting paid orders.
 
 ## Quick Start
 
@@ -24,6 +24,13 @@ npm run build
 
 - Open **AI Studio** from the top navbar to capture any live 3D Reception or Living Room angle and generate photorealistic editorial stills (`higgsfield-ai/soul/v2/standard`) or cinematic dolly video reels (`higgsfield-ai/dop/standard`) via Higgsfield AI.
 - Credentials stay **strictly server-side** in `server/higgsfieldProxy.mjs` (mounted in `vite.config.ts`). Copy `.env.example` to `.env.local` and set `HF_API_KEY_ID` + `HF_API_KEY_SECRET` (from https://open.higgsfield.ai), then restart `npm run dev`.
+
+## Razorpay Standard Checkout
+
+- Local development uses the Vite middleware; Vercel deployments use `/api/payments/status`, `/api/payments/create-order`, and `/api/payments/verify` serverless functions.
+- Keep `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in the ignored local `.env` file. Only `VITE_RAZORPAY_KEY_ID` is public; never prefix the secret with `VITE_`.
+- For Vercel, configure `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` as server environment variables. Set `VITE_RAZORPAY_KEY_ID` for the Admin diagnostics, then redeploy.
+- Test locally with test-mode keys using `npm run dev`; sign in, add a priced item, choose online payment, and complete the Razorpay test flow. Run `node --test server/razorpayService.test.mjs api/payments/handlers.test.mjs` for payment endpoint validation tests.
 
 ## Architecture & Realism Pipeline
 

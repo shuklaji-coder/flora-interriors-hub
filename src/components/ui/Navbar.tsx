@@ -354,7 +354,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
             onClick={() => onJumpToProgress(0)}
             className="group flex shrink-0 items-center gap-2.5 text-left focus:outline-none"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#b9975b]/40 bg-[#133329] font-serif text-xs font-semibold tracking-wider text-[#d4b475] shadow-sm transition group-hover:border-[#d4b475] sm:h-9 sm:w-9 sm:rounded-xl sm:text-sm">
+            <span className="ambient-pulse flex h-8 w-8 items-center justify-center rounded-lg border border-[#b9975b]/40 bg-[#133329] font-serif text-xs font-semibold tracking-wider text-[#d4b475] shadow-sm transition group-hover:border-[#d4b475] sm:h-9 sm:w-9 sm:rounded-xl sm:text-sm">
               FH
             </span>
             <div>

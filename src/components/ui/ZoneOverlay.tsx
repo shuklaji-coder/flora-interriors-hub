@@ -132,7 +132,7 @@ export function ZoneOverlay({ onJumpToProgress }: ZoneOverlayProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="glass-emerald pointer-events-none fixed bottom-6 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-2 rounded-full border border-[#d4b475]/35 px-4 py-2 text-xs tracking-[0.14em] text-[#f6f1e9] uppercase shadow-xl sm:flex"
+            className="glass-emerald ambient-pulse pointer-events-none fixed bottom-6 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-2 rounded-full border border-[#d4b475]/35 px-4 py-2 text-xs tracking-[0.14em] text-[#f6f1e9] uppercase shadow-xl sm:flex"
           >
             <span>Scroll to Walk Showroom</span>
             <motion.span

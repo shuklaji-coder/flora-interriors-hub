@@ -157,11 +157,11 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
           className="flex flex-wrap items-end justify-between gap-5 border-b border-[#133329]/12 pb-6 sm:gap-6 sm:pb-8"
         >
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#b9975b]/35 bg-[#b9975b]/10 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.24em] text-[#9b7a3d]">
+            <div className="gold-shimmer inline-flex items-center gap-1.5 rounded-full border border-[#b9975b]/35 bg-[#b9975b]/10 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.24em] text-[#9b7a3d]">
               <Sparkles className="h-3 w-3" />
               Complete Interior Design Supply Store
             </div>
-            <h2 className="mt-3 font-serif text-[2.15rem] leading-[1.02] font-semibold text-[#133329] sm:text-4xl lg:text-5xl">
+            <h2 className="luxury-reveal mt-3 font-serif text-[2.15rem] leading-[1.02] font-semibold text-[#133329] sm:text-4xl lg:text-5xl">
               Everything for Interior Designing
             </h2>
             <p className="mt-2.5 max-w-2xl text-xs leading-relaxed text-[#18221e]/75 sm:text-sm">

@@ -143,14 +143,6 @@ select:focus-visible {
     contain-intrinsic-size: 280px;
   }
 
-  #shop-media-showcase .animate-marquee-ltr {
-    gap: 10px;
-  }
-
-  #shop-media-showcase .animate-marquee-ltr > div {
-    width: min(82vw, 330px);
-  }
-
   #consultation-enquiry-form input,
   #consultation-enquiry-form textarea,
   #consultation-enquiry-form select {

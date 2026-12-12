@@ -55,12 +55,22 @@ type AdminTab =
   | 'settings';
 
 const CATEGORY_OPTIONS: ProductCategory[] = [
+  'Sanitaryware',
+  'Bath Fittings',
+  'Modular Kitchen',
+  'Fancy Hardware',
+  'Mattress',
+  'Curtains',
+  'Pillows',
+  'Fancy Lights',
+  'Veneer',
+  'Laminate',
+  'Plywood',
   'Lighting',
   'Decor & Art',
   'Seating',
   'Dining',
   'Tables & Storage',
-  'Modular Kitchen',
   'Kitchen Essentials',
   'Surface Finishes',
   'Architectural Fixtures',

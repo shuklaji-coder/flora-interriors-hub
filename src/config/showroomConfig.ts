@@ -1,8 +1,18 @@
 import baseProducts from './baseProducts.json';
 
 export type ProductCategory =
-  | 'Surface Finishes'
+  | 'Sanitaryware'
+  | 'Bath Fittings'
   | 'Modular Kitchen'
+  | 'Fancy Hardware'
+  | 'Mattress'
+  | 'Curtains'
+  | 'Pillows'
+  | 'Fancy Lights'
+  | 'Veneer'
+  | 'Laminate'
+  | 'Plywood'
+  | 'Surface Finishes'
   | 'Kitchen Essentials'
   | 'Architectural Fixtures'
   | 'Seating'

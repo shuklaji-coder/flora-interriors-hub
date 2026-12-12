@@ -33,8 +33,18 @@ interface EcommerceSectionProps {
 
 const CATEGORIES: Array<'All' | ProductCategory> = [
   'All',
-  'Surface Finishes',
+  'Sanitaryware',
+  'Bath Fittings',
   'Modular Kitchen',
+  'Fancy Hardware',
+  'Mattress',
+  'Curtains',
+  'Pillows',
+  'Fancy Lights',
+  'Veneer',
+  'Laminate',
+  'Plywood',
+  'Surface Finishes',
   'Kitchen Essentials',
   'Architectural Fixtures',
   'Lighting',
@@ -44,6 +54,80 @@ const CATEGORIES: Array<'All' | ProductCategory> = [
   'Tables & Storage',
   'Decor & Art',
   'Botanicals',
+];
+
+const SHOWROOM_SECTIONS: Array<{
+  category: ProductCategory;
+  label: string;
+  subtitle: string;
+  imageUrl: string;
+}> = [
+  {
+    category: 'Sanitaryware',
+    label: 'Sanitaryware',
+    subtitle: 'Basins, Rimless WCs & Vanity Sets',
+    imageUrl: '/photos/IMG_4849.webp',
+  },
+  {
+    category: 'Bath Fittings',
+    label: 'Bath Fittings',
+    subtitle: 'Jaquar, Cera & Rain Showers',
+    imageUrl: '/photos/IMG_4849.webp',
+  },
+  {
+    category: 'Modular Kitchen',
+    label: 'Modular Kitchen',
+    subtitle: 'Hafele, Hettich & Fluted Islands',
+    imageUrl: '/photos/IMG_4857.webp',
+  },
+  {
+    category: 'Fancy Hardware',
+    label: 'Fancy Hardware',
+    subtitle: 'PVD Handles, Locks & Profiles',
+    imageUrl: '/photos/IMG_4852.webp',
+  },
+  {
+    category: 'Mattress',
+    label: 'Mattress',
+    subtitle: 'Orthopedic, Memory Foam & Latex',
+    imageUrl: '/photos/IMG_4866.webp',
+  },
+  {
+    category: 'Curtains',
+    label: 'Curtains',
+    subtitle: 'Belgian Sheers, Jacquard & Tracks',
+    imageUrl: '/photos/IMG_4862.webp',
+  },
+  {
+    category: 'Pillows',
+    label: 'Pillows',
+    subtitle: 'Cloud Sleeping & Accent Cushions',
+    imageUrl: '/photos/IMG_4865.webp',
+  },
+  {
+    category: 'Fancy Lights',
+    label: 'Fancy Lights',
+    subtitle: 'Crystal Chandeliers & Wall Sconces',
+    imageUrl: '/photos/IMG_4869.webp',
+  },
+  {
+    category: 'Veneer',
+    label: 'Veneer',
+    subtitle: 'Smoked Walnut & Burma Teak Sheets',
+    imageUrl: '/assets/textures/walnut_veneer_02/map.jpg',
+  },
+  {
+    category: 'Laminate',
+    label: 'Laminate',
+    subtitle: 'Greenlam 1mm Matte & Textured HPL',
+    imageUrl: '/photos/IMG_4852.webp',
+  },
+  {
+    category: 'Plywood',
+    label: 'Plywood',
+    subtitle: 'IS:710 Marine & Calibrated BWR',
+    imageUrl: '/photos/IMG_4855.webp',
+  },
 ];
 
 export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
@@ -397,8 +481,88 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
           </div>
         )}
 
+        {/* ==================== 2B. SHOWROOM SECTIONS (SHOP BY DEPARTMENT) ==================== */}
+        <div className="mt-12 sm:mt-16">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#133329]/12 pb-4">
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#b9975b]">
+                Shop By Department
+              </div>
+              <h3 className="mt-1 font-serif text-2xl font-semibold text-[#133329] sm:text-3xl">
+                Showroom Sections
+              </h3>
+            </div>
+            {selectedCategory !== 'All' && (
+              <button
+                type="button"
+                onClick={() => setSelectedCategory('All')}
+                className="rounded-full border border-[#133329]/20 bg-white px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#133329] transition hover:border-[#b9975b]"
+              >
+                Show All Sections
+              </button>
+            )}
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-4 xl:grid-cols-6">
+            {SHOWROOM_SECTIONS.map((sec) => {
+              const active = selectedCategory === sec.category;
+              const count = categoryCounts[sec.category] || 0;
+              return (
+                <button
+                  key={sec.category}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(active ? 'All' : sec.category);
+                    setSelectedZone('all');
+                    document
+                      .getElementById('catalogue-index')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className={`group relative overflow-hidden rounded-xl border text-left transition ${
+                    active
+                      ? 'border-[#133329] bg-[#133329] text-[#f6f1e9] shadow-md'
+                      : 'border-[#133329]/12 bg-white text-[#133329] hover:border-[#b9975b] hover:shadow-sm'
+                  }`}
+                >
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#f8f6f2]">
+                    <img
+                      src={sec.imageUrl}
+                      alt={sec.label}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-2.5 sm:p-3">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="truncate font-serif text-sm font-semibold sm:text-base">
+                        {sec.label}
+                      </span>
+                      <span
+                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-semibold ${
+                          active
+                            ? 'bg-[#d4b475]/25 text-[#d4b475]'
+                            : 'bg-[#133329]/8 text-[#133329]/70'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </div>
+                    <p
+                      className={`mt-0.5 truncate text-[10px] ${
+                        active ? 'text-[#ebe2d3]/80' : 'text-[#18221e]/60'
+                      }`}
+                    >
+                      {sec.subtitle}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* ==================== 3. COMPLETE INTERIOR SUPPLY CATALOGUE ==================== */}
-        <div className="mt-12 sm:mt-20">
+        <div id="catalogue-index" className="mt-12 scroll-mt-20 sm:mt-16">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}

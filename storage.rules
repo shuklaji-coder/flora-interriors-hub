@@ -5,7 +5,7 @@ service firebase.storage {
     match /showroom-uploads/{allPaths=**} {
       allow read: if true;
       allow write: if request.auth != null
-        && (request.auth.token.admin == true || request.auth.token.email == 'shuklarohan388@gmail.com')
+        && (request.auth.token.admin == true || request.auth.token.email in ['florainteriorsapp@gmail.com', 'shuklarohan388@gmail.com'])
         && request.resource.size < 10 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
     }

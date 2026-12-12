@@ -11,6 +11,7 @@ service cloud.firestore {
       return isSignedIn() && (
         request.auth.token.admin == true ||
         request.auth.token.email in [
+          'florainteriorsapp@gmail.com',
           'shuklarohan388@gmail.com'
         ]
       );

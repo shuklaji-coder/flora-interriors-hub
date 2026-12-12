@@ -66,7 +66,10 @@ googleProvider.setCustomParameters({
   prompt: 'select_account',
 });
 
-const DEFAULT_ADMIN_EMAILS = ['shuklarohan388@gmail.com'];
+const DEFAULT_ADMIN_EMAILS = [
+  'florainteriorsapp@gmail.com',
+  'shuklarohan388@gmail.com',
+];
 
 export function getConfiguredAdminEmails(): string[] {
   const raw = import.meta.env.VITE_ADMIN_EMAILS || '';

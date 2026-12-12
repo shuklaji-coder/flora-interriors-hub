@@ -322,3 +322,65 @@ test('does not allow another Firebase user to verify an order', async () => {
     /another account/i
   );
 });
+
+test('allows COD order for un-seeded base catalog product using server base price', async () => {
+  const db = createMockDb({});
+  const order = await createSecureCodOrder({
+    payload: {
+      ...orderPayload,
+      items: [{ productId: 'prod-living-coffee-table', quantity: 1 }],
+      couponCode: '',
+      expectedSubtotalValue: 104000,
+      expectedDiscountValue: 0,
+      expectedTotalValue: 104000,
+    },
+    user: { uid: 'user-base' },
+    db,
+  });
+
+  assert.equal(order.status, 'Confirmed');
+  assert.equal(order.totalValue, 104000);
+  assert.equal(order.items[0].product.sku, 'FH-PLH-203');
+});
+
+test('rejects soft-deleted or unknown products with 409', async () => {
+  const db = createMockDb({
+    'prod-living-coffee-table': {
+      name: 'Deleted Coffee Table',
+      pricePlaceholderValue: 104000,
+      deleted: true,
+    },
+  });
+
+  await assert.rejects(
+    createSecureCodOrder({
+      payload: {
+        ...orderPayload,
+        items: [{ productId: 'prod-living-coffee-table', quantity: 1 }],
+        couponCode: '',
+        expectedSubtotalValue: 104000,
+        expectedDiscountValue: 0,
+        expectedTotalValue: 104000,
+      },
+      user: { uid: 'user-del' },
+      db,
+    }),
+    /no longer available/i
+  );
+
+  await assert.rejects(
+    createSecureCodOrder({
+      payload: {
+        ...orderPayload,
+        items: [{ productId: 'nonexistent-sku', quantity: 1 }],
+        couponCode: '',
+        expectedSubtotalValue: 1000,
+        expectedDiscountValue: 0,
+        expectedTotalValue: 1000,
+      },
+      user: { uid: 'user-unknown' },
+      db,
+    }),
+    /no longer available/i
+  );
+});

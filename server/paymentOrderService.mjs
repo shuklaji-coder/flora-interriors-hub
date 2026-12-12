@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { getBaseCatalogProduct } from './baseCatalog.mjs';
 import {
   createRazorpayOrder,
   RazorpayServiceError,
@@ -63,10 +64,18 @@ async function buildTrustedOrder(payload, user, db) {
     seenProductIds.add(productId);
 
     const productSnapshot = await db.collection('products').doc(productId).get();
-    if (!productSnapshot.exists) {
-      throw new RazorpayServiceError('A cart item is no longer available.', 409);
+    let productData;
+    if (productSnapshot.exists) {
+      productData = productSnapshot.data();
+      if (productData?.deleted) {
+        throw new RazorpayServiceError('A cart item is no longer available.', 409);
+      }
+    } else {
+      productData = getBaseCatalogProduct(productId);
+      if (!productData) {
+        throw new RazorpayServiceError('A cart item is no longer available.', 409);
+      }
     }
-    const productData = productSnapshot.data();
     const price = Number(productData.pricePlaceholderValue);
     if (!Number.isFinite(price) || price <= 0) {
       throw new RazorpayServiceError(

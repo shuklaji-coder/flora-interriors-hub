@@ -1,7 +1,4 @@
 import { createPrivateKey } from 'node:crypto';
-import { cert, getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
 import { getRazorpayStatus, RazorpayServiceError } from './razorpayService.mjs';
 
 const APP_NAME = 'flora-shop-backend';
@@ -73,11 +70,29 @@ export function getSecurePaymentStatus(env = process.env) {
   };
 }
 
-export function getFirebaseAdminServices(env = process.env) {
+export async function getFirebaseAdminServices(env = process.env) {
   const serviceAccount = parseServiceAccount(env);
   if (!serviceAccount) {
     throw new RazorpayServiceError(
       'Firebase Admin service account is not configured.',
+      503
+    );
+  }
+
+  let cert;
+  let getApps;
+  let initializeApp;
+  let getAuth;
+  let getFirestore;
+  try {
+    ({ cert, getApps, initializeApp } = await import('firebase-admin/app'));
+    ({ getAuth } = await import('firebase-admin/auth'));
+    ({ getFirestore } = await import('firebase-admin/firestore'));
+  } catch (error) {
+    throw new RazorpayServiceError(
+      error instanceof Error && error.message
+        ? `Firebase Admin runtime unavailable: ${error.message}`
+        : 'Firebase Admin runtime unavailable on this server.',
       503
     );
   }

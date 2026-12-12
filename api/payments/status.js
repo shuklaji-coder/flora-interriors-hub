@@ -6,6 +6,14 @@ export default function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  res.setHeader('Cache-Control', 'no-store');
-  return res.status(200).json(getSecurePaymentStatus(process.env));
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json(getSecurePaymentStatus(process.env));
+  } catch (error) {
+    return res.status(500).json({
+      configured: false,
+      mode: 'unconfigured',
+      error: error instanceof Error ? error.message : 'Status check failed.',
+    });
+  }
 }

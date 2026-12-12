@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const services = getFirebaseAdminServices(process.env);
+    const services = await getFirebaseAdminServices(process.env);
     const user = await authenticateFirebaseRequest(req, services.auth);
     const result = await verifySecurePayment({
       payload: parseBody(req.body),

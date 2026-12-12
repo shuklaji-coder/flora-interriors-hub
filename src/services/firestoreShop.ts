@@ -319,27 +319,41 @@ export async function saveUserBagAndWishlist(
 export function subscribeOrdersFromFirestore(
   uid: string | undefined,
   isAdmin: boolean,
-  onOrders: (orders: CloudOrderPayload[]) => void
+  onOrders: (orders: CloudOrderPayload[]) => void,
+  onError?: (message: string) => void
 ): Unsubscribe {
   if (!db || (!uid && !isAdmin)) return () => {};
 
   const ordersCol = collection(db, 'orders');
   const q = isAdmin
-    ? query(ordersCol, orderBy('createdAtMs', 'desc'))
-    : query(
-        ordersCol,
-        where('userId', '==', uid),
-        orderBy('createdAtMs', 'desc')
-      );
+    ? ordersCol
+    : query(ordersCol, where('userId', '==', uid));
 
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => d.data() as CloudOrderPayload);
+      const list = snap.docs
+        .map((d) => {
+          const data = d.data() as Partial<CloudOrderPayload>;
+          return {
+            ...data,
+            id: data.id || d.id,
+            customerEmail: data.customerEmail || '',
+            items: Array.isArray(data.items) ? data.items : [],
+            subtotalValue: Number(data.subtotalValue) || 0,
+            discountValue: Number(data.discountValue) || 0,
+            totalValue: Number(data.totalValue) || 0,
+            paymentProvider: data.paymentProvider || 'cod',
+            status: data.status || 'Confirmed',
+            createdAt: data.createdAt || '',
+            createdAtMs: Number(data.createdAtMs) || 0,
+          } as CloudOrderPayload;
+        })
+        .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
       onOrders(list);
     },
-    () => {
-      // Fallback gracefully if composite index or rules not deployed yet
+    (err) => {
+      onError?.(err.message || 'Unable to load orders from Firestore.');
     }
   );
 }
@@ -375,14 +389,19 @@ export function subscribeEnquiriesFromFirestore(
   onEnquiries: (enquiries: EnquiryRecord[]) => void
 ): Unsubscribe {
   if (!db || !isAdmin) return () => {};
-  const q = query(
-    collection(db, 'enquiries'),
-    orderBy('createdAtMs', 'desc')
-  );
   return onSnapshot(
-    q,
+    collection(db, 'enquiries'),
     (snap) => {
-      const list = snap.docs.map((d) => d.data() as EnquiryRecord);
+      const list = snap.docs
+        .map((d) => {
+          const data = d.data() as Partial<EnquiryRecord>;
+          return {
+            ...data,
+            id: data.id || d.id,
+            createdAtMs: Number(data.createdAtMs) || 0,
+          } as EnquiryRecord;
+        })
+        .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
       onEnquiries(list);
     },
     () => {

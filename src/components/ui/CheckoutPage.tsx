@@ -12,6 +12,7 @@ import {
 import { showroomConfig } from '../../config/showroomConfig';
 import { auth } from '../../lib/firebase';
 import { useShowroomStore, type OrderRecord } from '../../store/useShowroomStore';
+import { readJsonSafely } from '../../utils/httpResponse';
 import { ProductThumbnail } from './ProductThumbnail';
 
 interface RazorpayWindow extends Window {
@@ -74,8 +75,8 @@ export function CheckoutPage() {
   useEffect(() => {
     if (!isCheckoutOpen) return;
     fetch('/api/payments/status')
-      .then((res) => res.json())
-      .then((data: { configured?: boolean }) => setRazorpayAvailable(Boolean(data.configured)))
+      .then((res) => readJsonSafely<{ configured?: boolean }>(res, 'Payment status unavailable'))
+      .then((data) => setRazorpayAvailable(Boolean(data.configured)))
       .catch(() => setRazorpayAvailable(false));
   }, [isCheckoutOpen]);
 
@@ -186,7 +187,10 @@ export function CheckoutPage() {
           },
           body: JSON.stringify(orderPayload),
         });
-        const codData = await codRes.json();
+        const codData = await readJsonSafely<{ order?: OrderRecord; error?: string }>(
+          codRes,
+          'Could not place your order'
+        );
         if (!codRes.ok) {
           throw new Error(codData.error || 'Could not place your order.');
         }
@@ -217,15 +221,24 @@ export function CheckoutPage() {
         },
         body: JSON.stringify(orderPayload),
       });
-      const createData = await createRes.json();
+      const createData = await readJsonSafely<{
+        mode?: string;
+        keyId?: string;
+        order?: { id: string; amount: number; currency?: string };
+        subtotalValue?: number;
+        discountValue?: number;
+        totalValue?: number;
+        error?: string;
+      }>(createRes, 'Could not initialize payment');
       if (!createRes.ok) {
         throw new Error(createData.error || 'Could not initialize payment.');
       }
-      if (createData.mode !== 'razorpay' || !createData.keyId) {
+      if (createData.mode !== 'razorpay' || !createData.keyId || !createData.order) {
         throw new Error(
           createData.error || 'Online payment is unavailable. Choose Cash on Delivery.'
         );
       }
+      const gatewayOrder = createData.order;
       if (
         createData.subtotalValue !== subtotalValue ||
         createData.discountValue !== discountValue ||
@@ -245,11 +258,11 @@ export function CheckoutPage() {
       await new Promise<void>((resolve, reject) => {
         const instance = new Razorpay({
           key: createData.keyId,
-          amount: createData.order.amount,
-          currency: createData.order.currency || 'INR',
+          amount: gatewayOrder.amount,
+          currency: gatewayOrder.currency || 'INR',
           name: showroomConfig.brand.name,
           description: `${totalItems} showroom item(s)`,
-          order_id: createData.order.id,
+          order_id: gatewayOrder.id,
           prefill: { name: name.trim(), email: cleanEmail },
           theme: { color: '#133329' },
           handler: async (response: Record<string, string>) => {
@@ -262,7 +275,12 @@ export function CheckoutPage() {
                 },
                 body: JSON.stringify({ mode: 'razorpay', ...response }),
               });
-              const verifyData = await verifyRes.json();
+              const verifyData = await readJsonSafely<{
+                verified?: boolean;
+                paymentId?: string;
+                order?: OrderRecord;
+                error?: string;
+              }>(verifyRes, 'Payment verification failed');
               if (!verifyRes.ok || !verifyData.verified) {
                 throw new Error(verifyData.error || 'Payment verification failed.');
               }
@@ -270,7 +288,7 @@ export function CheckoutPage() {
               if (
                 !order ||
                 order.userId !== currentUser.uid ||
-                order.gatewayOrderId !== createData.order.id ||
+                order.gatewayOrderId !== gatewayOrder.id ||
                 order.paymentId !== verifyData.paymentId ||
                 order.status !== 'Payment Verified'
               ) {

@@ -209,6 +209,7 @@ interface ShowroomState {
   appliedCoupon: string | null;
   firestoreSynced: boolean;
   firestoreNote: string | null;
+  ordersSyncError: string | null;
   isAdminAuthorized: boolean;
   userEmail: string | null;
   userProfile: UserProfile | null;
@@ -276,6 +277,7 @@ interface ShowroomState {
   setCloudCatalog: (products: ProductItem[], banners?: BannerRecord[]) => void;
   setCloudBanners: (banners: BannerRecord[]) => void;
   setCloudOrders: (orders: CloudOrderPayload[]) => void;
+  setOrdersSyncError: (error: string | null) => void;
   setCloudEnquiries: (enquiries: EnquiryRecord[]) => void;
   setCloudReviews: (reviews: ProductReview[]) => void;
   submitProductReview: (payload: {
@@ -367,6 +369,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   appliedCoupon: null,
   firestoreSynced: false,
   firestoreNote: null,
+  ordersSyncError: null,
   isAdminAuthorized: isEmailAuthorizedAdmin(initialUserProfile?.email),
   userEmail: initialUserProfile?.email ?? null,
   userProfile: initialUserProfile,
@@ -712,7 +715,10 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   setCloudOrders: (cloudOrders) =>
     set(() => ({
       orders: cloudOrders,
+      ordersSyncError: null,
     })),
+
+  setOrdersSyncError: (ordersSyncError) => set({ ordersSyncError }),
 
   setCloudEnquiries: (enquiries) => set({ enquiries }),
 
@@ -873,6 +879,8 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
       userEmail: null,
       userProfile: null,
       isAdminAuthorized: false,
+      orders: [],
+      ordersSyncError: null,
       enquiries: [],
     });
     if (auth) {
@@ -889,6 +897,8 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
         userProfile: null,
         authInitialized: true,
         isAdminAuthorized: false,
+        orders: [],
+        ordersSyncError: null,
         enquiries: [],
       });
       return;

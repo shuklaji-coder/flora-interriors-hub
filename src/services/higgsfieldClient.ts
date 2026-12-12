@@ -1,3 +1,5 @@
+import { readJsonSafely } from '../utils/httpResponse';
+
 export type HiggsfieldMode = 'image' | 'video';
 
 export interface HiggsfieldGenerateRequest {
@@ -24,7 +26,9 @@ export interface HiggsfieldJobResponse {
 export async function checkHiggsfieldStatus(): Promise<{ configured: boolean }> {
   const res = await fetch('/api/higgsfield/status');
   if (!res.ok) return { configured: false };
-  return res.json();
+  return readJsonSafely<{ configured: boolean }>(res, 'AI Studio status unavailable').catch(
+    () => ({ configured: false })
+  );
 }
 
 export async function submitHiggsfieldGeneration(
@@ -35,7 +39,10 @@ export async function submitHiggsfieldGeneration(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  const data = await res.json();
+  const data = await readJsonSafely<HiggsfieldJobResponse>(
+    res,
+    'Generation request failed'
+  );
   if (!res.ok) {
     throw new Error(data.error || `Generation request failed (${res.status})`);
   }
@@ -46,7 +53,10 @@ export async function pollHiggsfieldJob(
   requestId: string
 ): Promise<HiggsfieldJobResponse> {
   const res = await fetch(`/api/higgsfield/jobs/${encodeURIComponent(requestId)}`);
-  const data = await res.json();
+  const data = await readJsonSafely<HiggsfieldJobResponse>(
+    res,
+    'Status check failed'
+  );
   if (!res.ok) {
     throw new Error(data.error || `Status check failed (${res.status})`);
   }

@@ -66,6 +66,7 @@ export function App() {
 
   const isWalkthrough = qualityTier !== '2d';
   const userUid = useShowroomStore((s) => s.userProfile?.uid);
+  const authInitialized = useShowroomStore((s) => s.authInitialized);
   const isAdminAuthorized = useShowroomStore((s) => s.isAdminAuthorized);
   const { scrollToProgress } = useScrollCameraSync(isWalkthrough);
 
@@ -134,16 +135,23 @@ export function App() {
     const store = useShowroomStore.getState();
     const unsubs: Array<() => void> = [];
 
-    if (userUid) {
+    if (userUid && authInitialized) {
       unsubs.push(
         subscribeUserBagAndWishlist(userUid, ({ items, wishlistIds }) => {
           store.applyCloudUserBag(items, wishlistIds);
         })
       );
       unsubs.push(
-        subscribeOrdersFromFirestore(userUid, isAdminAuthorized, (orders) => {
-          store.setCloudOrders(orders);
-        })
+        subscribeOrdersFromFirestore(
+          userUid,
+          isAdminAuthorized,
+          (orders) => {
+            store.setCloudOrders(orders);
+          },
+          (errorMsg) => {
+            store.setOrdersSyncError(errorMsg);
+          }
+        )
       );
       if (isAdminAuthorized) {
         unsubs.push(
@@ -157,7 +165,7 @@ export function App() {
     return () => {
       unsubs.forEach((fn) => fn());
     };
-  }, [userUid, isAdminAuthorized]);
+  }, [userUid, authInitialized, isAdminAuthorized]);
 
   // 4. Direct #admin / ?admin=1 URL & Alt+A shortcut for Admin Studio
   useEffect(() => {

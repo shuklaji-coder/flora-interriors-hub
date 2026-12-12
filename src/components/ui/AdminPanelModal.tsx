@@ -129,6 +129,7 @@ export function AdminPanelModal() {
 
   const products = useShowroomStore((s) => s.products);
   const orders = useShowroomStore((s) => s.orders);
+  const ordersSyncError = useShowroomStore((s) => s.ordersSyncError);
   const enquiries = useShowroomStore((s) => s.enquiries);
   const wishlistIds = useShowroomStore((s) => s.wishlistIds);
   const banners = useShowroomStore((s) => s.banners);
@@ -222,8 +223,8 @@ export function AdminPanelModal() {
       if (orderFilter !== 'All' && o.status !== orderFilter) return false;
       if (!q) return true;
       return (
-        o.id.toLowerCase().includes(q) ||
-        o.customerEmail.toLowerCase().includes(q) ||
+        (o.id || '').toLowerCase().includes(q) ||
+        (o.customerEmail || '').toLowerCase().includes(q) ||
         (o.customerName || '').toLowerCase().includes(q)
       );
     });
@@ -846,6 +847,12 @@ export function AdminPanelModal() {
                             </select>
                           </div>
 
+                          {ordersSyncError && (
+                            <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                              <strong>Could not load orders from Firestore:</strong> {ordersSyncError}
+                            </div>
+                          )}
+
                           {filteredOrders.length === 0 ? (
                             <div className="rounded-2xl border border-[#133329]/10 bg-white p-8 text-center text-xs text-[#18221e]/65">
                               No orders match the current filter.
@@ -895,7 +902,7 @@ export function AdminPanelModal() {
                                       </div>
 
                                       <div className="flex flex-wrap items-center gap-2">
-                                        {ord.items.length > 0 && (
+                                        {Array.isArray(ord.items) && ord.items.length > 0 && (
                                           <button
                                             type="button"
                                             onClick={() => downloadOrderBill(ord)}
@@ -953,7 +960,7 @@ export function AdminPanelModal() {
                                     )}
 
                                     <div className="mt-3 flex flex-wrap gap-2 border-t border-[#133329]/8 pt-3 text-[11px] text-[#18221e]/75">
-                                      {ord.items.map((item, idx) => (
+                                      {(ord.items || []).map((item, idx) => (
                                         <span
                                           key={`${ord.id}-${idx}`}
                                           className="rounded-lg bg-[#f6f1e9] px-2.5 py-1"

@@ -23,14 +23,13 @@ export default async function handler(req, res) {
   }
 
   try {
-    const services = getFirebaseAdminServices(process.env);
+    const services = await getFirebaseAdminServices(process.env);
     const user = await authenticateFirebaseRequest(req, services.auth);
     const order = await createSecureCodOrder({
       payload: parseBody(req.body),
       user,
       db: services.db,
     });
-    res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ order });
   } catch (error) {

@@ -72,7 +72,7 @@ export function createShopBackendMiddleware(getEnv) {
     try {
       if (url.pathname === '/api/orders/cod' && req.method === 'POST') {
         const body = await readJsonBody(req);
-        const services = getFirebaseAdminServices(env);
+        const services = await getFirebaseAdminServices(env);
         const user = await authenticateFirebaseRequest(req, services.auth);
         const order = await createSecureCodOrder({
           payload: body,
@@ -90,7 +90,7 @@ export function createShopBackendMiddleware(getEnv) {
 
       if (url.pathname === '/api/payments/create-order' && req.method === 'POST') {
         const body = await readJsonBody(req);
-        const services = getFirebaseAdminServices(env);
+        const services = await getFirebaseAdminServices(env);
         const user = await authenticateFirebaseRequest(req, services.auth);
         const result = await createSecurePaymentOrder({
           payload: body,
@@ -113,7 +113,7 @@ export function createShopBackendMiddleware(getEnv) {
 
       if (url.pathname === '/api/payments/verify' && req.method === 'POST') {
         const body = await readJsonBody(req);
-        const services = getFirebaseAdminServices(env);
+        const services = await getFirebaseAdminServices(env);
         const user = await authenticateFirebaseRequest(req, services.auth);
         const result = await verifySecurePayment({
           payload: body,

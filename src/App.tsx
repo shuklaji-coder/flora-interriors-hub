@@ -51,6 +51,11 @@ const AuthModal = lazy(() =>
     default: m.AuthModal,
   }))
 );
+const MyOrdersModal = lazy(() =>
+  import('./components/ui/MyOrdersModal').then((m) => ({
+    default: m.MyOrdersModal,
+  }))
+);
 const ConciergeChatbot = lazy(() =>
   import('./components/ui/ConciergeChatbot').then((m) => ({
     default: m.ConciergeChatbot,
@@ -358,6 +363,7 @@ export function App() {
         <HiggsfieldStudioDrawer />
         <AdminPanelModal />
         <AuthModal />
+        <MyOrdersModal />
       </Suspense>
       <ToastBanner />
       </div>

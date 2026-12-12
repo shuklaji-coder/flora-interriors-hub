@@ -31,6 +31,7 @@ import {
   mapFirebaseAuthError,
 } from '../../lib/firebase';
 import { useShowroomStore } from '../../store/useShowroomStore';
+import { filterOrdersForUser } from '../../utils/orderFilters';
 
 function GoogleLogo({ className = 'h-4 w-4' }: { className?: string }) {
   return (
@@ -63,8 +64,10 @@ export function AuthModal() {
   const userProfile = useShowroomStore((s) => s.userProfile);
   const wishlistIds = useShowroomStore((s) => s.wishlistIds);
   const cart = useShowroomStore((s) => s.cart);
+  const orders = useShowroomStore((s) => s.orders);
 
   const setAuthOpen = useShowroomStore((s) => s.setAuthOpen);
+  const setOrdersOpen = useShowroomStore((s) => s.setOrdersOpen);
   const setAuthMode = useShowroomStore((s) => s.setAuthMode);
   const setUserFromFirebase = useShowroomStore((s) => s.setUserFromFirebase);
   const setUserRole = useShowroomStore((s) => s.setUserRole);
@@ -255,6 +258,10 @@ export function AuthModal() {
   };
 
   const totalBagCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+  const myOrderCount = useMemo(
+    () => filterOrdersForUser(orders, userProfile).length,
+    [orders, userProfile]
+  );
   const busy = isSubmitting || isGooglePending;
 
   return (
@@ -511,32 +518,51 @@ export function AuthModal() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="rounded-2xl border border-[#133329]/10 bg-white/75 p-3.5">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#133329]/55">
-                          Saved Items
+                    <div className="grid grid-cols-3 gap-2.5">
+                      <div className="rounded-2xl border border-[#133329]/10 bg-white/75 p-3">
+                        <p className="text-[10px] uppercase tracking-[0.14em] text-[#133329]/55">
+                          Saved
                         </p>
                         <p className="mt-1 font-serif text-2xl font-medium text-[#133329]">
                           {wishlistIds.length}
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-[#133329]/10 bg-white/75 p-3.5">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#133329]/55">
-                          Shopping Bag
+                      <div className="rounded-2xl border border-[#133329]/10 bg-white/75 p-3">
+                        <p className="text-[10px] uppercase tracking-[0.14em] text-[#133329]/55">
+                          Bag
                         </p>
                         <p className="mt-1 font-serif text-2xl font-medium text-[#133329]">
                           {totalBagCount}
                         </p>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setOrdersOpen(true)}
+                        className="rounded-2xl border border-[#b9975b]/35 bg-white p-3 text-left transition hover:border-[#b9975b] hover:shadow-sm"
+                      >
+                        <p className="text-[10px] uppercase tracking-[0.14em] text-[#9b7a3d]">
+                          My Orders
+                        </p>
+                        <p className="mt-1 font-serif text-2xl font-medium text-[#133329]">
+                          {myOrderCount}
+                        </p>
+                      </button>
                     </div>
 
                     <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
                       <button
                         type="button"
+                        onClick={() => setOrdersOpen(true)}
+                        className="flex flex-1 items-center justify-center gap-2 rounded-full border border-[#133329]/20 bg-white py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#133329] transition hover:border-[#b9975b]"
+                      >
+                        My Orders ({myOrderCount})
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => setAuthOpen(false)}
                         className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#133329] py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#f6f1e9] transition hover:bg-[#1e4a3b]"
                       >
-                        Continue Exploring
+                        Explore
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                       <button

@@ -6,6 +6,7 @@ import {
   Download,
   Heart,
   Minus,
+  Package,
   Plus,
   Search,
   Shield,
@@ -17,6 +18,7 @@ import {
 import { showroomConfig } from '../../config/showroomConfig';
 import { useShowroomStore, type OrderRecord } from '../../store/useShowroomStore';
 import { downloadOrderBill } from '../../utils/orderBillPdf';
+import { filterOrdersForUser } from '../../utils/orderFilters';
 import { ProductThumbnail } from './ProductThumbnail';
 
 interface NavbarProps {
@@ -47,12 +49,14 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
   const userProfile = useShowroomStore((s) => s.userProfile);
   const isAdminAuthorized = useShowroomStore((s) => s.isAdminAuthorized);
   const isCartOpen = useShowroomStore((s) => s.isCartOpen);
+  const isOrdersOpen = useShowroomStore((s) => s.isOrdersOpen);
   const isWishlistOpen = useShowroomStore((s) => s.isWishlistOpen);
   const isAiStudioOpen = useShowroomStore((s) => s.isAiStudioOpen);
   const searchQuery = useShowroomStore((s) => s.searchQuery);
 
   const setCartOpen = useShowroomStore((s) => s.setCartOpen);
   const setCheckoutOpen = useShowroomStore((s) => s.setCheckoutOpen);
+  const setOrdersOpen = useShowroomStore((s) => s.setOrdersOpen);
   const setWishlistOpen = useShowroomStore((s) => s.setWishlistOpen);
   const setAiStudioOpen = useShowroomStore((s) => s.setAiStudioOpen);
   const openAuthModal = useShowroomStore((s) => s.openAuthModal);
@@ -147,6 +151,11 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
   const wishlistProducts = useMemo(
     () => products.filter((p) => wishlistIds.includes(p.id)),
     [products, wishlistIds]
+  );
+
+  const myOrders = useMemo(
+    () => filterOrdersForUser(orders, userProfile),
+    [orders, userProfile]
   );
 
   const jumpToShop = (targetId = 'ecommerce-catalogue') => {
@@ -312,6 +321,32 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               className="flex h-9 w-9 items-center justify-center rounded-full border border-[#133329]/15 text-[#133329] transition hover:border-[#b9975b] hover:bg-white"
             >
               <Search className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              aria-label="My Orders"
+              title="View My Orders"
+              onClick={() => setOrdersOpen(!isOrdersOpen)}
+              className={`relative flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition ${
+                isOrdersOpen
+                  ? 'border-[#b9975b] bg-[#133329] text-[#d4b475]'
+                  : 'border-[#133329]/15 text-[#133329] hover:border-[#b9975b] hover:bg-white'
+              }`}
+            >
+              <Package className="h-3.5 w-3.5 text-[#b9975b]" />
+              <span className="hidden md:inline">Orders</span>
+              {myOrders.length > 0 && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                    isOrdersOpen
+                      ? 'bg-[#d4b475]/25 text-[#d4b475]'
+                      : 'bg-[#b9975b]/20 text-[#133329]'
+                  }`}
+                >
+                  {myOrders.length}
+                </span>
+              )}
             </button>
 
             <motion.button
@@ -507,7 +542,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                         : 'text-[#133329]/75 hover:text-[#133329]'
                     }`}
                   >
-                    Track Orders ({orders.length})
+                    Track Orders ({myOrders.length})
                   </button>
                 </div>
                 <button
@@ -658,12 +693,12 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                 </>
               ) : (
                 <div className="mt-4 flex-1 space-y-3 overflow-y-auto pr-1">
-                  {orders.length === 0 ? (
+                  {myOrders.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-[#133329]/20 bg-white/60 py-10 text-center text-xs text-[#18221e]/65">
                       No orders placed yet. Your checkout history will appear here.
                     </div>
                   ) : (
-                    orders.map((ord) => (
+                    myOrders.map((ord) => (
                       <motion.div
                         key={ord.id}
                         initial={{ opacity: 0, y: 10 }}

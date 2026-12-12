@@ -217,6 +217,7 @@ interface ShowroomState {
   authInitialized: boolean;
   isCartOpen: boolean;
   isCheckoutOpen: boolean;
+  isOrdersOpen: boolean;
   isWishlistOpen: boolean;
   isAiStudioOpen: boolean;
   aiStudioPresetPrompt: string | null;
@@ -319,6 +320,7 @@ interface ShowroomState {
   openAuthModal: (mode?: AuthMode) => void;
   setCartOpen: (open: boolean) => void;
   setCheckoutOpen: (open: boolean) => void;
+  setOrdersOpen: (open: boolean) => void;
   setWishlistOpen: (open: boolean) => void;
   setAiStudioOpen: (open: boolean) => void;
   openAiStudioWithContext: (opts?: { prompt?: string; captureCurrent?: boolean }) => void;
@@ -377,6 +379,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   authInitialized: !auth,
   isCartOpen: false,
   isCheckoutOpen: false,
+  isOrdersOpen: false,
   isWishlistOpen: false,
   isAiStudioOpen: false,
   aiStudioPresetPrompt: null,
@@ -946,6 +949,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
       isAdminOpen: false,
       isCartOpen: false,
       isCheckoutOpen: false,
+      isOrdersOpen: false,
       isWishlistOpen: false,
       isAiStudioOpen: false,
     }),
@@ -954,6 +958,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
     set({
       isCartOpen: open,
       isCheckoutOpen: false,
+      isOrdersOpen: false,
       isWishlistOpen: false,
       isAiStudioOpen: false,
     }),
@@ -961,14 +966,26 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
     set({
       isCheckoutOpen: open,
       isCartOpen: false,
+      isOrdersOpen: false,
       isWishlistOpen: false,
       isAiStudioOpen: false,
+    }),
+  setOrdersOpen: (open) =>
+    set({
+      isOrdersOpen: open,
+      isCartOpen: false,
+      isCheckoutOpen: false,
+      isWishlistOpen: false,
+      isAiStudioOpen: false,
+      isAuthOpen: false,
+      isAdminOpen: false,
     }),
   setWishlistOpen: (open) =>
     set({
       isWishlistOpen: open,
       isCartOpen: false,
       isCheckoutOpen: false,
+      isOrdersOpen: false,
       isAiStudioOpen: false,
     }),
   setAiStudioOpen: (open) =>
@@ -976,6 +993,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
       isAiStudioOpen: open,
       isCartOpen: false,
       isCheckoutOpen: false,
+      isOrdersOpen: false,
       isWishlistOpen: false,
       aiStudioCapturedFrame:
         open && !state.aiStudioCapturedFrame
@@ -989,6 +1007,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
         isAiStudioOpen: true,
         isCartOpen: false,
         isCheckoutOpen: false,
+        isOrdersOpen: false,
         isWishlistOpen: false,
         selectedProduct: null,
         aiStudioPresetPrompt: opts?.prompt || null,
@@ -1008,6 +1027,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
         ? {
             isAuthOpen: false,
             isCartOpen: false,
+            isOrdersOpen: false,
             isWishlistOpen: false,
             isAiStudioOpen: false,
             selectedProduct: null,

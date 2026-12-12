@@ -295,7 +295,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                 Complete Interior Design Supply Store
               </div>
               <span className="inline-flex items-center gap-1.5 font-serif text-sm tracking-[0.08em] text-[#133329]">
-                <span className="font-semibold uppercase">Flora</span>
+                <span className="font-semibold uppercase">Flora Hub</span>
                 <span className="italic text-[#b9975b]">Interiors</span>
               </span>
             </div>

@@ -532,22 +532,26 @@ export function PhotorealShowroomCanvas() {
             </div>
           </div>
 
-          {/* Creative Split-Typography "FLORA Interiors" Title */}
+          {/* Creative Split-Typography "FLORA HUB Interiors" Title */}
           <h1 className="relative select-none drop-shadow-[0_14px_38px_rgba(0,0,0,0.55)]">
-            <span className="flex flex-wrap items-baseline gap-x-1 font-serif text-[clamp(2.8rem,9.5vw,6.2rem)] font-semibold leading-[0.86] tracking-[0.14em]">
-              {'FLORA'.split('').map((char, idx) => (
+            <span className="flex flex-wrap items-baseline gap-x-1 font-serif text-[clamp(2.2rem,7.8vw,5.4rem)] font-semibold leading-[0.88] tracking-[0.12em]">
+              {'FLORA HUB'.split('').map((char, idx) => (
                 <motion.span
                   key={`${char}-${idx}`}
                   initial={{ opacity: 0, y: 26, filter: 'blur(8px)' }}
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   transition={{
                     duration: 0.65,
-                    delay: 0.25 + idx * 0.065,
+                    delay: 0.25 + idx * 0.045,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="flora-gold-text-shimmer inline-block"
+                  className={
+                    char === ' '
+                      ? 'inline-block w-3 sm:w-5'
+                      : 'flora-gold-text-shimmer inline-block'
+                  }
                 >
-                  {char}
+                  {char === ' ' ? '\u00A0' : char}
                 </motion.span>
               ))}
             </span>
@@ -653,7 +657,7 @@ export function PhotorealShowroomCanvas() {
               letterSpacing="3.1"
             >
               <textPath href="#floraSealPath" startOffset="0%">
-                FLORA INTERIORS • PUNE SHOWROOM •
+                FLORA HUB INTERIORS • PUNE SHOWROOM •
               </textPath>
             </text>
           </motion.svg>

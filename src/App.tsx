@@ -334,7 +334,7 @@ export function App() {
             </div>
 
             <div className="absolute bottom-5 left-0 right-0 text-center text-[8px] uppercase tracking-[0.28em] text-white/35 sm:bottom-7">
-              Est. Flora Interiors
+              Est. Flora Hub Interiors
             </div>
           </motion.div>
         )}

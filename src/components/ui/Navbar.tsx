@@ -11,7 +11,6 @@ import {
   Search,
   Shield,
   ShoppingBag,
-  Sparkles,
   User,
   X,
 } from 'lucide-react';
@@ -51,14 +50,12 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
   const isCartOpen = useShowroomStore((s) => s.isCartOpen);
   const isOrdersOpen = useShowroomStore((s) => s.isOrdersOpen);
   const isWishlistOpen = useShowroomStore((s) => s.isWishlistOpen);
-  const isAiStudioOpen = useShowroomStore((s) => s.isAiStudioOpen);
   const searchQuery = useShowroomStore((s) => s.searchQuery);
 
   const setCartOpen = useShowroomStore((s) => s.setCartOpen);
   const setCheckoutOpen = useShowroomStore((s) => s.setCheckoutOpen);
   const setOrdersOpen = useShowroomStore((s) => s.setOrdersOpen);
   const setWishlistOpen = useShowroomStore((s) => s.setWishlistOpen);
-  const setAiStudioOpen = useShowroomStore((s) => s.setAiStudioOpen);
   const openAuthModal = useShowroomStore((s) => s.openAuthModal);
   const setAdminOpen = useShowroomStore((s) => s.setAdminOpen);
   const setSearchQuery = useShowroomStore((s) => s.setSearchQuery);
@@ -234,7 +231,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
             </button>
           </nav>
 
-          {/* Actions: Store (mobile), AI Studio, Admin, Account, Search, Wishlist, Cart */}
+          {/* Actions: Store (mobile), Admin (admin-only), Account, Search, Orders, Wishlist, Cart */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
@@ -244,38 +241,18 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               Store
             </button>
 
-            <button
-              type="button"
-              aria-label="Open Higgsfield AI Studio"
-              onClick={() => setAiStudioOpen(!isAiStudioOpen)}
-              className={`hidden h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition sm:flex sm:px-3 ${
-                isAiStudioOpen
-                  ? 'border-[#b9975b] bg-[#b9975b] text-white'
-                  : 'border-[#133329]/20 bg-white/80 text-[#133329] hover:border-[#b9975b]'
-              }`}
-            >
-              <Sparkles
-                className={`h-3.5 w-3.5 ${
-                  isAiStudioOpen ? 'text-white' : 'text-[#b9975b]'
-                }`}
-              />
-              <span className="hidden md:inline">AI Studio</span>
-            </button>
-
-            <button
-              type="button"
-              aria-label="Admin Console"
-              title="Open Studio Admin Panel (#admin)"
-              onClick={() => setAdminOpen(true)}
-              className={`hidden h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition sm:flex sm:px-3 ${
-                isAdminAuthorized
-                  ? 'border-[#b9975b]/70 bg-[#133329] text-[#d4b475] shadow-sm hover:bg-[#1e4a3b]'
-                  : 'border-[#133329]/20 bg-white/80 text-[#133329] hover:border-[#b9975b] hover:bg-white'
-              }`}
-            >
-              <Shield className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Admin</span>
-            </button>
+            {isAdminAuthorized && (
+              <button
+                type="button"
+                aria-label="Admin Console"
+                title="Open Studio Admin Panel (#admin)"
+                onClick={() => setAdminOpen(true)}
+                className="hidden h-9 items-center gap-1.5 rounded-full border border-[#b9975b]/70 bg-[#133329] px-2.5 text-xs font-medium text-[#d4b475] shadow-sm transition hover:bg-[#1e4a3b] sm:flex sm:px-3"
+              >
+                <Shield className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Admin</span>
+              </button>
+            )}
 
             {userProfile ? (
               <button

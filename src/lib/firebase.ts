@@ -66,20 +66,20 @@ googleProvider.setCustomParameters({
   prompt: 'select_account',
 });
 
+const DEFAULT_ADMIN_EMAILS = ['shuklarohan388@gmail.com'];
+
 export function getConfiguredAdminEmails(): string[] {
   const raw = import.meta.env.VITE_ADMIN_EMAILS || '';
-  return raw
+  const configured = raw
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
+  return configured.length > 0 ? configured : DEFAULT_ADMIN_EMAILS;
 }
 
 export function isEmailAuthorizedAdmin(email: string | null | undefined): boolean {
   if (!email) return false;
   const allowlist = getConfiguredAdminEmails();
-  // When VITE_ADMIN_EMAILS is unset in local development, allow any signed-in user
-  // to test the Admin Console; once configured, strictly enforce the owner email list.
-  if (allowlist.length === 0) return true;
   return allowlist.includes(email.trim().toLowerCase());
 }
 

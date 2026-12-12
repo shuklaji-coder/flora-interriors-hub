@@ -1,4 +1,4 @@
-import { getSecurePaymentStatus } from '../../server/firebaseAdmin.mjs';
+import { getSecurePaymentStatus } from '../../server/paymentStatus.mjs';
 
 export default function handler(req, res) {
   if (req.method !== 'GET') {

@@ -827,8 +827,24 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             </div>
           )}
           {filteredProducts.length === 0 && (
-            <div className="mt-8 rounded-2xl border border-dashed border-[#133329]/20 bg-white/70 py-12 text-center text-sm text-[#18221e]/65">
-              No pieces matched your filter. Try clearing the search or selecting &ldquo;All&rdquo;.
+            <div className="mt-8 rounded-2xl border border-dashed border-[#133329]/20 bg-white/80 px-6 py-12 text-center">
+              <p className="font-serif text-xl font-medium text-[#133329]">
+                Closeup photos for {selectedCategory === 'All' ? 'this filter' : selectedCategory} coming soon
+              </p>
+              <p className="mx-auto mt-1.5 max-w-md text-xs text-[#18221e]/65">
+                We are adding closeup product shots for every showroom section. View all available closeup pieces or message us on WhatsApp for live showroom photos.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory('All');
+                  setSelectedZone('all');
+                  setCatalogueQuery('');
+                }}
+                className="mt-5 rounded-full bg-[#133329] px-6 py-2 text-xs font-semibold uppercase tracking-wider text-[#f6f1e9] transition hover:bg-[#1e4a3b]"
+              >
+                Show All Closeup Pieces
+              </button>
             </div>
           )}
         </div>

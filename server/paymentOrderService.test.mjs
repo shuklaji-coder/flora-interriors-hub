@@ -328,26 +328,26 @@ test('allows COD order for un-seeded base catalog product using server base pric
   const order = await createSecureCodOrder({
     payload: {
       ...orderPayload,
-      items: [{ productId: 'prod-living-coffee-table', quantity: 1 }],
+      items: [{ productId: 'prod-flt-tiered-01', quantity: 1 }],
       couponCode: '',
-      expectedSubtotalValue: 104000,
+      expectedSubtotalValue: 54000,
       expectedDiscountValue: 0,
-      expectedTotalValue: 104000,
+      expectedTotalValue: 54000,
     },
     user: { uid: 'user-base' },
     db,
   });
 
   assert.equal(order.status, 'Confirmed');
-  assert.equal(order.totalValue, 104000);
-  assert.equal(order.items[0].product.sku, 'FH-PLH-203');
+  assert.equal(order.totalValue, 54000);
+  assert.equal(order.items[0].product.sku, 'FH-FLT-002');
 });
 
 test('rejects soft-deleted or unknown products with 409', async () => {
   const db = createMockDb({
-    'prod-living-coffee-table': {
-      name: 'Deleted Coffee Table',
-      pricePlaceholderValue: 104000,
+    'prod-flt-tiered-01': {
+      name: 'Deleted Chandelier',
+      pricePlaceholderValue: 54000,
       deleted: true,
     },
   });
@@ -356,11 +356,11 @@ test('rejects soft-deleted or unknown products with 409', async () => {
     createSecureCodOrder({
       payload: {
         ...orderPayload,
-        items: [{ productId: 'prod-living-coffee-table', quantity: 1 }],
+        items: [{ productId: 'prod-flt-tiered-01', quantity: 1 }],
         couponCode: '',
-        expectedSubtotalValue: 104000,
+        expectedSubtotalValue: 54000,
         expectedDiscountValue: 0,
-        expectedTotalValue: 104000,
+        expectedTotalValue: 54000,
       },
       user: { uid: 'user-del' },
       db,

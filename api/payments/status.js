@@ -1,4 +1,4 @@
-import { getRazorpayStatus } from '../../server/razorpayService.mjs';
+import { getSecurePaymentStatus } from '../../server/firebaseAdmin.mjs';
 
 export default function handler(req, res) {
   if (req.method !== 'GET') {
@@ -7,5 +7,5 @@ export default function handler(req, res) {
   }
 
   res.setHeader('Cache-Control', 'no-store');
-  return res.status(200).json(getRazorpayStatus(process.env));
+  return res.status(200).json(getSecurePaymentStatus(process.env));
 }

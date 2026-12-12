@@ -26,6 +26,8 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks: {
+            react: ['react', 'react-dom', 'zustand'],
+            firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/storage'],
             motion: ['framer-motion', 'gsap', 'lenis'],
           },
         },

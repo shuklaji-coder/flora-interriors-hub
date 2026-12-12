@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { jsPDF } from 'jspdf';
 import {
   ArrowRight,
   CheckCircle2,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import { showroomConfig } from '../../config/showroomConfig';
 import { useShowroomStore, type OrderRecord } from '../../store/useShowroomStore';
+import { downloadOrderBill } from '../../utils/orderBillPdf';
 import { ProductThumbnail } from './ProductThumbnail';
 
 interface NavbarProps {
@@ -130,191 +130,6 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
   }, [appliedCoupon, coupons, subtotalValue]);
 
   const totalPayable = Math.max(0, subtotalValue - discountValue);
-
-  const downloadOrderBill = (order: OrderRecord) => {
-    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const gold = [185, 151, 91] as [number, number, number];
-    const green = [19, 51, 41] as [number, number, number];
-    const cream = [246, 241, 233] as [number, number, number];
-    const ink = [24, 34, 30] as [number, number, number];
-    const muted = [105, 112, 108] as [number, number, number];
-
-    doc.setFillColor(...green);
-    doc.rect(0, 0, pageWidth, 48, 'F');
-    doc.setFillColor(...cream);
-    doc.roundedRect(18, 13, 20, 20, 3, 3, 'F');
-    doc.setFillColor(...green);
-    doc.roundedRect(20, 15, 16, 16, 2, 2, 'F');
-    doc.setTextColor(...gold);
-    doc.setFont('times', 'bold');
-    doc.setFontSize(13);
-    doc.text('FH', 28, 25.5, { align: 'center' });
-
-    doc.setTextColor(...gold);
-    doc.setFont('times', 'bold');
-    doc.setFontSize(24);
-    doc.text('FLORA HUB', 44, 24);
-    doc.setTextColor(255, 255, 255);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
-    doc.text('INTERIORS', 44, 31);
-    doc.setFontSize(8);
-    doc.setTextColor(235, 226, 211);
-    doc.text('Complete Interior Supply & Design', 44, 37);
-
-    doc.setTextColor(...gold);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.text('ORDER BILL', pageWidth - 18, 20, { align: 'right' });
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(10);
-    doc.text(order.id, pageWidth - 18, 28, { align: 'right' });
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.text(order.createdAt, pageWidth - 18, 35, { align: 'right' });
-
-    const cardY = 57;
-    doc.setDrawColor(220, 215, 205);
-    doc.roundedRect(18, cardY, 82, 34, 3, 3, 'S');
-    doc.roundedRect(110, cardY, 82, 34, 3, 3, 'S');
-
-    doc.setTextColor(...gold);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.text('BILL TO', 24, cardY + 8);
-    doc.setTextColor(...ink);
-    doc.setFontSize(10);
-    doc.text(order.customerName || 'Valued Customer', 24, cardY + 16);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(...muted);
-    doc.setFontSize(8);
-    doc.text(order.customerEmail, 24, cardY + 22);
-    doc.text(order.customerPhone || '-', 24, cardY + 28);
-
-    doc.setTextColor(...gold);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.text('DELIVERY ADDRESS', 116, cardY + 8);
-    doc.setTextColor(...ink);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    const addressLines = doc.splitTextToSize(
-      [
-        order.deliveryAddress || '-',
-        `${order.deliveryCity || ''}${order.deliveryPincode ? ` - ${order.deliveryPincode}` : ''}`,
-      ].join('\n'),
-      70
-    );
-    doc.text(addressLines, 116, cardY + 16);
-
-    const tableY = 101;
-    doc.setFillColor(...green);
-    doc.roundedRect(18, tableY, 174, 11, 2, 2, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.text('ITEM DESCRIPTION', 24, tableY + 7);
-    doc.text('SKU', 112, tableY + 7);
-    doc.text('QTY', 142, tableY + 7);
-    doc.text('AMOUNT', pageWidth - 24, tableY + 7, { align: 'right' });
-
-    let y = tableY + 18;
-    let subtotal = 0;
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(...ink);
-    for (let index = 0; index < order.items.length; index += 1) {
-      const entry = order.items[index];
-      const unitPrice = entry.product.pricePlaceholderValue || 0;
-      const amount = unitPrice * entry.quantity;
-      subtotal += amount;
-
-      if (y > pageHeight - 58) {
-        doc.addPage();
-        y = 22;
-        doc.setFillColor(...green);
-        doc.rect(18, y - 8, 174, 10, 'F');
-        doc.setTextColor(255, 255, 255);
-        doc.setFont('helvetica', 'bold');
-        doc.text('ITEM DESCRIPTION', 24, y - 1);
-        doc.text('SKU', 112, y - 1);
-        doc.text('QTY', 142, y - 1);
-        doc.text('AMOUNT', pageWidth - 24, y - 1, { align: 'right' });
-        y += 14;
-        doc.setFont('helvetica', 'normal');
-      }
-
-      doc.setFillColor(index % 2 === 0 ? 246 : 255, index % 2 === 0 ? 241 : 255, index % 2 === 0 ? 233 : 255);
-      doc.rect(18, y - 7, 174, 16, 'F');
-      doc.setFontSize(8);
-      doc.setTextColor(...ink);
-      doc.text(doc.splitTextToSize(entry.product.name, 82), 24, y);
-      doc.setTextColor(...muted);
-      doc.text(entry.product.sku, 112, y);
-      doc.text(String(entry.quantity), 142, y);
-      doc.setTextColor(...ink);
-      doc.setFont('helvetica', 'bold');
-      doc.text(`₹${amount.toLocaleString('en-IN')}`, pageWidth - 24, y, { align: 'right' });
-      doc.setFont('helvetica', 'normal');
-      y += 20;
-    }
-
-    const summaryX = 112;
-    const summaryWidth = 80;
-    let summaryY = Math.max(y + 4, pageHeight - 74);
-    doc.setDrawColor(220, 215, 205);
-    doc.roundedRect(summaryX, summaryY, summaryWidth, 43, 3, 3, 'S');
-    const discount = order.discountValue || 0;
-    const subtotalValue = order.subtotalValue || subtotal;
-    const total = order.totalValue || subtotalValue - discount;
-
-    doc.setTextColor(...muted);
-    doc.setFontSize(8);
-    doc.text('Subtotal', summaryX + 6, summaryY + 10);
-    doc.setTextColor(...ink);
-    doc.text(`₹${subtotalValue.toLocaleString('en-IN')}`, pageWidth - 24, summaryY + 10, { align: 'right' });
-    if (discount > 0) {
-      doc.setTextColor(...muted);
-      doc.text('Discount', summaryX + 6, summaryY + 18);
-      doc.setTextColor(...ink);
-      doc.text(`- ₹${discount.toLocaleString('en-IN')}`, pageWidth - 24, summaryY + 18, { align: 'right' });
-    }
-    doc.setDrawColor(...gold);
-    doc.line(summaryX + 6, summaryY + 23, pageWidth - 24, summaryY + 23);
-    doc.setTextColor(...green);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.text('TOTAL', summaryX + 6, summaryY + 34);
-    doc.setFontSize(14);
-    doc.text(`₹${total.toLocaleString('en-IN')}`, pageWidth - 24, summaryY + 34, { align: 'right' });
-
-    doc.setFillColor(...cream);
-    doc.roundedRect(18, summaryY, 86, 43, 3, 3, 'F');
-    doc.setTextColor(...gold);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.text('PAYMENT METHOD', 24, summaryY + 10);
-    doc.setTextColor(...ink);
-    doc.setFontSize(10);
-    doc.text(order.paymentProvider === 'cod' ? 'Cash on Delivery' : 'Razorpay Online', 24, summaryY + 18);
-    doc.setTextColor(...muted);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.text(order.paymentId ? `Payment Ref: ${order.paymentId}` : 'Payment due at delivery', 24, summaryY + 27);
-
-    doc.setFillColor(...green);
-    doc.rect(0, pageHeight - 18, pageWidth, 18, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.text('FLORA HUB INTERIORS', 18, pageHeight - 10);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(...gold);
-    doc.text('Thank you for choosing our showroom', pageWidth - 18, pageHeight - 10, { align: 'right' });
-
-    doc.save(`Flora-Hub-Bill-${order.id}.pdf`);
-  };
 
   const totalCartItems = cart.reduce((acc, item) => acc + item.quantity, 0);
 

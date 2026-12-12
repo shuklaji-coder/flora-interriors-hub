@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { getRedirectResult, onAuthStateChanged } from 'firebase/auth';
 import { auth } from './lib/firebase';
@@ -6,22 +6,56 @@ import {
   subscribeCatalogFromFirestore,
   subscribeEnquiriesFromFirestore,
   subscribeOrdersFromFirestore,
+  subscribeReviewsFromFirestore,
   subscribeUserBagAndWishlist,
 } from './services/firestoreShop';
 import { useScrollCameraSync } from './hooks/useScrollCameraSync';
 import { useShowroomStore } from './store/useShowroomStore';
-import { PhotorealShowroomCanvas } from './components/scene/PhotorealShowroomCanvas';
 import { Navbar } from './components/ui/Navbar';
-import { CheckoutPage } from './components/ui/CheckoutPage';
-import { ProductQuickView } from './components/ui/ProductQuickView';
 import { QualityControls } from './components/ui/QualityControls';
-import { Fallback2DView } from './components/ui/Fallback2DView';
-import { HiggsfieldStudioDrawer } from './components/ui/HiggsfieldStudioDrawer';
 import { EcommerceSection } from './components/ui/EcommerceSection';
-import { ConciergeChatbot } from './components/ui/ConciergeChatbot';
-import { AdminPanelModal } from './components/ui/AdminPanelModal';
-import { AuthModal } from './components/ui/AuthModal';
 import { ToastBanner } from './components/ui/ToastBanner';
+
+const PhotorealShowroomCanvas = lazy(() =>
+  import('./components/scene/PhotorealShowroomCanvas').then((m) => ({
+    default: m.PhotorealShowroomCanvas,
+  }))
+);
+const Fallback2DView = lazy(() =>
+  import('./components/ui/Fallback2DView').then((m) => ({
+    default: m.Fallback2DView,
+  }))
+);
+const CheckoutPage = lazy(() =>
+  import('./components/ui/CheckoutPage').then((m) => ({
+    default: m.CheckoutPage,
+  }))
+);
+const ProductQuickView = lazy(() =>
+  import('./components/ui/ProductQuickView').then((m) => ({
+    default: m.ProductQuickView,
+  }))
+);
+const HiggsfieldStudioDrawer = lazy(() =>
+  import('./components/ui/HiggsfieldStudioDrawer').then((m) => ({
+    default: m.HiggsfieldStudioDrawer,
+  }))
+);
+const AdminPanelModal = lazy(() =>
+  import('./components/ui/AdminPanelModal').then((m) => ({
+    default: m.AdminPanelModal,
+  }))
+);
+const AuthModal = lazy(() =>
+  import('./components/ui/AuthModal').then((m) => ({
+    default: m.AuthModal,
+  }))
+);
+const ConciergeChatbot = lazy(() =>
+  import('./components/ui/ConciergeChatbot').then((m) => ({
+    default: m.ConciergeChatbot,
+  }))
+);
 
 export function App() {
   const qualityTier = useShowroomStore((s) => s.qualityTier);
@@ -78,7 +112,7 @@ export function App() {
     return () => unsubscribe();
   }, []);
 
-  // 2. Live Firestore Products & Banners subscription
+  // 2. Live Firestore Products, Banners & Reviews subscription
   useEffect(() => {
     const store = useShowroomStore.getState();
     const unsubCatalog = subscribeCatalogFromFirestore(
@@ -86,7 +120,13 @@ export function App() {
       (banners) => store.setCloudBanners(banners),
       (synced, note) => store.setFirestoreStatus(synced, note ?? null)
     );
-    return () => unsubCatalog();
+    const unsubReviews = subscribeReviewsFromFirestore((reviews) =>
+      store.setCloudReviews(reviews)
+    );
+    return () => {
+      unsubCatalog();
+      unsubReviews();
+    };
   }, []);
 
   // 3. Per-user Cloud Cart, Wishlist, Orders & Admin Enquiries sync
@@ -148,7 +188,9 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-[#f6f1e9] text-[#18221e]">
       <Navbar onJumpToProgress={scrollToProgress} />
-      <CheckoutPage />
+      <Suspense fallback={null}>
+        <CheckoutPage />
+      </Suspense>
 
       {/* Initial Showroom Loading Curtain */}
       <AnimatePresence>
@@ -160,7 +202,7 @@ export function App() {
             className="fixed inset-0 z-50 overflow-hidden bg-[#0d241d] px-5 text-[#f6f1e9]"
           >
             <motion.img
-              src="/photos/IMG_4845.JPG.jpeg"
+              src="/photos/IMG_4845.webp"
               alt=""
               initial={{ scale: 1.08, opacity: 0.45 }}
               animate={{ scale: 1.02, opacity: 0.34 }}
@@ -287,22 +329,28 @@ export function App() {
 
       {isWalkthrough ? (
         <>
-          <PhotorealShowroomCanvas />
+          <Suspense fallback={null}>
+            <PhotorealShowroomCanvas />
+          </Suspense>
           <div className="relative z-10 h-[100dvh] w-full" aria-hidden="true" />
         </>
       ) : (
-        <Fallback2DView />
+        <Suspense fallback={null}>
+          <Fallback2DView />
+        </Suspense>
       )}
 
       {/* E-Commerce Product Grid, Consultation Form & Luxury Footer */}
       <EcommerceSection onJumpToZone={scrollToProgress} />
 
       <QualityControls />
-      <ConciergeChatbot onJumpToProgress={scrollToProgress} />
-      <ProductQuickView />
-      <HiggsfieldStudioDrawer />
-      <AdminPanelModal />
-      <AuthModal />
+      <Suspense fallback={null}>
+        <ConciergeChatbot onJumpToProgress={scrollToProgress} />
+        <ProductQuickView />
+        <HiggsfieldStudioDrawer />
+        <AdminPanelModal />
+        <AuthModal />
+      </Suspense>
       <ToastBanner />
       </div>
     </MotionConfig>

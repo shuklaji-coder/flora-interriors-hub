@@ -10,6 +10,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { showroomConfig } from '../../config/showroomConfig';
+import { auth } from '../../lib/firebase';
 import { useShowroomStore, type OrderRecord } from '../../store/useShowroomStore';
 import { ProductThumbnail } from './ProductThumbnail';
 
@@ -50,7 +51,7 @@ export function CheckoutPage() {
   const setCartOpen = useShowroomStore((s) => s.setCartOpen);
   const openAuthModal = useShowroomStore((s) => s.openAuthModal);
   const applyCoupon = useShowroomStore((s) => s.applyCoupon);
-  const placeVerifiedOrder = useShowroomStore((s) => s.placeVerifiedOrder);
+  const acceptServerOrder = useShowroomStore((s) => s.acceptServerOrder);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -154,32 +155,67 @@ export function CheckoutPage() {
     setCheckoutError(null);
     setIsPaying(true);
     try {
+      const currentUser = auth?.currentUser;
+      if (!currentUser) {
+        throw new Error('Your sign-in has expired. Please sign in again.');
+      }
+      const idToken = await currentUser.getIdToken();
+      const orderPayload = {
+        items: cart.map((entry) => ({
+          productId: entry.product.id,
+          quantity: entry.quantity,
+        })),
+        couponCode: appliedCoupon || '',
+        customerEmail: cleanEmail,
+        customerName: name.trim() || userProfile.name,
+        customerPhone: phone.trim(),
+        deliveryAddress: address.trim(),
+        deliveryCity: city.trim(),
+        deliveryPincode: pincode.trim(),
+        expectedSubtotalValue: subtotalValue,
+        expectedDiscountValue: discountValue,
+        expectedTotalValue: totalPayable,
+      };
+
       if (paymentMethod === 'cod') {
-        const order = await placeVerifiedOrder({
-          customerEmail: cleanEmail,
-          customerName: name.trim() || userProfile.name,
-          customerPhone: phone.trim(),
-          deliveryAddress: address.trim(),
-          deliveryCity: city.trim(),
-          deliveryPincode: pincode.trim(),
-          subtotalValue,
-          discountValue,
-          totalValue: totalPayable,
-          paymentProvider: 'cod',
+        const codRes = await fetch('/api/orders/cod', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify(orderPayload),
         });
+        const codData = await codRes.json();
+        if (!codRes.ok) {
+          throw new Error(codData.error || 'Could not place your order.');
+        }
+        const order = codData.order as OrderRecord;
+        if (
+          !order ||
+          order.userId !== currentUser.uid ||
+          order.paymentProvider !== 'cod' ||
+          order.status !== 'Confirmed' ||
+          order.subtotalValue !== subtotalValue ||
+          order.discountValue !== discountValue ||
+          order.totalValue !== totalPayable
+        ) {
+          throw new Error(
+            'Cart prices or order details changed. Please review your cart and try again.'
+          );
+        }
+        acceptServerOrder(order);
         finishOrder(order);
         return;
       }
 
       const createRes = await fetch('/api/payments/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amountSubunits: Math.max(100, Math.round(totalPayable * 100)),
-          currency: 'INR',
-          receipt: `FH-${Date.now()}`,
-          notes: { email: cleanEmail, coupon: appliedCoupon || '' },
-        }),
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify(orderPayload),
       });
       const createData = await createRes.json();
       if (!createRes.ok) {
@@ -188,6 +224,15 @@ export function CheckoutPage() {
       if (createData.mode !== 'razorpay' || !createData.keyId) {
         throw new Error(
           createData.error || 'Online payment is unavailable. Choose Cash on Delivery.'
+        );
+      }
+      if (
+        createData.subtotalValue !== subtotalValue ||
+        createData.discountValue !== discountValue ||
+        createData.totalValue !== totalPayable
+      ) {
+        throw new Error(
+          'Cart prices or discount changed. Please close checkout and review your cart before paying.'
         );
       }
 
@@ -211,27 +256,27 @@ export function CheckoutPage() {
             try {
               const verifyRes = await fetch('/api/payments/verify', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${idToken}`,
+                },
                 body: JSON.stringify({ mode: 'razorpay', ...response }),
               });
               const verifyData = await verifyRes.json();
               if (!verifyRes.ok || !verifyData.verified) {
                 throw new Error(verifyData.error || 'Payment verification failed.');
               }
-              const order = await placeVerifiedOrder({
-                customerEmail: cleanEmail,
-                customerName: name.trim() || userProfile.name,
-                customerPhone: phone.trim(),
-                deliveryAddress: address.trim(),
-                deliveryCity: city.trim(),
-                deliveryPincode: pincode.trim(),
-                subtotalValue,
-                discountValue,
-                totalValue: totalPayable,
-                paymentProvider: 'razorpay',
-                paymentId: verifyData.paymentId,
-                gatewayOrderId: createData.order.id,
-              });
+              const order = verifyData.order as OrderRecord;
+              if (
+                !order ||
+                order.userId !== currentUser.uid ||
+                order.gatewayOrderId !== createData.order.id ||
+                order.paymentId !== verifyData.paymentId ||
+                order.status !== 'Payment Verified'
+              ) {
+                throw new Error('Verified order response was invalid.');
+              }
+              acceptServerOrder(order);
               finishOrder(order);
               resolve();
             } catch (error) {

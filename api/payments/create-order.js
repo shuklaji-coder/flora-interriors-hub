@@ -1,8 +1,10 @@
 import {
-  createRazorpayOrder,
-  getRazorpayStatus,
-  RazorpayServiceError,
-} from '../../server/razorpayService.mjs';
+  authenticateFirebaseRequest,
+  getFirebaseAdminServices,
+  getSecurePaymentStatus,
+} from '../../server/firebaseAdmin.mjs';
+import { createSecurePaymentOrder } from '../../server/paymentOrderService.mjs';
+import { RazorpayServiceError } from '../../server/razorpayService.mjs';
 
 function parseBody(body) {
   if (body && typeof body === 'object' && !Array.isArray(body)) return body;
@@ -23,8 +25,15 @@ export default async function handler(req, res) {
 
   try {
     const body = parseBody(req.body);
-    const result = await createRazorpayOrder(body, process.env);
-    const { mode } = getRazorpayStatus(process.env);
+    const services = getFirebaseAdminServices(process.env);
+    const user = await authenticateFirebaseRequest(req, services.auth);
+    const result = await createSecurePaymentOrder({
+      payload: body,
+      user,
+      db: services.db,
+      env: process.env,
+    });
+    const { mode } = getSecurePaymentStatus(process.env);
 
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({
@@ -35,6 +44,7 @@ export default async function handler(req, res) {
       order_id: result.order.id,
       amount: result.order.amount,
       currency: result.order.currency,
+      ...result.quote,
     });
   } catch (error) {
     const statusCode =

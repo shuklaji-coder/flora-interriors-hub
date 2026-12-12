@@ -4,6 +4,7 @@ import {
   BarChart3,
   CreditCard,
   Database,
+  Download,
   Edit3,
   ExternalLink,
   ImagePlus,
@@ -41,6 +42,7 @@ import {
   type OrderStatus,
 } from '../../services/firestoreShop';
 import { useShowroomStore } from '../../store/useShowroomStore';
+import { downloadOrderBill } from '../../utils/orderBillPdf';
 import { AdminAnalyticsView } from './AdminAnalyticsView';
 import { ProductThumbnail } from './ProductThumbnail';
 
@@ -892,22 +894,34 @@ export function AdminPanelModal() {
                                         )}
                                       </div>
 
-                                      <select
-                                        value={ord.status}
-                                        onChange={(e) =>
-                                          updateOrderStatus(
-                                            ord.id,
-                                            e.target.value as OrderStatus
-                                          )
-                                        }
-                                        className="rounded-full border border-[#133329]/20 bg-[#f6f1e9] px-3.5 py-1.5 text-[11px] font-semibold text-[#133329]"
-                                      >
-                                        {ORDER_STATUSES.map((st) => (
-                                          <option key={st} value={st}>
-                                            {st}
-                                          </option>
-                                        ))}
-                                      </select>
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        {ord.items.length > 0 && (
+                                          <button
+                                            type="button"
+                                            onClick={() => downloadOrderBill(ord)}
+                                            className="inline-flex items-center gap-1.5 rounded-full border border-[#133329]/20 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#133329] transition hover:border-[#b9975b]"
+                                          >
+                                            <Download className="h-3.5 w-3.5 text-[#b9975b]" />
+                                            Download Bill
+                                          </button>
+                                        )}
+                                        <select
+                                          value={ord.status}
+                                          onChange={(e) =>
+                                            updateOrderStatus(
+                                              ord.id,
+                                              e.target.value as OrderStatus
+                                            )
+                                          }
+                                          className="rounded-full border border-[#133329]/20 bg-[#f6f1e9] px-3.5 py-1.5 text-[11px] font-semibold text-[#133329]"
+                                        >
+                                          {ORDER_STATUSES.map((st) => (
+                                            <option key={st} value={st}>
+                                              {st}
+                                            </option>
+                                          ))}
+                                        </select>
+                                      </div>
                                     </div>
 
                                     {/* Visual Fulfillment Timeline */}

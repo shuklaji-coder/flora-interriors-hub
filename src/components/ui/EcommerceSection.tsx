@@ -147,6 +147,23 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
         </div>
       )}
 
+      {/* Animated Specialties Marquee Ribbon */}
+      <div className="overflow-hidden border-b border-[#133329]/12 bg-[#0e271f] py-2.5 text-[#f6f1e9]">
+        <div
+          className="animate-marquee-ltr flex items-center gap-6 text-[10px] font-medium uppercase tracking-[0.26em]"
+          style={{ animationDuration: '38s' }}
+        >
+          {[...showroomConfig.brand.services, ...showroomConfig.brand.services].map(
+            (service, idx) => (
+              <span key={`${service}-${idx}`} className="inline-flex shrink-0 items-center gap-6">
+                <span className="text-[#ebe2d3]/90">{service}</span>
+                <span className="h-1.5 w-1.5 rotate-45 bg-[#d4b475]" />
+              </span>
+            )
+          )}
+        </div>
+      </div>
+
       <div className="mx-auto max-w-7xl px-3 pb-10 pt-8 sm:px-8 sm:py-16 lg:py-20">
         {/* Hero Header */}
         <motion.div
@@ -157,9 +174,15 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
           className="flex flex-wrap items-end justify-between gap-5 border-b border-[#133329]/12 pb-6 sm:gap-6 sm:pb-8"
         >
           <div>
-            <div className="gold-shimmer inline-flex items-center gap-1.5 rounded-full border border-[#b9975b]/35 bg-[#b9975b]/10 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.24em] text-[#9b7a3d]">
-              <Sparkles className="h-3 w-3" />
-              Complete Interior Design Supply Store
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="gold-shimmer inline-flex items-center gap-1.5 rounded-full border border-[#b9975b]/35 bg-[#b9975b]/10 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.24em] text-[#9b7a3d]">
+                <Sparkles className="h-3 w-3" />
+                Complete Interior Design Supply Store
+              </div>
+              <span className="inline-flex items-center gap-1.5 font-serif text-sm tracking-[0.08em] text-[#133329]">
+                <span className="font-semibold uppercase">Flora</span>
+                <span className="italic text-[#b9975b]">Interiors</span>
+              </span>
             </div>
             <h2 className="luxury-reveal mt-3 font-serif text-[2.15rem] leading-[1.02] font-semibold text-[#133329] sm:text-4xl lg:text-5xl">
               Everything for Interior Designing
@@ -170,15 +193,21 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
           </div>
           <div className="flex flex-col items-start gap-2.5 sm:items-end sm:gap-3">
             <div className="flex flex-wrap gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[#133329] sm:gap-2">
-              <span className="rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 sm:px-3">
-                6 Showroom Zones
-              </span>
-              <span className="rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 sm:px-3">
-                {products.length} Curated SKUs
-              </span>
-              <span className="rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 sm:px-3">
-                Trade &amp; Retail Supply
-              </span>
+              {['6 Showroom Zones', `${products.length} Curated SKUs`, 'Trade & Retail Supply'].map(
+                (label, idx) => (
+                  <motion.span
+                    key={label}
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: 0.1 + idx * 0.08 }}
+                    whileHover={{ y: -2, borderColor: 'rgba(185, 151, 91, 0.7)' }}
+                    className="rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 shadow-xs transition sm:px-3"
+                  >
+                    {label}
+                  </motion.span>
+                )
+              )}
             </div>
             <p className="max-w-xs text-[11px] leading-relaxed text-[#18221e]/60 sm:text-right">
               {showroomConfig.brand.notice}
@@ -249,7 +278,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                       caption: photo.caption,
                     })
                   }
-                  className="group relative aspect-[16/11] w-[220px] shrink-0 overflow-hidden rounded-xl border border-[#133329]/12 bg-[#133329] text-left shadow-sm transition-shadow hover:border-[#b9975b] hover:shadow-xl sm:w-[300px] sm:rounded-2xl"
+                  className="flora-sheen-card group relative aspect-[16/11] w-[220px] shrink-0 overflow-hidden rounded-xl border border-[#133329]/12 bg-[#133329] text-left shadow-sm transition-shadow hover:border-[#b9975b] hover:shadow-xl sm:w-[300px] sm:rounded-2xl"
                 >
                   <img
                     src={photo.imageUrl}
@@ -507,7 +536,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.45, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -4 }}
-              className="rounded-2xl border border-[#133329]/10 bg-white p-6 shadow-sm transition-shadow hover:border-[#b9975b]/45 hover:shadow-md"
+              className="flora-sheen-card rounded-2xl border border-[#133329]/10 bg-white p-6 shadow-sm transition-shadow hover:border-[#b9975b]/45 hover:shadow-md"
             >
               <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#b9975b]">
                 {card.tag}

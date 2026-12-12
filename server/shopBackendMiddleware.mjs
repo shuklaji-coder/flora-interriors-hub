@@ -8,12 +8,17 @@
  * - /api/concierge/chat (Gemini / OpenAI AI concierge with catalog grounding)
  */
 
+import { RazorpayServiceError } from './razorpayService.mjs';
 import {
-  createRazorpayOrder,
-  getRazorpayStatus,
-  RazorpayServiceError,
-  verifyRazorpayPayment,
-} from './razorpayService.mjs';
+  authenticateFirebaseRequest,
+  getFirebaseAdminServices,
+  getSecurePaymentStatus,
+} from './firebaseAdmin.mjs';
+import {
+  createSecureCodOrder,
+  createSecurePaymentOrder,
+  verifySecurePayment,
+} from './paymentOrderService.mjs';
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2 MB
 
@@ -53,6 +58,7 @@ export function createShopBackendMiddleware(getEnv) {
     const rawUrl = req.url || '';
     if (
       !rawUrl.startsWith('/api/payments/') &&
+      !rawUrl.startsWith('/api/orders/') &&
       !rawUrl.startsWith('/api/enquiries/') &&
       !rawUrl.startsWith('/api/concierge/')
     ) {
@@ -64,37 +70,63 @@ export function createShopBackendMiddleware(getEnv) {
     const env = getEnv();
 
     try {
-      if (url.pathname === '/api/payments/status' && req.method === 'GET') {
-        sendJson(res, 200, getRazorpayStatus(env));
+      if (url.pathname === '/api/orders/cod' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const services = getFirebaseAdminServices(env);
+        const user = await authenticateFirebaseRequest(req, services.auth);
+        const order = await createSecureCodOrder({
+          payload: body,
+          user,
+          db: services.db,
+        });
+        sendJson(res, 200, { order });
         return;
       }
 
-      // 1. Create a test or live Razorpay order.
+      if (url.pathname === '/api/payments/status' && req.method === 'GET') {
+        sendJson(res, 200, getSecurePaymentStatus(env));
+        return;
+      }
+
       if (url.pathname === '/api/payments/create-order' && req.method === 'POST') {
         const body = await readJsonBody(req);
-        const result = await createRazorpayOrder(body, env);
+        const services = getFirebaseAdminServices(env);
+        const user = await authenticateFirebaseRequest(req, services.auth);
+        const result = await createSecurePaymentOrder({
+          payload: body,
+          user,
+          db: services.db,
+          env,
+        });
         sendJson(res, 200, {
           mode: 'razorpay',
-          environment: getRazorpayStatus(env).mode,
+          environment: getSecurePaymentStatus(env).mode,
           keyId: result.keyId,
           order: result.order,
           order_id: result.order.id,
           amount: result.order.amount,
           currency: result.order.currency,
+          ...result.quote,
         });
         return;
       }
 
-      // 2. Verify Payment Signature
       if (url.pathname === '/api/payments/verify' && req.method === 'POST') {
         const body = await readJsonBody(req);
-        const result = verifyRazorpayPayment(body, env);
-        sendJson(res, result.verified ? 200 : 400, {
-          verified: result.verified,
+        const services = getFirebaseAdminServices(env);
+        const user = await authenticateFirebaseRequest(req, services.auth);
+        const result = await verifySecurePayment({
+          payload: body,
+          user,
+          db: services.db,
+          env,
+        });
+        sendJson(res, 200, {
+          verified: true,
           mode: 'razorpay',
           paymentId: result.paymentId,
           orderId: result.orderId,
-          error: result.verified ? undefined : 'Invalid Razorpay signature.',
+          order: result.order,
         });
         return;
       }

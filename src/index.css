@@ -167,6 +167,48 @@ select:focus-visible {
   animation: ambient-pulse 3.2s ease-in-out infinite;
 }
 
+.flora-gold-text-shimmer {
+  background: linear-gradient(
+    110deg,
+    #d4b475 0%,
+    #f8edd4 28%,
+    #fffaf0 42%,
+    #c8a35e 60%,
+    #e8c985 82%,
+    #d4b475 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shimmer 6.5s ease-in-out infinite;
+}
+
+.flora-sheen-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.flora-sheen-card::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  transform: translateX(-160%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flora-sheen-card:hover::after {
+  transform: translateX(320%) skewX(-18deg);
+}
+
 .marquee-wrapper {
   isolation: isolate;
 }

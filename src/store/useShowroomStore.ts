@@ -4,9 +4,10 @@ import { showroomConfig, type ProductItem, type ZoneConfig } from '../config/sho
 import { auth, isEmailAuthorizedAdmin } from '../lib/firebase';
 import {
   createEnquiryInFirestore,
-  createOrderInFirestore,
+  createReviewInFirestore,
   deleteBannerInFirestore,
   deleteProductInFirestore,
+  deleteReviewInFirestore,
   saveUserBagAndWishlist,
   seedCatalogToFirestore,
   upsertBannerInFirestore,
@@ -19,6 +20,7 @@ import {
   type EnquiryRecord,
   type EnquiryStatus,
   type OrderStatus,
+  type ProductReview,
 } from '../services/firestoreShop';
 
 export interface CouponRecord {
@@ -202,6 +204,7 @@ interface ShowroomState {
   wishlistIds: string[];
   orders: OrderRecord[];
   enquiries: EnquiryRecord[];
+  reviews: ProductReview[];
   coupons: CouponRecord[];
   appliedCoupon: string | null;
   firestoreSynced: boolean;
@@ -246,20 +249,7 @@ interface ShowroomState {
   toggleWishlist: (productId: string) => void;
   applyCoupon: (code: string) => boolean;
   placePlaceholderOrder: (email: string) => OrderRecord;
-  placeVerifiedOrder: (payload: {
-    customerEmail: string;
-    customerName?: string;
-    customerPhone: string;
-    deliveryAddress: string;
-    deliveryCity: string;
-    deliveryPincode: string;
-    subtotalValue: number;
-    discountValue: number;
-    totalValue: number;
-    paymentProvider: 'cod' | 'razorpay';
-    paymentId?: string;
-    gatewayOrderId?: string;
-  }) => Promise<OrderRecord>;
+  acceptServerOrder: (order: OrderRecord) => void;
   updateOrderStatus: (orderId: string, status: OrderStatus) => Promise<void>;
   submitEnquiry: (payload: {
     name: string;
@@ -287,6 +277,14 @@ interface ShowroomState {
   setCloudBanners: (banners: BannerRecord[]) => void;
   setCloudOrders: (orders: CloudOrderPayload[]) => void;
   setCloudEnquiries: (enquiries: EnquiryRecord[]) => void;
+  setCloudReviews: (reviews: ProductReview[]) => void;
+  submitProductReview: (payload: {
+    productId: string;
+    rating: number;
+    title: string;
+    comment: string;
+  }) => Promise<ProductReview>;
+  deleteProductReview: (reviewId: string) => Promise<void>;
   setFirestoreStatus: (synced: boolean, note?: string | null) => void;
   applyCloudUserBag: (items: CloudCartItemRef[], wishlistIds: string[]) => void;
   updateProductStock: (productId: string, delta: number) => void;
@@ -364,6 +362,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   wishlistIds: [],
   orders: [],
   enquiries: [],
+  reviews: [],
   coupons: showroomConfig.coupons,
   appliedCoupon: null,
   firestoreSynced: false,
@@ -511,46 +510,25 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
     return order;
   },
 
-  placeVerifiedOrder: async (payload) => {
-    const { cart, appliedCoupon, orders, userProfile, wishlistIds } = get();
-    if (!userProfile?.uid) {
-      throw new Error('Sign in required to place an order.');
+  acceptServerOrder: (order) => {
+    const { orders, userProfile, wishlistIds } = get();
+    const validPaymentStatus =
+      (order.paymentProvider === 'cod' && order.status === 'Confirmed') ||
+      (order.paymentProvider === 'razorpay' && order.status === 'Payment Verified');
+    if (
+      !userProfile?.uid ||
+      order.userId !== userProfile.uid ||
+      !validPaymentStatus
+    ) {
+      throw new Error('Server order does not match the signed-in account.');
     }
-    const now = Date.now();
-    const order: CloudOrderPayload = {
-      id: `FH-ORD-${Math.floor(100000 + Math.random() * 900000)}`,
-      userId: userProfile?.uid ?? null,
-      customerEmail: payload.customerEmail,
-      customerName: payload.customerName || userProfile?.name,
-      customerPhone: payload.customerPhone,
-      deliveryAddress: payload.deliveryAddress,
-      deliveryCity: payload.deliveryCity,
-      deliveryPincode: payload.deliveryPincode,
-      items: cart,
-      couponCode: appliedCoupon || undefined,
-      subtotalValue: payload.subtotalValue,
-      discountValue: payload.discountValue,
-      totalValue: payload.totalValue,
-      paymentProvider: payload.paymentProvider,
-      paymentId: payload.paymentId,
-      gatewayOrderId: payload.gatewayOrderId,
-      status:
-        payload.paymentProvider === 'razorpay'
-          ? 'Payment Verified'
-          : 'Confirmed',
-      createdAt: new Date(now).toLocaleDateString(),
-      createdAtMs: now,
-    };
 
-    const nextOrders: OrderRecord[] = [order, ...orders.filter((o) => o.id !== order.id)];
-    set({ orders: nextOrders, cart: [], appliedCoupon: null });
-    persistBagIfLoggedIn(userProfile?.uid, [], wishlistIds);
-
-    createOrderInFirestore(order).catch(() => {
-      // Order remains available in local state if Firestore write fails offline
+    set({
+      orders: [order, ...orders.filter((existing) => existing.id !== order.id)],
+      cart: [],
+      appliedCoupon: null,
     });
-
-    return order;
+    persistBagIfLoggedIn(userProfile.uid, [], wishlistIds);
   },
 
   updateOrderStatus: async (orderId, status) => {
@@ -604,24 +582,35 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   },
 
   upsertProduct: async (product) => {
+    const cleanProduct: ProductItem = { ...product, deleted: false };
     set((state) => {
-      const exists = state.products.some((p) => p.id === product.id);
+      const exists = state.products.some((p) => p.id === cleanProduct.id);
       return {
         products: exists
-          ? state.products.map((p) => (p.id === product.id ? product : p))
-          : [product, ...state.products],
+          ? state.products.map((p) => (p.id === cleanProduct.id ? cleanProduct : p))
+          : [cleanProduct, ...state.products],
       };
     });
-    await upsertProductInFirestore(product);
+    await upsertProductInFirestore(cleanProduct);
   },
 
   deleteProduct: async (productId) => {
+    const targetProduct =
+      get().products.find((p) => p.id === productId) ||
+      showroomConfig.products.find((p) => p.id === productId);
+    const isBaseProduct = showroomConfig.products.some((p) => p.id === productId);
+
     set((state) => ({
       products: state.products.filter((p) => p.id !== productId),
       cart: state.cart.filter((c) => c.product.id !== productId),
       wishlistIds: state.wishlistIds.filter((id) => id !== productId),
     }));
-    await deleteProductInFirestore(productId).catch(() => {});
+
+    if (isBaseProduct && targetProduct) {
+      await upsertProductInFirestore({ ...targetProduct, deleted: true }).catch(() => {});
+    } else {
+      await deleteProductInFirestore(productId).catch(() => {});
+    }
   },
 
   upsertBanner: async (banner) => {
@@ -686,11 +675,34 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   },
 
   setCloudCatalog: (products, banners) =>
-    set((state) => ({
-      products: products.length > 0 ? products : state.products,
-      banners: banners && banners.length > 0 ? banners : state.banners,
-      firestoreSynced: true,
-    })),
+    set((state) => {
+      const cloudById = new Map<string, ProductItem>();
+      for (const item of products) {
+        if (item?.id) {
+          cloudById.set(item.id, item);
+        }
+      }
+
+      const baseIds = new Set(showroomConfig.products.map((p) => p.id));
+      const customCloudProducts = products.filter(
+        (p) => p?.id && !baseIds.has(p.id) && !p.deleted
+      );
+      const mergedBaseProducts = showroomConfig.products.flatMap((baseItem) => {
+        const cloudItem = cloudById.get(baseItem.id);
+        if (!cloudItem) return [baseItem];
+        if (cloudItem.deleted) return [];
+        return [{ ...baseItem, ...cloudItem }];
+      });
+
+      return {
+        products:
+          products.length > 0
+            ? [...customCloudProducts, ...mergedBaseProducts]
+            : showroomConfig.products,
+        banners: banners && banners.length > 0 ? banners : state.banners,
+        firestoreSynced: true,
+      };
+    }),
 
   setCloudBanners: (banners) =>
     set((state) => ({
@@ -703,6 +715,54 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
     })),
 
   setCloudEnquiries: (enquiries) => set({ enquiries }),
+
+  setCloudReviews: (reviews) => set({ reviews }),
+
+  submitProductReview: async ({ productId, rating, title, comment }) => {
+    const profile = get().userProfile;
+    const uid = auth?.currentUser?.uid || profile?.uid;
+    if (!profile || !uid) {
+      throw new Error('Sign in to post a review.');
+    }
+    const cleanComment = comment.trim();
+    if (cleanComment.length < 5) {
+      throw new Error('Please write at least 5 characters in your review.');
+    }
+    const clampedRating = Math.min(5, Math.max(1, Math.round(rating)));
+    const now = Date.now();
+    const record: ProductReview = {
+      id: `FH-REV-${now}-${Math.random().toString(36).slice(2, 7)}`,
+      productId,
+      userId: uid,
+      userName: profile.name.trim().slice(0, 80) || 'Client',
+      userRole: profile.role,
+      rating: clampedRating,
+      title: title.trim().slice(0, 120),
+      comment: cleanComment.slice(0, 1000),
+      createdAt: new Date(now).toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }),
+      createdAtMs: now,
+    };
+    await createReviewInFirestore(record);
+    set((state) => ({
+      reviews: [record, ...state.reviews.filter((r) => r.id !== record.id)],
+    }));
+    get().showToast({
+      title: 'Review published',
+      subtitle: 'Thank you for sharing your feedback.',
+    });
+    return record;
+  },
+
+  deleteProductReview: async (reviewId) => {
+    await deleteReviewInFirestore(reviewId);
+    set((state) => ({
+      reviews: state.reviews.filter((r) => r.id !== reviewId),
+    }));
+  },
 
   setFirestoreStatus: (firestoreSynced, note = null) =>
     set({ firestoreSynced, firestoreNote: note }),

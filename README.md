@@ -29,7 +29,9 @@ npm run build
 
 - Local development uses the Vite middleware; Vercel deployments use `/api/payments/status`, `/api/payments/create-order`, and `/api/payments/verify` serverless functions.
 - Keep `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in the ignored local `.env` file. Only `VITE_RAZORPAY_KEY_ID` is public; never prefix the secret with `VITE_`.
-- For Vercel, configure `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` as server environment variables. Set `VITE_RAZORPAY_KEY_ID` for the Admin diagnostics, then redeploy.
+- For Vercel, configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `FIREBASE_SERVICE_ACCOUNT_JSON` as server environment variables. The Firebase service-account JSON must belong to this Firebase project and have Firestore access. Keep it server-only; never prefix it with `VITE_` or commit it. Set `VITE_RAZORPAY_KEY_ID` for the Admin diagnostics, then redeploy.
+- Order endpoints require a signed-in Firebase user. The server calculates totals from the Firestore product catalog, binds Razorpay orders to the user, confirms captured amount/currency with Razorpay, and writes both COD and paid orders with Admin SDK privileges. Deploy the updated `firestore.rules` so clients cannot create or forge orders directly.
+- The server-side Firebase Admin SDK requires Node.js 22 or newer.
 - Test locally with test-mode keys using `npm run dev`; sign in, add a priced item, choose online payment, and complete the Razorpay test flow. Run `node --test server/razorpayService.test.mjs api/payments/handlers.test.mjs` for payment endpoint validation tests.
 
 ## Architecture & Realism Pipeline

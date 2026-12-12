@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
-import { Check, Compass, Heart, ShoppingBag } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Check, Compass, Heart, ShoppingBag, Star } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ProductItem } from '../../config/showroomConfig';
+import { useShowroomStore } from '../../store/useShowroomStore';
 import { ProductThumbnail } from './ProductThumbnail';
 
 interface ProductCardProps {
@@ -29,6 +30,14 @@ export function ProductCard({
 }: ProductCardProps) {
   const inStock = product.stock > 5;
   const [justAdded, setJustAdded] = useState(false);
+  const reviews = useShowroomStore((s) => s.reviews);
+  const ratingSummary = useMemo(() => {
+    const productReviews = reviews.filter((r) => r.productId === product.id);
+    if (productReviews.length === 0) return null;
+    const avg =
+      productReviews.reduce((sum, r) => sum + r.rating, 0) / productReviews.length;
+    return { average: avg.toFixed(1), count: productReviews.length };
+  }, [reviews, product.id]);
 
   useEffect(() => {
     if (!justAdded) return;
@@ -124,8 +133,20 @@ export function ProductCard({
         {/* Footer: Price & Actions */}
         <div className="mt-1.5 border-t border-[#133329]/10 pt-1.5 sm:mt-4 sm:pt-3">
           <div className="mb-1.5 min-h-[1.75rem] min-w-0 sm:mb-2.5 sm:min-h-0">
-            <div className="line-clamp-2 text-[7.5px] font-semibold leading-tight text-[#133329] sm:truncate sm:text-xs">
-              {product.priceDisplay}
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="line-clamp-2 text-[7.5px] font-semibold leading-tight text-[#133329] sm:truncate sm:text-xs">
+                {product.priceDisplay}
+              </div>
+              {ratingSummary && (
+                <div
+                  className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[#b9975b]/12 px-1.5 py-0.5 text-[7px] font-semibold text-[#133329] sm:text-[10px]"
+                  title={`${ratingSummary.average} out of 5 (${ratingSummary.count} reviews)`}
+                >
+                  <Star className="h-2.5 w-2.5 fill-[#b9975b] text-[#b9975b] sm:h-3 sm:w-3" />
+                  <span>{ratingSummary.average}</span>
+                  <span className="hidden text-[#18221e]/55 sm:inline">({ratingSummary.count})</span>
+                </div>
+              )}
             </div>
             {product.supplyUnit && (
               <div className="mt-0.5 hidden truncate text-[9px] text-[#18221e]/55 sm:block">

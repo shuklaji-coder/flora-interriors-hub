@@ -93,7 +93,12 @@ export async function createRazorpayOrder(
     );
   }
 
-  if (!data.id || !Number.isSafeInteger(data.amount) || !data.currency) {
+  if (
+    !data.id ||
+    !Number.isSafeInteger(data.amount) ||
+    data.amount !== amount ||
+    data.currency !== currency
+  ) {
     throw new RazorpayServiceError('Razorpay returned an invalid order response.', 500);
   }
 

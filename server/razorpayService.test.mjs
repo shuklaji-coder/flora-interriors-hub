@@ -56,6 +56,25 @@ test('creates an order using server credentials and returns only the public key 
   assert.equal(JSON.stringify(result).includes('test-secret'), false);
 });
 
+test('rejects a gateway order whose amount differs from the requested amount', async () => {
+  await assert.rejects(
+    createRazorpayOrder(
+      { amountSubunits: 500, currency: 'INR' },
+      credentials,
+      async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: 'order_test_mismatch',
+          amount: 100,
+          currency: 'INR',
+        }),
+      })
+    ),
+    (error) => error instanceof RazorpayServiceError && error.statusCode === 500
+  );
+});
+
 test('maps Razorpay authentication failures to 401', async () => {
   await assert.rejects(
     createRazorpayOrder(

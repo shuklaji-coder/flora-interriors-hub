@@ -68,6 +68,19 @@ export interface CloudOrderPayload {
 
 export type EnquiryStatus = 'New' | 'Quoted' | 'Scheduled' | 'Closed';
 
+export interface ProductReview {
+  id: string;
+  productId: string;
+  userId: string;
+  userName: string;
+  userRole?: 'Homeowner' | 'Interior Designer / Trade';
+  rating: number;
+  title: string;
+  comment: string;
+  createdAt: string;
+  createdAtMs: number;
+}
+
 export interface EnquiryRecord {
   id: string;
   userId?: string | null;
@@ -160,14 +173,10 @@ export function subscribeCatalogFromFirestore(
   const unsubProducts = onSnapshot(
     collection(db, 'products'),
     (snap) => {
-      if (!snap.empty) {
-        const loaded = snap.docs
-          .map((d) => d.data() as ProductItem)
-          .filter((p) => Boolean(p?.id && p?.name));
-        if (loaded.length > 0) {
-          onProducts(loaded);
-        }
-      }
+      const loaded = snap.docs
+        .map((d) => d.data() as ProductItem)
+        .filter((p) => Boolean(p?.id && (p?.name || p?.deleted)));
+      onProducts(loaded);
       onStatus?.(true);
     },
     (err) => {
@@ -306,23 +315,6 @@ export async function saveUserBagAndWishlist(
 
 // ==================== ORDERS COLLECTION ====================
 
-export async function createOrderInFirestore(
-  order: CloudOrderPayload
-): Promise<void> {
-  if (!db) return;
-  await setDoc(
-    doc(db, 'orders', order.id),
-    stripUndefined({
-      ...order,
-      items: order.items.map((entry) => ({
-        quantity: entry.quantity,
-        product: stripUndefined({ ...entry.product }),
-      })),
-      createdAtServer: serverTimestamp(),
-    })
-  );
-}
-
 export function subscribeOrdersFromFirestore(
   uid: string | undefined,
   isAdmin: boolean,
@@ -407,4 +399,43 @@ export async function updateEnquiryStatusInFirestore(
     status,
     updatedAt: serverTimestamp(),
   });
+}
+
+// ==================== PRODUCT REVIEWS COLLECTION ====================
+
+export function subscribeReviewsFromFirestore(
+  onReviews: (reviews: ProductReview[]) => void
+): Unsubscribe {
+  if (!db) return () => {};
+  const q = query(collection(db, 'reviews'), orderBy('createdAtMs', 'desc'));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs
+        .map((d) => d.data() as ProductReview)
+        .filter((r) => Boolean(r?.id && r?.productId && r?.comment));
+      onReviews(list);
+    },
+    () => {
+      // Keep local reviews gracefully if offline or rules block read
+    }
+  );
+}
+
+export async function createReviewInFirestore(
+  review: ProductReview
+): Promise<void> {
+  if (!db) return;
+  await setDoc(
+    doc(db, 'reviews', review.id),
+    stripUndefined({
+      ...review,
+      createdAtServer: serverTimestamp(),
+    })
+  );
+}
+
+export async function deleteReviewInFirestore(reviewId: string): Promise<void> {
+  if (!db) return;
+  await deleteDoc(doc(db, 'reviews', reviewId));
 }

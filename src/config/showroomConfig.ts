@@ -56,6 +56,7 @@ export interface ProductItem {
   inspectPreset?: InspectPreset;
   supplyUnit?: string;
   attributionSource: string;
+  deleted?: boolean;
 }
 
 export interface CameraWaypoint {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, Compass } from 'lucide-react';
 import { shopMediaConfig } from '../../config/shopMedia';
 import {
   registerViewportCapturer,
@@ -359,9 +360,57 @@ export function PhotorealShowroomCanvas() {
       <div className="cinematic-grain pointer-events-none absolute inset-0 z-10 opacity-30" />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 hidden h-[clamp(8px,1.2vh,14px)] origin-top bg-[#090f0c] shadow-[0_8px_30px_rgba(0,0,0,.25)] sm:block" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden h-[clamp(8px,1.2vh,14px)] origin-bottom bg-[#090f0c] shadow-[0_-8px_30px_rgba(0,0,0,.25)] sm:block" />
-      <div className="pointer-events-none absolute inset-3 z-10 hidden border border-white/[0.06] sm:block sm:inset-5" />
-      <div className="pointer-events-none absolute left-5 top-5 z-10 hidden h-10 w-10 border-l border-t border-[#d4b475]/35 sm:block sm:left-8 sm:top-8 sm:h-14 sm:w-14" />
-      <div className="pointer-events-none absolute bottom-5 right-5 z-10 hidden h-10 w-10 border-b border-r border-[#d4b475]/35 sm:block sm:bottom-8 sm:right-8 sm:h-14 sm:w-14" />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.985 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none absolute inset-3 z-10 hidden border border-white/[0.08] sm:block sm:inset-5"
+      />
+      <motion.div
+        initial={{ opacity: 0, x: -10, y: -10 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none absolute left-5 top-5 z-10 hidden h-10 w-10 border-l border-t border-[#d4b475]/50 sm:block sm:left-8 sm:top-8 sm:h-14 sm:w-14"
+      />
+      <motion.div
+        initial={{ opacity: 0, x: 10, y: 10 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none absolute bottom-5 right-5 z-10 hidden h-10 w-10 border-b border-r border-[#d4b475]/50 sm:block sm:bottom-8 sm:right-8 sm:h-14 sm:w-14"
+      />
+
+      {/* Ambient Floating Gold Dust Motes */}
+      <div className="pointer-events-none absolute inset-0 z-[16] overflow-hidden">
+        {[
+          { left: '16%', top: '34%', size: 5, dur: 6.5, delay: 0 },
+          { left: '38%', top: '22%', size: 4, dur: 7.5, delay: 1.2 },
+          { left: '66%', top: '46%', size: 6, dur: 8.2, delay: 0.6 },
+          { left: '82%', top: '28%', size: 4, dur: 6.8, delay: 1.8 },
+        ].map((mote, i) => (
+          <motion.span
+            key={i}
+            style={{
+              left: mote.left,
+              top: mote.top,
+              width: mote.size,
+              height: mote.size,
+            }}
+            animate={{
+              y: [0, -22, 0],
+              x: [0, 8, -4, 0],
+              opacity: [0.15, 0.65, 0.15],
+              scale: [0.9, 1.25, 0.9],
+            }}
+            transition={{
+              duration: mote.dur,
+              delay: mote.delay,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+            className="absolute rounded-full bg-[#e8c985] blur-[1px]"
+          />
+        ))}
+      </div>
       <canvas
         ref={canvasRef}
         className="block h-full w-full select-none opacity-0"
@@ -407,25 +456,212 @@ export function PhotorealShowroomCanvas() {
         </AnimatePresence>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.75, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute bottom-20 left-4 z-[20] max-w-[88vw] text-white sm:bottom-28 sm:left-8 sm:max-w-xl lg:left-12"
-      >
-        <div className="mb-2 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.24em] text-[#d4b475] sm:text-[10px]">
-          <span className="h-px w-8 bg-[#d4b475]" />
-          Flora Interiors
-        </div>
-        <h1 className="font-serif text-[clamp(2.25rem,8vw,5.5rem)] font-medium leading-[0.92] tracking-[0.01em] text-white drop-shadow-2xl">
-          Design Every
-          <br />
-          <span className="text-[#d4b475]">Space Beautifully</span>
-        </h1>
-        <p className="mt-3 max-w-md text-[11px] leading-relaxed text-white/75 sm:text-sm">
-          Explore our curated finishes, modular kitchens, lighting, furniture and bespoke interior collections.
-        </p>
-      </motion.div>
+      {/* Creative Editorial "Flora Interiors" Hero Lockup */}
+      <div className="pointer-events-none absolute inset-x-4 bottom-16 z-[20] flex items-end justify-between gap-6 sm:inset-x-8 sm:bottom-24 lg:inset-x-12">
+        <motion.div
+          initial={{ opacity: 0, y: 26 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="relative max-w-[92vw] text-white sm:max-w-2xl"
+        >
+          {/* Breathing Golden Halo */}
+          <motion.div
+            animate={{ opacity: [0.16, 0.32, 0.16], scale: [0.95, 1.06, 0.95] }}
+            transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute -left-8 -top-10 -z-10 h-56 w-72 rounded-full bg-[#d4b475]/20 blur-[70px]"
+          />
+
+          {/* Botanical Architectural Crest + Eyebrow */}
+          <div className="mb-3 flex items-center gap-3">
+            <svg
+              viewBox="0 0 42 42"
+              className="h-9 w-9 shrink-0 sm:h-11 sm:w-11"
+              fill="none"
+              aria-hidden="true"
+            >
+              <motion.rect
+                x="3"
+                y="3"
+                width="36"
+                height="36"
+                rx="18"
+                pathLength={1}
+                strokeDasharray="1"
+                stroke="#d4b475"
+                strokeOpacity="0.65"
+                strokeWidth="1.2"
+                initial={{ strokeDashoffset: 1, opacity: 0 }}
+                animate={{ strokeDashoffset: 0, opacity: 1 }}
+                transition={{ duration: 1.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              />
+              <motion.path
+                d="M14 29V18a7 7 0 0 1 14 0v11"
+                pathLength={1}
+                strokeDasharray="1"
+                stroke="#f6f1e9"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                initial={{ strokeDashoffset: 1, opacity: 0 }}
+                animate={{ strokeDashoffset: 0, opacity: 1 }}
+                transition={{ duration: 1.1, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              />
+              <motion.path
+                d="M21 28c0-6 3.5-9.5 7.5-10.5C27.5 22 24.5 25.5 21 28Zm0 0c0-5-3-8.5-6.5-9.5C15.5 22 18 25.5 21 28Z"
+                pathLength={1}
+                strokeDasharray="1"
+                stroke="#d4b475"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+                initial={{ strokeDashoffset: 1, opacity: 0 }}
+                animate={{ strokeDashoffset: 0, opacity: 1 }}
+                transition={{ duration: 1.2, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </svg>
+            <div>
+              <div className="flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.28em] text-[#d4b475] sm:text-[10px]">
+                <span>Pune Flagship Showroom</span>
+                <span className="h-1 w-1 rotate-45 bg-[#d4b475]" />
+                <span>Est. Architectural Supply</span>
+              </div>
+              <motion.div
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.9, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-1.5 h-px w-40 origin-left bg-gradient-to-r from-[#d4b475] via-[#d4b475]/50 to-transparent sm:w-56"
+              />
+            </div>
+          </div>
+
+          {/* Creative Split-Typography "FLORA Interiors" Title */}
+          <h1 className="relative select-none drop-shadow-[0_14px_38px_rgba(0,0,0,0.55)]">
+            <span className="flex flex-wrap items-baseline gap-x-1 font-serif text-[clamp(2.8rem,9.5vw,6.2rem)] font-semibold leading-[0.86] tracking-[0.14em]">
+              {'FLORA'.split('').map((char, idx) => (
+                <motion.span
+                  key={`${char}-${idx}`}
+                  initial={{ opacity: 0, y: 26, filter: 'blur(8px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{
+                    duration: 0.65,
+                    delay: 0.25 + idx * 0.065,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="flora-gold-text-shimmer inline-block"
+                >
+                  {char}
+                </motion.span>
+              ))}
+            </span>
+
+            <span className="mt-0.5 flex items-center gap-3 sm:mt-1 sm:gap-4">
+              <motion.span
+                initial={{ opacity: 0, x: -18 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.75, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
+                className="font-serif text-[clamp(2.05rem,6.5vw,4.35rem)] font-normal italic leading-[0.95] tracking-[0.04em] text-[#f6f1e9]"
+              >
+                Interiors
+              </motion.span>
+              <motion.span
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={{ scaleX: 1, opacity: 1 }}
+                transition={{ duration: 0.85, delay: 0.78, ease: [0.22, 1, 0.36, 1] }}
+                className="hidden h-px flex-1 max-w-[140px] origin-left bg-gradient-to-r from-[#d4b475] to-transparent sm:inline-block"
+              />
+            </span>
+          </h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-3 max-w-md text-[11px] leading-relaxed text-[#f6f1e9]/85 sm:text-sm"
+          >
+            <span className="font-medium text-[#e8c985]">Design Every Space Beautifully</span> — curated marble surfaces, modular kitchens, sculptural lighting, textiles &amp; bespoke furniture.
+          </motion.p>
+
+          {/* Interactive Hero Actions */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.98, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-auto mt-4 flex flex-wrap items-center gap-2.5 sm:mt-5"
+          >
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => {
+                const el = document.getElementById('ecommerce-catalogue');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="group inline-flex items-center gap-2 rounded-full bg-[#d4b475] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#133329] shadow-[0_12px_30px_rgba(212,180,117,0.3)] transition hover:bg-[#e8c985] sm:px-5 sm:py-2.5 sm:text-[11px]"
+            >
+              <span>Explore Store</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </motion.button>
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => {
+                window.scrollTo({
+                  top: Math.round(window.innerHeight * 0.42),
+                  behavior: 'smooth',
+                });
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#133329]/60 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#f6f1e9] backdrop-blur-md transition hover:border-[#d4b475] sm:px-5 sm:py-2.5 sm:text-[11px]"
+            >
+              <Compass className="h-3.5 w-3.5 text-[#d4b475]" />
+              <span>Walk 6 Zones</span>
+            </motion.button>
+          </motion.div>
+        </motion.div>
+
+        {/* Rotating Circular Atelier Seal (Desktop) */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.85, delay: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="relative hidden h-28 w-28 shrink-0 items-center justify-center md:flex lg:h-32 lg:w-32"
+        >
+          <motion.svg
+            viewBox="0 0 120 120"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+            className="h-full w-full"
+            aria-hidden="true"
+          >
+            <defs>
+              <path
+                id="floraSealPath"
+                d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
+              />
+            </defs>
+            <circle
+              cx="60"
+              cy="60"
+              r="54"
+              fill="rgba(19, 51, 41, 0.45)"
+              stroke="#d4b475"
+              strokeOpacity="0.35"
+              strokeWidth="1"
+            />
+            <text
+              fill="#e8c985"
+              fontSize="8.5"
+              fontWeight="600"
+              letterSpacing="3.1"
+            >
+              <textPath href="#floraSealPath" startOffset="0%">
+                FLORA INTERIORS • PUNE SHOWROOM •
+              </textPath>
+            </text>
+          </motion.svg>
+          <div className="absolute flex h-12 w-12 items-center justify-center rounded-full border border-[#d4b475]/55 bg-[#133329]/85 font-serif text-base font-semibold tracking-[0.08em] text-[#e8c985] backdrop-blur-md">
+            FH
+          </div>
+        </motion.div>
+      </div>
 
     </div>
   );

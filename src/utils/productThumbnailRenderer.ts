@@ -63,42 +63,42 @@ function getPresetImage(preset?: InspectPreset): ProductPreviewMeta | null {
   }
   if (preset === 'linen-drapery') {
     return {
-      imageUrl: '/photos/IMG_4863.JPG.jpeg',
+      imageUrl: '/photos/IMG_4863.webp',
       objectPosition: '88% 45%',
       badgeLabel: 'Belgian Linen Drapery',
     };
   }
   if (preset === 'emerald-cabinet') {
     return {
-      imageUrl: '/photos/IMG_4855.JPG.jpeg',
+      imageUrl: '/photos/IMG_4855.webp',
       objectPosition: '50% 60%',
       badgeLabel: 'Fluted Glass & Cabinetry',
     };
   }
   if (preset === 'track-light') {
     return {
-      imageUrl: '/photos/IMG_4862.JPG.jpeg',
+      imageUrl: '/photos/IMG_4862.webp',
       objectPosition: '50% 18%',
       badgeLabel: 'Architectural Track',
     };
   }
   if (preset === 'downlight') {
     return {
-      imageUrl: '/photos/IMG_4867.JPG.jpeg',
+      imageUrl: '/photos/IMG_4867.webp',
       objectPosition: '50% 15%',
       badgeLabel: 'Ceiling Spotlights',
     };
   }
   if (preset === 'cove-led') {
     return {
-      imageUrl: '/photos/IMG_4868.JPG.jpeg',
+      imageUrl: '/photos/IMG_4868.webp',
       objectPosition: '50% 50%',
       badgeLabel: 'Ambient LED Glow',
     };
   }
   if (preset === 'glass-partition') {
     return {
-      imageUrl: '/photos/IMG_4846.JPG.jpeg',
+      imageUrl: '/photos/IMG_4846.webp',
       objectPosition: '50% 50%',
       badgeLabel: 'Showroom Glass Doors',
     };
@@ -107,48 +107,48 @@ function getPresetImage(preset?: InspectPreset): ProductPreviewMeta | null {
 }
 
 const PRODUCT_SCENE_FOCUS: Record<string, { url: string; pos: string }> = {
-  'prod-reception-armchair': { url: '/photos/IMG_4853.JPG.jpeg', pos: '55% 70%' },
-  'prod-reception-lamp': { url: '/photos/IMG_4870.JPG.jpeg', pos: '70% 55%' },
-  'prod-living-sofa': { url: '/photos/IMG_4866.JPG.jpeg', pos: '55% 65%' },
-  'prod-living-ottoman': { url: '/photos/IMG_4865.JPG.jpeg', pos: '52% 72%' },
-  'prod-living-lounge-chair': { url: '/photos/IMG_4852.JPG.jpeg', pos: '42% 65%' },
-  'prod-living-coffee-table': { url: '/photos/IMG_4850.JPG.jpeg', pos: '62% 72%' },
-  'prod-living-round-table': { url: '/photos/IMG_4850.JPG.jpeg', pos: '75% 74%' },
-  'prod-living-cabinet': { url: '/photos/IMG_4863.JPG.jpeg', pos: '75% 70%' },
-  'prod-living-pendant': { url: '/photos/IMG_4879.JPG.jpeg', pos: '50% 45%' },
-  'prod-living-sconce': { url: '/photos/IMG_4873.JPG.jpeg', pos: '50% 45%' },
-  'prod-living-plant': { url: '/photos/IMG_4852.JPG.jpeg', pos: '15% 65%' },
-  'prod-dining-table': { url: '/photos/IMG_4866.JPG.jpeg', pos: '62% 68%' },
-  'prod-dining-chair': { url: '/photos/IMG_4853.JPG.jpeg', pos: '60% 80%' },
-  'prod-dining-chandelier': { url: '/photos/IMG_4871.JPG.jpeg', pos: '50% 45%' },
-  'prod-dining-bistro-lamp': { url: '/photos/IMG_4878.JPG.jpeg', pos: '50% 45%' },
-  'prod-dining-decanter': { url: '/photos/IMG_4860.JPG.jpeg', pos: '50% 50%' },
-  'prod-kitchen-stove': { url: '/photos/IMG_4858.JPG.jpeg', pos: '50% 60%' },
-  'prod-kitchen-stool': { url: '/photos/IMG_4857.JPG.jpeg', pos: '50% 65%' },
-  'prod-kitchen-cookware': { url: '/photos/IMG_4858.JPG.jpeg', pos: '42% 55%' },
-  'prod-kitchen-brass-pan': { url: '/photos/IMG_4857.JPG.jpeg', pos: '35% 60%' },
-  'prod-kitchen-enamel-pot': { url: '/photos/IMG_4855.JPG.jpeg', pos: '30% 58%' },
-  'prod-kitchen-prep': { url: '/photos/IMG_4857.JPG.jpeg', pos: '55% 65%' },
-  'prod-kitchen-tea': { url: '/photos/IMG_4863.JPG.jpeg', pos: '68% 60%' },
-  'prod-decor-shelves': { url: '/photos/IMG_4860.JPG.jpeg', pos: '50% 50%' },
-  'prod-decor-oak-cube': { url: '/photos/IMG_4860.JPG.jpeg', pos: '65% 50%' },
-  'prod-decor-vessels': { url: '/photos/IMG_4881.JPG.jpeg', pos: '50% 50%' },
-  'prod-decor-brass-amphora': { url: '/photos/IMG_4882.JPG.jpeg', pos: '50% 50%' },
-  'prod-decor-wall-art': { url: '/photos/IMG_4854.JPG.jpeg', pos: '52% 36%' },
-  'prod-light-imperial': { url: '/photos/IMG_4872.JPG.jpeg', pos: '50% 48%' },
-  'prod-bot-ficus': { url: '/photos/IMG_4864.JPG.jpeg', pos: '88% 58%' },
-  'prod-balcony-botanical': { url: '/photos/IMG_4864.JPG.jpeg', pos: '85% 62%' },
-  'prod-balcony-fern': { url: '/photos/IMG_4867.JPG.jpeg', pos: '78% 60%' },
-  'prod-bot-tropical': { url: '/photos/IMG_4864.JPG.jpeg', pos: '82% 55%' },
+  'prod-reception-armchair': { url: '/photos/IMG_4853.webp', pos: '55% 70%' },
+  'prod-reception-lamp': { url: '/photos/IMG_4870.webp', pos: '70% 55%' },
+  'prod-living-sofa': { url: '/photos/IMG_4866.webp', pos: '55% 65%' },
+  'prod-living-ottoman': { url: '/photos/IMG_4865.webp', pos: '52% 72%' },
+  'prod-living-lounge-chair': { url: '/photos/IMG_4852.webp', pos: '42% 65%' },
+  'prod-living-coffee-table': { url: '/photos/IMG_4850.webp', pos: '62% 72%' },
+  'prod-living-round-table': { url: '/photos/IMG_4850.webp', pos: '75% 74%' },
+  'prod-living-cabinet': { url: '/photos/IMG_4863.webp', pos: '75% 70%' },
+  'prod-living-pendant': { url: '/photos/IMG_4879.webp', pos: '50% 45%' },
+  'prod-living-sconce': { url: '/photos/IMG_4873.webp', pos: '50% 45%' },
+  'prod-living-plant': { url: '/photos/IMG_4852.webp', pos: '15% 65%' },
+  'prod-dining-table': { url: '/photos/IMG_4866.webp', pos: '62% 68%' },
+  'prod-dining-chair': { url: '/photos/IMG_4853.webp', pos: '60% 80%' },
+  'prod-dining-chandelier': { url: '/photos/IMG_4871.webp', pos: '50% 45%' },
+  'prod-dining-bistro-lamp': { url: '/photos/IMG_4878.webp', pos: '50% 45%' },
+  'prod-dining-decanter': { url: '/photos/IMG_4860.webp', pos: '50% 50%' },
+  'prod-kitchen-stove': { url: '/photos/IMG_4858.webp', pos: '50% 60%' },
+  'prod-kitchen-stool': { url: '/photos/IMG_4857.webp', pos: '50% 65%' },
+  'prod-kitchen-cookware': { url: '/photos/IMG_4858.webp', pos: '42% 55%' },
+  'prod-kitchen-brass-pan': { url: '/photos/IMG_4857.webp', pos: '35% 60%' },
+  'prod-kitchen-enamel-pot': { url: '/photos/IMG_4855.webp', pos: '30% 58%' },
+  'prod-kitchen-prep': { url: '/photos/IMG_4857.webp', pos: '55% 65%' },
+  'prod-kitchen-tea': { url: '/photos/IMG_4863.webp', pos: '68% 60%' },
+  'prod-decor-shelves': { url: '/photos/IMG_4860.webp', pos: '50% 50%' },
+  'prod-decor-oak-cube': { url: '/photos/IMG_4860.webp', pos: '65% 50%' },
+  'prod-decor-vessels': { url: '/photos/IMG_4881.webp', pos: '50% 50%' },
+  'prod-decor-brass-amphora': { url: '/photos/IMG_4882.webp', pos: '50% 50%' },
+  'prod-decor-wall-art': { url: '/photos/IMG_4854.webp', pos: '52% 36%' },
+  'prod-light-imperial': { url: '/photos/IMG_4872.webp', pos: '50% 48%' },
+  'prod-bot-ficus': { url: '/photos/IMG_4864.webp', pos: '88% 58%' },
+  'prod-balcony-botanical': { url: '/photos/IMG_4864.webp', pos: '85% 62%' },
+  'prod-balcony-fern': { url: '/photos/IMG_4867.webp', pos: '78% 60%' },
+  'prod-bot-tropical': { url: '/photos/IMG_4864.webp', pos: '82% 55%' },
 };
 
 const ZONE_FALLBACK_SCENE: Record<ZoneId, string> = {
-  reception: '/photos/IMG_4848.JPG.jpeg',
-  living: '/photos/IMG_4849.JPG.jpeg',
-  dining: '/photos/IMG_4869.JPG.jpeg',
-  kitchen: '/photos/IMG_4857.JPG.jpeg',
-  decor: '/photos/IMG_4860.JPG.jpeg',
-  balcony: '/photos/IMG_4865.JPG.jpeg',
+  reception: '/photos/IMG_4848.webp',
+  living: '/photos/IMG_4849.webp',
+  dining: '/photos/IMG_4869.webp',
+  kitchen: '/photos/IMG_4857.webp',
+  decor: '/photos/IMG_4860.webp',
+  balcony: '/photos/IMG_4865.webp',
 };
 
 export function getProductPreviewMeta(opts: {
@@ -170,7 +170,7 @@ export function getProductPreviewMeta(opts: {
   }
 
   return {
-    imageUrl: opts.zoneId ? ZONE_FALLBACK_SCENE[opts.zoneId] : '/photos/IMG_4848.JPG.jpeg',
+    imageUrl: opts.zoneId ? ZONE_FALLBACK_SCENE[opts.zoneId] : '/photos/IMG_4848.webp',
     objectPosition: '50% 50%',
     badgeLabel: opts.category,
   };

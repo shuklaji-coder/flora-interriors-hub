@@ -17,7 +17,7 @@ import {
   ref,
   uploadBytesResumable,
 } from 'firebase/storage';
-import type { ProductItem } from '../config/showroomConfig';
+import { showroomConfig, type ProductItem } from '../config/showroomConfig';
 import { db, storage } from '../lib/firebase';
 
 export interface BannerRecord {
@@ -111,9 +111,10 @@ function stripUndefined<T extends Record<string, unknown>>(obj: T): T {
 }
 
 export function getWhatsAppShareUrl(message: string): string | null {
-  const raw = import.meta.env.VITE_WHATSAPP_NUMBER || '';
-  const digits = raw.replace(/[^\d]/g, '');
-  if (!digits) return null;
+  const raw = import.meta.env.VITE_WHATSAPP_NUMBER || showroomConfig.brand.phone || '';
+  const cleaned = raw.replace(/[^\d]/g, '');
+  if (!cleaned) return null;
+  const digits = cleaned.length === 10 ? `91${cleaned}` : cleaned;
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 

@@ -1347,8 +1347,8 @@ export function AdminPanelModal() {
                                 },
                                 {
                                   name: 'WhatsApp Trade Desk (VITE_WHATSAPP_NUMBER)',
-                                  ready: Boolean(import.meta.env.VITE_WHATSAPP_NUMBER),
-                                  detail: import.meta.env.VITE_WHATSAPP_NUMBER
+                                  ready: Boolean(getWhatsAppShareUrl('')),
+                                  detail: getWhatsAppShareUrl('')
                                     ? 'Direct wa.me chat active'
                                     : 'Set VITE_WHATSAPP_NUMBER in .env',
                                 },

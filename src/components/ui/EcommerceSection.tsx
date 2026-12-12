@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Camera,
   CheckCircle2,
+  ChevronDown,
   Mail,
   MapPin,
   Maximize2,
@@ -11,6 +12,7 @@ import {
   Phone,
   Play,
   Search,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -56,6 +58,9 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<'All' | ProductCategory>('All');
   const [selectedZone, setSelectedZone] = useState<'all' | ZoneId>('all');
   const [catalogueQuery, setCatalogueQuery] = useState('');
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'name-asc'>('featured');
+  const [viewLimit, setViewLimit] = useState<12 | 30 | 'all'>(30);
   const [isProductMarqueePaused, setIsProductMarqueePaused] = useState(false);
   const [isGalleryMarqueePaused, setIsGalleryMarqueePaused] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState<{
@@ -90,7 +95,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
 
   const filteredProducts = useMemo(() => {
     const q = catalogueQuery.trim().toLowerCase();
-    return products.filter((p) => {
+    const matched = products.filter((p) => {
       const catMatch = selectedCategory === 'All' || p.category === selectedCategory;
       const zoneMatch = selectedZone === 'all' || p.zoneId === selectedZone;
       if (!catMatch || !zoneMatch) return false;
@@ -102,7 +107,33 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
         p.category.toLowerCase().includes(q)
       );
     });
-  }, [products, selectedCategory, selectedZone, catalogueQuery]);
+
+    const sorted = [...matched];
+    if (sortBy === 'price-asc') {
+      sorted.sort((a, b) => (a.pricePlaceholderValue || 0) - (b.pricePlaceholderValue || 0));
+    } else if (sortBy === 'price-desc') {
+      sorted.sort((a, b) => (b.pricePlaceholderValue || 0) - (a.pricePlaceholderValue || 0));
+    } else if (sortBy === 'name-asc') {
+      sorted.sort((a, b) => a.name.localeCompare(b.name));
+    } else {
+      sorted.sort((a, b) => {
+        const aScore = (a.featured ? 2 : 0) + (a.bestSeller ? 1 : 0);
+        const bScore = (b.featured ? 2 : 0) + (b.bestSeller ? 1 : 0);
+        return bScore - aScore;
+      });
+    }
+    return sorted;
+  }, [products, selectedCategory, selectedZone, catalogueQuery, sortBy]);
+
+  const visibleProducts = useMemo(
+    () => (viewLimit === 'all' ? filteredProducts : filteredProducts.slice(0, viewLimit)),
+    [filteredProducts, viewLimit]
+  );
+
+  const activeFilterCount =
+    (selectedCategory !== 'All' ? 1 : 0) +
+    (selectedZone !== 'all' ? 1 : 0) +
+    (catalogueQuery.trim() ? 1 : 0);
 
   const activeBanner = banners.find((b) => b.active);
   const galleryPhotos = shopMediaConfig.galleryPhotos.slice(0, 12);
@@ -358,7 +389,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                     onAddToCart={addToCart}
                     onJumpToZone={handleJumpToZone}
                     animateInView={false}
-                    className="w-[172px] shrink-0 sm:w-[240px] md:w-[290px]"
+                    className="w-[184px] shrink-0 sm:w-[230px] md:w-[260px]"
                   />
                 ))}
               </div>
@@ -404,93 +435,209 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             </div>
           </motion.div>
 
-          {/* Zone Filter Rail */}
-          <div className="no-scrollbar mt-4 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+          {/* Clean 3-Part Boutique Toolbar: FILTER | SORT BY | VIEW */}
+          <div className="mt-5 grid grid-cols-3 divide-x divide-[#133329]/12 border-y border-[#133329]/12 bg-white shadow-xs">
             <button
               type="button"
-              onClick={() => setSelectedZone('all')}
-              className={`relative shrink-0 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
-                selectedZone === 'all'
-                  ? 'text-white'
-                  : 'border border-[#133329]/12 bg-[#fbf8f3] text-[#133329]/75 hover:border-[#b9975b]'
+              onClick={() => setIsFilterOpen((prev) => !prev)}
+              className={`flex h-11 items-center justify-center gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition sm:h-12 sm:text-xs ${
+                isFilterOpen || activeFilterCount > 0
+                  ? 'bg-[#133329] text-[#f6f1e9]'
+                  : 'text-[#133329] hover:bg-[#f6f1e9]/70'
               }`}
             >
-              {selectedZone === 'all' && (
-                <motion.span
-                  layoutId="catalogue-zone-pill"
-                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                  className="absolute inset-0 -z-0 rounded-full bg-[#b9975b] shadow-sm"
-                />
-              )}
-              <span className="relative z-10">All Spaces</span>
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#b9975b]" />
+              <span>Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
             </button>
-            {showroomConfig.zones.map((z) => {
-              const active = selectedZone === z.id;
-              return (
-                <button
-                  key={z.id}
-                  type="button"
-                  onClick={() => setSelectedZone(z.id)}
-                  className={`relative shrink-0 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
-                    active
-                      ? 'text-white'
-                      : 'border border-[#133329]/12 bg-[#fbf8f3] text-[#133329]/75 hover:border-[#b9975b]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="catalogue-zone-pill"
-                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                      className="absolute inset-0 -z-0 rounded-full bg-[#b9975b] shadow-sm"
-                    />
-                  )}
-                  <span className="relative z-10">
-                    {z.indexLabel}. {z.title}
-                  </span>
-                </button>
-              );
-            })}
+
+            <div className="relative flex h-11 items-center justify-center px-2 sm:h-12">
+              <select
+                aria-label="Sort products"
+                value={sortBy}
+                onChange={(e) =>
+                  setSortBy(
+                    e.target.value as 'featured' | 'price-asc' | 'price-desc' | 'name-asc'
+                  )
+                }
+                className="h-full w-full cursor-pointer appearance-none bg-transparent pr-4 text-center text-[11px] font-semibold uppercase tracking-[0.12em] text-[#133329] focus:outline-none sm:text-xs"
+              >
+                <option value="featured">Sort By: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="name-asc">Name: A to Z</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[#133329]/55 sm:right-3" />
+            </div>
+
+            <div className="relative flex h-11 items-center justify-center px-2 sm:h-12">
+              <select
+                aria-label="Products per view"
+                value={String(viewLimit)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setViewLimit(val === 'all' ? 'all' : (Number(val) as 12 | 30));
+                }}
+                className="h-full w-full cursor-pointer appearance-none bg-transparent pr-4 text-center text-[11px] font-semibold uppercase tracking-[0.12em] text-[#133329] focus:outline-none sm:text-xs"
+              >
+                <option value="12">View: 12</option>
+                <option value="30">View: 30</option>
+                <option value="all">View: All ({filteredProducts.length})</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[#133329]/55 sm:right-3" />
+            </div>
           </div>
 
-          <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
-            {CATEGORIES.map((cat) => {
-              const count = categoryCounts[cat] || 0;
-              const active = selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`relative shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                    active
-                      ? 'text-[#f6f1e9]'
-                      : 'border border-[#133329]/15 bg-white text-[#133329]/80 hover:border-[#b9975b]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="catalogue-category-pill"
-                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                      className="absolute inset-0 -z-0 rounded-full bg-[#133329] shadow-sm"
-                    />
-                  )}
-                  <span className="relative z-10">
-                    {cat}
-                    <span
-                      className={`ml-1.5 text-[10px] ${
-                        active ? 'text-[#d4b475]' : 'text-[#18221e]/45'
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {/* Expandable Space & Category Filter Panel */}
+          <AnimatePresence initial={false}>
+            {isFilterOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.24 }}
+                className="overflow-hidden border-b border-[#133329]/12 bg-white/80 px-3 py-4 sm:px-5"
+              >
+                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9b7a3d]">
+                  Showroom Space
+                </div>
+                <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedZone('all')}
+                    className={`relative shrink-0 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
+                      selectedZone === 'all'
+                        ? 'text-white'
+                        : 'border border-[#133329]/12 bg-[#fbf8f3] text-[#133329]/75 hover:border-[#b9975b]'
+                    }`}
+                  >
+                    {selectedZone === 'all' && (
+                      <motion.span
+                        layoutId="catalogue-zone-pill"
+                        transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                        className="absolute inset-0 -z-0 rounded-full bg-[#b9975b] shadow-sm"
+                      />
+                    )}
+                    <span className="relative z-10">All Spaces</span>
+                  </button>
+                  {showroomConfig.zones.map((z) => {
+                    const active = selectedZone === z.id;
+                    return (
+                      <button
+                        key={z.id}
+                        type="button"
+                        onClick={() => setSelectedZone(z.id)}
+                        className={`relative shrink-0 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
+                          active
+                            ? 'text-white'
+                            : 'border border-[#133329]/12 bg-[#fbf8f3] text-[#133329]/75 hover:border-[#b9975b]'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="catalogue-zone-pill"
+                            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                            className="absolute inset-0 -z-0 rounded-full bg-[#b9975b] shadow-sm"
+                          />
+                        )}
+                        <span className="relative z-10">
+                          {z.indexLabel}. {z.title}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-          <div className="mt-5 grid grid-cols-3 gap-1.5 sm:mt-8 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {filteredProducts.map((product, idx) => (
+                <div className="mt-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9b7a3d]">
+                  Category
+                </div>
+                <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+                  {CATEGORIES.map((cat) => {
+                    const count = categoryCounts[cat] || 0;
+                    const active = selectedCategory === cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`relative shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                          active
+                            ? 'text-[#f6f1e9]'
+                            : 'border border-[#133329]/15 bg-white text-[#133329]/80 hover:border-[#b9975b]'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="catalogue-category-pill"
+                            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                            className="absolute inset-0 -z-0 rounded-full bg-[#133329] shadow-sm"
+                          />
+                        )}
+                        <span className="relative z-10">
+                          {cat}
+                          <span
+                            className={`ml-1.5 text-[10px] ${
+                              active ? 'text-[#d4b475]' : 'text-[#18221e]/45'
+                            }`}
+                          >
+                            {count}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {activeFilterCount > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+              {selectedZone !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedZone('all')}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 text-[#133329]"
+                >
+                  Space: {showroomConfig.zones.find((z) => z.id === selectedZone)?.title}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {selectedCategory !== 'All' && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('All')}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 text-[#133329]"
+                >
+                  {selectedCategory}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {catalogueQuery.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setCatalogueQuery('')}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 text-[#133329]"
+                >
+                  &ldquo;{catalogueQuery.trim()}&rdquo;
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedZone('all');
+                  setSelectedCategory('All');
+                  setCatalogueQuery('');
+                }}
+                className="font-semibold text-[#9b7a3d] underline hover:text-[#133329]"
+              >
+                Clear All
+              </button>
+            </div>
+          )}
+
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            {visibleProducts.map((product, idx) => (
               <ProductCard
                 key={product.id}
                 product={product}
@@ -503,6 +650,18 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
               />
             ))}
           </div>
+
+          {visibleProducts.length < filteredProducts.length && (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setViewLimit('all')}
+                className="rounded-full border border-[#133329]/25 bg-white px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#133329] transition hover:border-[#133329] hover:bg-[#133329] hover:text-[#f6f1e9]"
+              >
+                View All {filteredProducts.length} Pieces
+              </button>
+            </div>
+          )}
           {filteredProducts.length === 0 && (
             <div className="mt-8 rounded-2xl border border-dashed border-[#133329]/20 bg-white/70 py-12 text-center text-sm text-[#18221e]/65">
               No pieces matched your filter. Try clearing the search or selecting &ldquo;All&rdquo;.

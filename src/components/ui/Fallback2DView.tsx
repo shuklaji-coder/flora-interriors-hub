@@ -95,7 +95,7 @@ export function Fallback2DView() {
           })}
         </div>
 
-        <div className="mt-5 grid grid-cols-3 gap-1.5 sm:mt-6 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
           {visibleProducts.map((product, idx) => (
             <ProductCard
               key={product.id}

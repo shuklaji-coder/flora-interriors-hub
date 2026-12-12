@@ -414,7 +414,7 @@ export function PhotorealShowroomCanvas() {
       <canvas
         ref={canvasRef}
         className="block h-full w-full select-none opacity-0"
-        aria-label="FLORA HUB INTERIORS Photo Walkthrough"
+        aria-label="FLORA INTERIORS HUB Photo Walkthrough"
       />
 
       <AnimatePresence>
@@ -532,26 +532,22 @@ export function PhotorealShowroomCanvas() {
             </div>
           </div>
 
-          {/* Creative Split-Typography "FLORA HUB Interiors" Title */}
+          {/* Creative Split-Typography "FLORA Interiors Hub" Title */}
           <h1 className="relative select-none drop-shadow-[0_14px_38px_rgba(0,0,0,0.55)]">
-            <span className="flex flex-wrap items-baseline gap-x-1 font-serif text-[clamp(2.2rem,7.8vw,5.4rem)] font-semibold leading-[0.88] tracking-[0.12em]">
-              {'FLORA HUB'.split('').map((char, idx) => (
+            <span className="flex flex-wrap items-baseline gap-x-1 font-serif text-[clamp(2.6rem,9vw,5.8rem)] font-semibold leading-[0.86] tracking-[0.14em]">
+              {'FLORA'.split('').map((char, idx) => (
                 <motion.span
                   key={`${char}-${idx}`}
                   initial={{ opacity: 0, y: 26, filter: 'blur(8px)' }}
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   transition={{
                     duration: 0.65,
-                    delay: 0.25 + idx * 0.045,
+                    delay: 0.25 + idx * 0.06,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className={
-                    char === ' '
-                      ? 'inline-block w-3 sm:w-5'
-                      : 'flora-gold-text-shimmer inline-block'
-                  }
+                  className="flora-gold-text-shimmer inline-block"
                 >
-                  {char === ' ' ? '\u00A0' : char}
+                  {char}
                 </motion.span>
               ))}
             </span>
@@ -561,9 +557,9 @@ export function PhotorealShowroomCanvas() {
                 initial={{ opacity: 0, x: -18 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.75, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
-                className="font-serif text-[clamp(2.05rem,6.5vw,4.35rem)] font-normal italic leading-[0.95] tracking-[0.04em] text-[#f6f1e9]"
+                className="font-serif text-[clamp(1.75rem,5.6vw,3.85rem)] font-normal italic leading-[0.95] tracking-[0.04em] text-[#f6f1e9]"
               >
-                Interiors
+                Interiors Hub
               </motion.span>
               <motion.span
                 initial={{ scaleX: 0, opacity: 0 }}
@@ -657,7 +653,7 @@ export function PhotorealShowroomCanvas() {
               letterSpacing="3.1"
             >
               <textPath href="#floraSealPath" startOffset="0%">
-                FLORA HUB INTERIORS • PUNE SHOWROOM •
+                FLORA INTERIORS HUB • PUNE SHOWROOM •
               </textPath>
             </text>
           </motion.svg>

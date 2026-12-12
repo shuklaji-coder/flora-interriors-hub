@@ -28,7 +28,7 @@ export function ConciergeChatbot({ onJumpToProgress }: ConciergeChatbotProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
-      text: 'Welcome to FLORA HUB INTERIORS. Ask me about our Modular Kitchen essentials, Chandeliers, Carrara marble finishes, or jump directly to any showroom zone.',
+      text: 'Welcome to FLORA INTERIORS HUB. Ask me about our Modular Kitchen essentials, Chandeliers, Carrara marble finishes, or jump directly to any showroom zone.',
     },
   ]);
 
@@ -77,7 +77,7 @@ export function ConciergeChatbot({ onJumpToProgress }: ConciergeChatbotProps) {
     if (q.includes('shop') || q.includes('boq') || q.includes('estimate') || q.includes('buy')) {
       const el = document.getElementById('ecommerce-catalogue');
       if (el) el.scrollIntoView({ behavior: 'smooth' });
-      return 'Scrolled to the FLORA HUB Interior Supply Store where you can build a Custom Swatch Box, calculate room BOQ quantities, and add finishes or furniture to your bag.';
+      return 'Scrolled to the FLORA INTERIORS HUB Supply Store where you can build a Custom Swatch Box, calculate room BOQ quantities, and add finishes or furniture to your bag.';
     }
     if (q.includes('higgsfield') || q.includes('render') || q.includes('video') || q.includes('ai')) {
       setAiStudioOpen(true);

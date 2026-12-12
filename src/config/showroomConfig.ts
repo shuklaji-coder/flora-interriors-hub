@@ -97,7 +97,7 @@ export interface MaterialSwatchSpec {
 
 export const showroomConfig = {
   brand: {
-    name: 'FLORA HUB INTERIORS',
+    name: 'FLORA INTERIORS HUB',
     tagline: 'Complete Interior Design Supply, Surfaces, Kitchens & Bespoke Furniture',
     address:
       'GRD. FLOOR, G. NO. 913, "THE PUNE EAST" BUILDING, NEAR LONI KALBHOR TOLL, KADAMWAK WASTI, SOLAPUR ROAD, PUNE - 412201 (MAHARASHTRA).',

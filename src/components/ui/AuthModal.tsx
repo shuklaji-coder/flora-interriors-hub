@@ -280,7 +280,7 @@ export function AuthModal() {
             key="auth-dialog"
             role="dialog"
             aria-modal="true"
-            aria-label="Flora Hub Interiors Client Authentication"
+            aria-label="Flora Interiors Hub Client Authentication"
             onClick={(e) => e.stopPropagation()}
             initial={
               prefersReducedMotion

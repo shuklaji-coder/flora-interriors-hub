@@ -293,12 +293,12 @@ export function App() {
                   initial={{ clipPath: 'inset(0 100% 0 0)' }}
                   animate={{ clipPath: 'inset(0 0% 0 0)' }}
                   transition={{ duration: 1.1, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-3 font-serif text-[clamp(2.25rem,8vw,4.5rem)] font-medium leading-none tracking-[0.08em] text-white"
+                  className="mt-3 font-serif text-[clamp(2rem,7vw,4.2rem)] font-medium leading-none tracking-[0.08em] text-white"
                 >
-                  FLORA <span className="text-[#d4b475]">HUB</span>
+                  FLORA <span className="text-[#d4b475]">INTERIORS</span>
                 </motion.h1>
-                <p className="mt-3 font-serif text-lg tracking-[0.16em] text-[#ebe2d3]/85 sm:text-xl">
-                  INTERIORS
+                <p className="mt-3 font-serif text-lg tracking-[0.24em] text-[#ebe2d3]/85 sm:text-xl">
+                  HUB
                 </p>
               </motion.div>
 
@@ -334,7 +334,7 @@ export function App() {
             </div>
 
             <div className="absolute bottom-5 left-0 right-0 text-center text-[8px] uppercase tracking-[0.28em] text-white/35 sm:bottom-7">
-              Est. Flora Hub Interiors
+              Est. Flora Interiors Hub
             </div>
           </motion.div>
         )}

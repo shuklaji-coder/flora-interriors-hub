@@ -295,8 +295,8 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                 Complete Interior Design Supply Store
               </div>
               <span className="inline-flex items-center gap-1.5 font-serif text-sm tracking-[0.08em] text-[#133329]">
-                <span className="font-semibold uppercase">Flora Hub</span>
-                <span className="italic text-[#b9975b]">Interiors</span>
+                <span className="font-semibold uppercase">Flora Interiors</span>
+                <span className="italic text-[#b9975b]">Hub</span>
               </span>
             </div>
             <h2 className="luxury-reveal mt-3 font-serif text-[2.15rem] leading-[1.02] font-semibold text-[#133329] sm:text-4xl lg:text-5xl">
@@ -954,7 +954,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
               <button
                 type="button"
                 onClick={() => {
-                  const summary = `Hello FLORA HUB Interiors! (${clientRole}) Enquiry for: ${enquiryForm.interest}. ${enquiryForm.notes ? `Notes: ${enquiryForm.notes}` : ''}`;
+                  const summary = `Hello FLORA INTERIORS HUB! (${clientRole}) Enquiry for: ${enquiryForm.interest}. ${enquiryForm.notes ? `Notes: ${enquiryForm.notes}` : ''}`;
                   const url = getWhatsAppShareUrl(summary);
                   if (url) {
                     setWhatsappNotice(null);

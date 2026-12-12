@@ -347,7 +347,7 @@ export function AdminPanelModal() {
         bestSeller: productForm.bestSeller,
         description:
           productForm.description.trim() ||
-          'Curated luxury showroom piece from FLORA HUB INTERIORS.',
+          'Curated luxury showroom piece from FLORA INTERIORS HUB.',
         hotspotPosition: [0, 1.2, 6],
         modelId: 'modern_coffee_table_01',
         imageUrl: productForm.imageUrl.trim() || undefined,
@@ -422,7 +422,7 @@ export function AdminPanelModal() {
                 <div className="flex items-center justify-between bg-[#133329] px-6 py-4 text-white">
                   <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#d4b475]">
                     <Sparkles className="h-4 w-4" />
-                    FLORA HUB INTERIORS • Studio Admin
+                    FLORA INTERIORS HUB • Studio Admin
                   </div>
                   <button
                     type="button"
@@ -482,8 +482,8 @@ export function AdminPanelModal() {
                           <Sparkles className="h-3.5 w-3.5" />
                           Studio Admin
                         </div>
-                        <h2 className="mt-1 font-serif text-2xl font-medium text-white">
-                          FLORA HUB
+                        <h2 className="mt-1 font-serif text-xl font-medium text-white">
+                          FLORA INTERIORS HUB
                         </h2>
                       </div>
                       <button
@@ -1021,7 +1021,7 @@ export function AdminPanelModal() {
                             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                               {filteredEnquiries.map((enq) => {
                                 const waUrl = getWhatsAppShareUrl(
-                                  `Hello ${enq.name}, regarding your FLORA HUB INTERIORS request (${enq.id}): ${enq.interest}`
+                                  `Hello ${enq.name}, regarding your FLORA INTERIORS HUB request (${enq.id}): ${enq.interest}`
                                 );
                                 return (
                                   <div
@@ -1096,7 +1096,7 @@ export function AdminPanelModal() {
                                     <div className="mt-4 flex flex-wrap gap-2 border-t border-[#133329]/10 pt-3">
                                       <a
                                         href={`mailto:${enq.email}?subject=${encodeURIComponent(
-                                          `FLORA HUB INTERIORS Quote (${enq.id})`
+                                          `FLORA INTERIORS HUB Quote (${enq.id})`
                                         )}`}
                                         className="inline-flex items-center gap-1.5 rounded-full border border-[#133329]/20 px-3.5 py-1.5 text-[11px] font-medium text-[#133329] hover:border-[#b9975b]"
                                       >

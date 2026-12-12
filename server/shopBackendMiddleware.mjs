@@ -1,5 +1,5 @@
 /**
- * Server-side Shop Backend API Middleware for FLORA HUB INTERIORS.
+ * Server-side Shop Backend API Middleware for FLORA INTERIORS HUB.
  * Handles:
  * - /api/payments/status (Razorpay server configuration status)
  * - /api/payments/create-order (Razorpay live order creation)
@@ -159,7 +159,7 @@ export function createShopBackendMiddleware(getEnv) {
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              from: 'FLORA HUB Interiors <onboarding@resend.dev>',
+              from: 'FLORA INTERIORS HUB <onboarding@resend.dev>',
               to: [ownerEmail],
               subject: `New ${body.type === 'swatch-box' ? 'Swatch Box' : 'Project Quote'} Request from ${body.name}`,
               text: [
@@ -198,7 +198,7 @@ export function createShopBackendMiddleware(getEnv) {
         }
 
         const systemInstruction =
-          'You are the luxury showroom concierge for FLORA HUB INTERIORS. Answer concisely, help clients find interior finishes, lighting, modular kitchens, dining/living furniture, or swatch boxes, and mention relevant zones/SKUs when helpful. Never invent real prices or phone numbers beyond what is in the catalog summary.\n\nCatalog Summary:\n' +
+          'You are the luxury showroom concierge for FLORA INTERIORS HUB. Answer concisely, help clients find interior finishes, lighting, modular kitchens, dining/living furniture, or swatch boxes, and mention relevant zones/SKUs when helpful. Never invent real prices or phone numbers beyond what is in the catalog summary.\n\nCatalog Summary:\n' +
           catalogSummary;
 
         const geminiKey = env.GEMINI_API_KEY?.trim();

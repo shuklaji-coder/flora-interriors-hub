@@ -180,7 +180,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
             </span>
             <div>
               <div className="font-serif text-[12px] font-semibold leading-tight tracking-[0.08em] text-[#133329] sm:text-lg sm:tracking-[0.13em]">
-                <span className="sm:hidden">FLORA HUB</span>
+                <span className="sm:hidden">FLORA INTERIORS HUB</span>
                 <span className="hidden sm:inline">{showroomConfig.brand.name}</span>
               </div>
               <div className="hidden text-[9px] uppercase tracking-[0.24em] text-[#b9975b] sm:block">

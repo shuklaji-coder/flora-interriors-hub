@@ -167,6 +167,28 @@ select:focus-visible {
   animation: ambient-pulse 3.2s ease-in-out infinite;
 }
 
+@keyframes flora-bar-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.flora-progress-glow {
+  background: linear-gradient(90deg, #b9975b 0%, #e7cf9d 45%, #b9975b 100%);
+  background-size: 200% 100%;
+  animation: flora-bar-shimmer 4s linear infinite;
+  box-shadow: 0 0 10px rgba(185, 151, 91, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flora-progress-glow {
+    animation: none;
+  }
+}
+
 .flora-gold-text-shimmer {
   background: linear-gradient(
     110deg,

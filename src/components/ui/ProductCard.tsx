@@ -54,10 +54,10 @@ export function ProductCard({
         delay: animateInView ? Math.min(index % 4, 3) * 0.035 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.99 }}
+      whileHover={{ y: -6 }}
+      whileTap={{ scale: 0.985 }}
       onClick={() => onSelect(product)}
-      className={`group relative flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl border border-[#133329]/10 bg-white shadow-[0_2px_14px_rgba(19,51,41,0.04)] transition-[box-shadow,border-color,transform] duration-300 hover:border-[#b9975b]/55 hover:shadow-[0_14px_30px_rgba(19,51,41,0.10)] sm:rounded-2xl ${className}`}
+      className={`flora-sheen-card group relative flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl border border-[#133329]/10 bg-white shadow-[0_2px_14px_rgba(19,51,41,0.04)] transition-[box-shadow,border-color,transform] duration-300 hover:border-[#b9975b]/60 hover:shadow-[0_18px_36px_rgba(19,51,41,0.12)] sm:rounded-2xl ${className}`}
     >
       {/* Clean Portrait Product Stage */}
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#f8f6f2]">
@@ -76,6 +76,9 @@ export function ProductCard({
         <motion.button
           type="button"
           aria-label="Toggle Wishlist"
+          animate={isWished ? { scale: [1, 1.24, 1] } : { scale: 1 }}
+          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.85 }}
           onClick={(event) => {
             event.stopPropagation();

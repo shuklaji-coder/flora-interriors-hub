@@ -291,19 +291,23 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               </button>
             )}
 
-            <button
+            <motion.button
               type="button"
               aria-label="Search Showroom Collection"
+              whileHover={{ y: -1, scale: 1.04 }}
+              whileTap={{ scale: 0.92 }}
               onClick={() => setSearchOpen((prev) => !prev)}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-[#133329]/15 text-[#133329] transition hover:border-[#b9975b] hover:bg-white"
             >
               <Search className="h-4 w-4" />
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
               aria-label="My Orders"
               title="View My Orders"
+              whileHover={{ y: -1, scale: 1.02 }}
+              whileTap={{ scale: 0.94 }}
               onClick={() => setOrdersOpen(!isOrdersOpen)}
               className={`relative flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition ${
                 isOrdersOpen
@@ -324,11 +328,12 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                   {myOrders.length}
                 </span>
               )}
-            </button>
+            </motion.button>
 
             <motion.button
               type="button"
               aria-label="Wishlist"
+              whileHover={{ y: -1, scale: 1.04 }}
               whileTap={{ scale: 0.92 }}
               onClick={() => setWishlistOpen(!isWishlistOpen)}
               className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#133329]/15 text-[#133329] transition hover:border-[#b9975b] hover:bg-white"
@@ -353,6 +358,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               type="button"
               id="navbar-shopping-bag"
               aria-label="Shopping Bag"
+              whileHover={{ y: -1, scale: 1.03 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => setCartOpen(!isCartOpen)}
               className="relative flex h-9 items-center gap-1.5 rounded-full bg-[#133329] px-3 text-xs font-medium text-[#f6f1e9] transition hover:bg-[#1e4a3b]"
@@ -375,7 +381,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
         <div className="h-[2px] w-full bg-[#133329]/10">
           <div
             id="showroom-progress-bar"
-            className="h-full w-full origin-left bg-[#b9975b]"
+            className="flora-progress-glow h-full w-full origin-left"
             style={{ transform: 'scaleX(0)' }}
           />
         </div>

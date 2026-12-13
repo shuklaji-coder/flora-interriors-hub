@@ -504,13 +504,23 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-4 xl:grid-cols-6">
-            {SHOWROOM_SECTIONS.map((sec) => {
+            {SHOWROOM_SECTIONS.map((sec, idx) => {
               const active = selectedCategory === sec.category;
               const count = categoryCounts[sec.category] || 0;
               return (
-                <button
+                <motion.button
                   key={sec.category}
                   type="button"
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.36,
+                    delay: Math.min(idx % 6, 5) * 0.04,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  whileHover={{ y: -4 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => {
                     setSelectedCategory(active ? 'All' : sec.category);
                     setSelectedZone('all');
@@ -518,10 +528,10 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                       .getElementById('catalogue-index')
                       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  className={`group relative overflow-hidden rounded-xl border text-left transition ${
+                  className={`flora-sheen-card group relative overflow-hidden rounded-xl border text-left transition ${
                     active
                       ? 'border-[#133329] bg-[#133329] text-[#f6f1e9] shadow-md'
-                      : 'border-[#133329]/12 bg-white text-[#133329] hover:border-[#b9975b] hover:shadow-sm'
+                      : 'border-[#133329]/12 bg-white text-[#133329] hover:border-[#b9975b] hover:shadow-md'
                   }`}
                 >
                   <div className="aspect-[16/10] w-full overflow-hidden bg-[#f8f6f2]">
@@ -555,7 +565,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                       {sec.subtitle}
                     </p>
                   </div>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -754,53 +764,75 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             )}
           </AnimatePresence>
 
-          {activeFilterCount > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
-              {selectedZone !== 'all' && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedZone('all')}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 text-[#133329]"
-                >
-                  Space: {showroomConfig.zones.find((z) => z.id === selectedZone)?.title}
-                  <X className="h-3 w-3" />
-                </button>
-              )}
-              {selectedCategory !== 'All' && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory('All')}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 text-[#133329]"
-                >
-                  {selectedCategory}
-                  <X className="h-3 w-3" />
-                </button>
-              )}
-              {catalogueQuery.trim() && (
-                <button
-                  type="button"
-                  onClick={() => setCatalogueQuery('')}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 text-[#133329]"
-                >
-                  &ldquo;{catalogueQuery.trim()}&rdquo;
-                  <X className="h-3 w-3" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedZone('all');
-                  setSelectedCategory('All');
-                  setCatalogueQuery('');
-                }}
-                className="font-semibold text-[#9b7a3d] underline hover:text-[#133329]"
+          <AnimatePresence>
+            {activeFilterCount > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-3 flex flex-wrap items-center gap-2 text-[11px]"
               >
-                Clear All
-              </button>
-            </div>
-          )}
+                {selectedZone !== 'all' && (
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setSelectedZone('all')}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 text-[#133329] transition hover:border-[#b9975b]"
+                  >
+                    Space: {showroomConfig.zones.find((z) => z.id === selectedZone)?.title}
+                    <X className="h-3 w-3" />
+                  </motion.button>
+                )}
+                {selectedCategory !== 'All' && (
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setSelectedCategory('All')}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 text-[#133329] transition hover:border-[#b9975b]"
+                  >
+                    {selectedCategory}
+                    <X className="h-3 w-3" />
+                  </motion.button>
+                )}
+                {catalogueQuery.trim() && (
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setCatalogueQuery('')}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#133329]/15 bg-white px-2.5 py-1 text-[#133329] transition hover:border-[#b9975b]"
+                  >
+                    &ldquo;{catalogueQuery.trim()}&rdquo;
+                    <X className="h-3 w-3" />
+                  </motion.button>
+                )}
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => {
+                    setSelectedZone('all');
+                    setSelectedCategory('All');
+                    setCatalogueQuery('');
+                  }}
+                  className="font-semibold text-[#9b7a3d] underline hover:text-[#133329]"
+                >
+                  Clear All
+                </motion.button>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+          <motion.div
+            key={`${selectedCategory}-${selectedZone}-${sortBy}-${viewLimit}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4"
+          >
             {visibleProducts.map((product, idx) => (
               <ProductCard
                 key={product.id}
@@ -813,17 +845,19 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                 index={idx}
               />
             ))}
-          </div>
+          </motion.div>
 
           {visibleProducts.length < filteredProducts.length && (
             <div className="mt-8 flex justify-center">
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
                 onClick={() => setViewLimit('all')}
                 className="rounded-full border border-[#133329]/25 bg-white px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#133329] transition hover:border-[#133329] hover:bg-[#133329] hover:text-[#f6f1e9]"
               >
                 View All {filteredProducts.length} Pieces
-              </button>
+              </motion.button>
             </div>
           )}
           {filteredProducts.length === 0 && (

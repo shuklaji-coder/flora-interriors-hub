@@ -139,7 +139,8 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   const toggleWishlist = useShowroomStore((s) => s.toggleWishlist);
   const submitEnquiry = useShowroomStore((s) => s.submitEnquiry);
 
-  const [selectedCategory, setSelectedCategory] = useState<'All' | ProductCategory>('All');
+  const selectedCategory = useShowroomStore((s) => s.catalogueCategory);
+  const setSelectedCategory = useShowroomStore((s) => s.setCatalogueCategory);
   const [selectedZone, setSelectedZone] = useState<'all' | ZoneId>('all');
   const [catalogueQuery, setCatalogueQuery] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -884,7 +885,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
         </div>
 
         {/* ==================== 3B. ARCHITECTURAL SUPPLY PROMISE ==================== */}
-        <div className="mt-20 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div id="showroom-promise" className="mt-20 grid scroll-mt-20 grid-cols-1 gap-4 sm:grid-cols-3">
           {[
             {
               tag: '01 • Material Authenticity',
@@ -1186,7 +1187,10 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
       </div>
 
       {/* Luxury Footer */}
-      <footer className="border-t border-[#133329]/15 bg-[#ebe2d3]/75 px-4 py-12 text-xs text-[#18221e]/75 sm:px-8">
+      <footer
+        id="showroom-footer"
+        className="scroll-mt-20 border-t border-[#133329]/15 bg-[#ebe2d3]/75 px-4 py-12 text-xs text-[#18221e]/75 sm:px-8"
+      >
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2.5">

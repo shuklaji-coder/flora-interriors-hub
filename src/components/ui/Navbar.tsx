@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   Download,
   Heart,
+  Menu,
   Minus,
   Package,
   Plus,
@@ -14,11 +16,132 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { showroomConfig } from '../../config/showroomConfig';
+import { showroomConfig, type ProductCategory } from '../../config/showroomConfig';
 import { useShowroomStore, type OrderRecord } from '../../store/useShowroomStore';
 import { downloadOrderBill } from '../../utils/orderBillPdf';
 import { filterOrdersForUser } from '../../utils/orderFilters';
 import { ProductThumbnail } from './ProductThumbnail';
+
+interface MegaMenuGroup {
+  title: string;
+  category: ProductCategory;
+  items: Array<{ label: string; category?: ProductCategory }>;
+}
+
+const MEGA_MENU_COLUMNS: MegaMenuGroup[][] = [
+  [
+    {
+      title: 'SANITARYWARE',
+      category: 'Sanitaryware',
+      items: [
+        { label: 'Water Closets (Rimless)' },
+        { label: 'Table-Top Wash Basins' },
+        { label: 'Vanity & Pedestal Sets' },
+        { label: 'Urinals & Bidets' },
+      ],
+    },
+    {
+      title: 'BATH FITTINGS',
+      category: 'Bath Fittings',
+      items: [
+        { label: 'Rain & Thermostatic Showers' },
+        { label: 'Single-Lever Basin Mixers' },
+        { label: 'Jaquar & Cera Brassware' },
+        { label: 'Bathroom Accessories & Shelves' },
+      ],
+    },
+    {
+      title: 'MATTRESS',
+      category: 'Mattress',
+      items: [
+        { label: 'Orthopedic Spring Mattress' },
+        { label: 'Memory Foam Luxury' },
+        { label: 'Natural Latex Mattress' },
+      ],
+    },
+  ],
+  [
+    {
+      title: 'MODULAR KITCHEN',
+      category: 'Modular Kitchen',
+      items: [
+        { label: 'L-Shaped & Island Kitchens' },
+        { label: 'Hafele & Hettich Tandem Systems' },
+        { label: 'Stainless Steel & Quartz Sinks' },
+        { label: 'Tall Pantry & Corner Units' },
+      ],
+    },
+    {
+      title: 'FANCY HARDWARE',
+      category: 'Fancy Hardware',
+      items: [
+        { label: 'Cabinet & Wardrobe Handles' },
+        { label: 'Concealed & Brass Hinges' },
+        { label: 'Main Door & Rose Mortise Handles' },
+        { label: 'Profile Handles & Luxury Knobs' },
+      ],
+    },
+  ],
+  [
+    {
+      title: 'FANCY LIGHTS',
+      category: 'Fancy Lights',
+      items: [
+        { label: 'Crystal Leaf Chandeliers' },
+        { label: 'Tiered & Ring Hanging Lights' },
+        { label: 'Brass & Feather Wall Sconces' },
+        { label: 'COB Spot & Cove LED Panels' },
+      ],
+    },
+    {
+      title: 'CURTAINS',
+      category: 'Curtains',
+      items: [
+        { label: 'Belgian Sheers & Drapery' },
+        { label: 'Jacquard Blackout Curtains' },
+        { label: 'Motorized Tracks & Rods' },
+      ],
+    },
+    {
+      title: 'PILLOWS',
+      category: 'Pillows',
+      items: [
+        { label: 'Cloud Microfiber Pillows' },
+        { label: 'Orthopedic Neck Support' },
+        { label: 'Velvet Accent Cushions' },
+      ],
+    },
+  ],
+  [
+    {
+      title: 'VENEER',
+      category: 'Veneer',
+      items: [
+        { label: 'Smoked Walnut Fluted Sheets' },
+        { label: 'Burma Teak Natural Veneer' },
+        { label: 'Dyed Charcoal Burl Sheets' },
+      ],
+    },
+    {
+      title: 'LAMINATE',
+      category: 'Laminate',
+      items: [
+        { label: 'Greenlam 1mm Suede Matte' },
+        { label: 'Fluted & Metallic HPL' },
+        { label: 'Zero-Fingerprint High Gloss' },
+      ],
+    },
+    {
+      title: 'PLYWOOD',
+      category: 'Plywood',
+      items: [
+        { label: 'IS:710 BWP Marine Plywood' },
+        { label: 'Calibrated Gurjan BWR' },
+        { label: 'Commercial & Blockboard' },
+      ],
+    },
+  ],
+];
 
 interface NavbarProps {
   onJumpToProgress: (progress: number) => void;
@@ -26,6 +149,12 @@ interface NavbarProps {
 
 export function Navbar({ onJumpToProgress }: NavbarProps) {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [productsMenuOpen, setProductsMenuOpen] = useState(false);
+  const [zonesMenuOpen, setZonesMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileProductsExpanded, setMobileProductsExpanded] = useState(true);
+  const productsCloseTimerRef = useRef<number | null>(null);
+  const zonesCloseTimerRef = useRef<number | null>(null);
   const [cartTab, setCartTab] = useState<'bag' | 'orders'>('bag');
   const [lastOrderId, setLastOrderId] = useState<string | null>(null);
   const [completedOrder, setCompletedOrder] = useState<OrderRecord | null>(null);
@@ -58,6 +187,8 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
   const setWishlistOpen = useShowroomStore((s) => s.setWishlistOpen);
   const openAuthModal = useShowroomStore((s) => s.openAuthModal);
   const setAdminOpen = useShowroomStore((s) => s.setAdminOpen);
+  const setCatalogueCategory = useShowroomStore((s) => s.setCatalogueCategory);
+  const catalogueCategory = useShowroomStore((s) => s.catalogueCategory);
   const setSearchQuery = useShowroomStore((s) => s.setSearchQuery);
   const setSelectedProduct = useShowroomStore((s) => s.setSelectedProduct);
   const updateCartQuantity = useShowroomStore((s) => s.updateCartQuantity);
@@ -107,13 +238,32 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (searchOpen) setSearchOpen(false);
+        if (productsMenuOpen) setProductsMenuOpen(false);
+        if (zonesMenuOpen) setZonesMenuOpen(false);
+        if (mobileMenuOpen) setMobileMenuOpen(false);
         if (isCartOpen) setCartOpen(false);
         if (isWishlistOpen) setWishlistOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [searchOpen, isCartOpen, isWishlistOpen, setCartOpen, setWishlistOpen]);
+  }, [
+    searchOpen,
+    productsMenuOpen,
+    zonesMenuOpen,
+    mobileMenuOpen,
+    isCartOpen,
+    isWishlistOpen,
+    setCartOpen,
+    setWishlistOpen,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      if (productsCloseTimerRef.current) window.clearTimeout(productsCloseTimerRef.current);
+      if (zonesCloseTimerRef.current) window.clearTimeout(zonesCloseTimerRef.current);
+    };
+  }, []);
 
   const subtotalValue = useMemo(
     () =>
@@ -157,7 +307,49 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
 
   const jumpToShop = (targetId = 'ecommerce-catalogue') => {
     const el = document.getElementById(targetId);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const openProductsMenu = () => {
+    if (productsCloseTimerRef.current) {
+      window.clearTimeout(productsCloseTimerRef.current);
+      productsCloseTimerRef.current = null;
+    }
+    setZonesMenuOpen(false);
+    setProductsMenuOpen(true);
+  };
+
+  const scheduleCloseProductsMenu = () => {
+    if (productsCloseTimerRef.current) window.clearTimeout(productsCloseTimerRef.current);
+    productsCloseTimerRef.current = window.setTimeout(() => {
+      setProductsMenuOpen(false);
+    }, 140);
+  };
+
+  const openZonesMenu = () => {
+    if (zonesCloseTimerRef.current) {
+      window.clearTimeout(zonesCloseTimerRef.current);
+      zonesCloseTimerRef.current = null;
+    }
+    setProductsMenuOpen(false);
+    setZonesMenuOpen(true);
+  };
+
+  const scheduleCloseZonesMenu = () => {
+    if (zonesCloseTimerRef.current) window.clearTimeout(zonesCloseTimerRef.current);
+    zonesCloseTimerRef.current = window.setTimeout(() => {
+      setZonesMenuOpen(false);
+    }, 140);
+  };
+
+  const handleSelectMegaCategory = (category: 'All' | ProductCategory) => {
+    setCatalogueCategory(category);
+    setProductsMenuOpen(false);
+    setMobileMenuOpen(false);
+    setSearchOpen(false);
+    window.setTimeout(() => {
+      jumpToShop('catalogue-index');
+    }, 40);
   };
 
   return (
@@ -168,77 +360,189 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className="glass-alabaster fixed inset-x-0 top-0 z-40 border-b border-[#133329]/10 shadow-[0_4px_24px_-12px_rgba(19,51,41,0.16)] pt-[env(safe-area-inset-top)]"
       >
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-1 px-3 sm:h-16 sm:px-6">
-          {/* Brand Logo */}
-          <button
-            type="button"
-            onClick={() => onJumpToProgress(0)}
-            className="group flex shrink-0 items-center gap-2.5 text-left focus:outline-none"
-          >
-            <span className="ambient-pulse flex h-8 w-8 items-center justify-center rounded-lg border border-[#b9975b]/40 bg-[#133329] font-serif text-xs font-semibold tracking-wider text-[#d4b475] shadow-sm transition group-hover:border-[#d4b475] sm:h-9 sm:w-9 sm:rounded-xl sm:text-sm">
-              FH
-            </span>
-            <div>
-              <div className="font-serif text-[12px] font-semibold leading-tight tracking-[0.08em] text-[#133329] sm:text-lg sm:tracking-[0.13em]">
-                <span className="sm:hidden">FLORA INTERIORS HUB</span>
-                <span className="hidden sm:inline">{showroomConfig.brand.name}</span>
-              </div>
-              <div className="hidden text-[9px] uppercase tracking-[0.24em] text-[#b9975b] sm:block">
-                Architectural Showroom
-              </div>
-            </div>
-          </button>
-
-          {/* Compact Zone Jump Links */}
-          <nav
-            aria-label="Showroom Zones"
-            className="hidden items-center gap-0.5 rounded-full border border-[#133329]/10 bg-white/70 p-1 lg:flex"
-          >
-            {showroomConfig.zones.map((zone) => {
-              const isActive = activeZoneId === zone.id;
-              return (
-                <button
-                  key={zone.id}
-                  type="button"
-                  onClick={() => onJumpToProgress(zone.focusProgress)}
-                  className={`relative rounded-full px-2.5 py-1 text-[10px] font-medium tracking-[0.1em] uppercase transition-colors ${
-                    isActive
-                      ? 'text-[#f6f1e9]'
-                      : 'text-[#133329]/75 hover:text-[#133329]'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-active-zone"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[#133329] shadow-sm"
-                    />
-                  )}
-                  <span className={`mr-1 ${isActive ? 'text-[#d4b475]' : 'text-[#b9975b]'}`}>
-                    {zone.indexLabel}
-                  </span>
-                  {zone.id}
-                </button>
-              );
-            })}
-            <span className="mx-0.5 h-3.5 w-[1px] bg-[#133329]/15" />
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-6">
+          {/* Mobile Menu Trigger + Brand Logo */}
+          <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
-              onClick={() => jumpToShop('ecommerce-catalogue')}
-              className="rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-[0.1em] uppercase text-[#9c7a3c] transition hover:bg-[#b9975b]/15"
+              aria-label="Open Navigation Menu"
+              onClick={() => {
+                setSearchOpen(false);
+                setMobileMenuOpen((prev) => !prev);
+              }}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#133329]/15 bg-white/80 text-[#133329] transition hover:border-[#b9975b] lg:hidden"
             >
-              Shop
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setProductsMenuOpen(false);
+                setZonesMenuOpen(false);
+                onJumpToProgress(0);
+              }}
+              className="group flex min-w-0 shrink-0 items-center gap-2 text-left focus:outline-none sm:gap-2.5"
+            >
+              <span className="ambient-pulse flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#b9975b]/40 bg-[#133329] font-serif text-xs font-semibold tracking-wider text-[#d4b475] shadow-sm transition group-hover:border-[#d4b475] sm:h-9 sm:w-9 sm:rounded-xl sm:text-sm">
+                FH
+              </span>
+              <div className="min-w-0">
+                <div className="truncate font-serif text-[12px] font-semibold leading-tight tracking-[0.08em] text-[#133329] sm:text-base sm:tracking-[0.13em] xl:text-lg">
+                  <span className="sm:hidden">FLORA INTERIORS HUB</span>
+                  <span className="hidden sm:inline">{showroomConfig.brand.name}</span>
+                </div>
+                <div className="hidden text-[9px] uppercase tracking-[0.22em] text-[#b9975b] sm:block">
+                  Architectural Showroom
+                </div>
+              </div>
+            </button>
+          </div>
+
+          {/* Primary Boutique Navigation Links + Products Mega-Menu */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden items-center gap-5 lg:flex xl:gap-7"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setProductsMenuOpen(false);
+                setZonesMenuOpen(false);
+                onJumpToProgress(0);
+              }}
+              className="py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#133329]/85 transition hover:text-[#b9975b]"
+            >
+              Home
+            </button>
+
+            <div
+              className="relative"
+              onMouseEnter={openZonesMenu}
+              onMouseLeave={scheduleCloseZonesMenu}
+            >
+              <button
+                type="button"
+                aria-expanded={zonesMenuOpen}
+                onClick={() => setZonesMenuOpen((prev) => !prev)}
+                className={`flex items-center gap-1 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
+                  zonesMenuOpen ? 'text-[#b9975b]' : 'text-[#133329]/85 hover:text-[#b9975b]'
+                }`}
+              >
+                <span>Showroom</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    zonesMenuOpen ? 'rotate-180 text-[#b9975b]' : ''
+                  }`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {zonesMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 6 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute left-0 top-full mt-2 w-72 rounded-xl border border-[#133329]/12 bg-white p-3 shadow-[0_20px_50px_-12px_rgba(19,51,41,0.22)]"
+                  >
+                    <div className="mb-2 border-b border-[#133329]/10 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9b7a3d]">
+                      3D Walkthrough Zones
+                    </div>
+                    <div className="space-y-1">
+                      {showroomConfig.zones.map((zone) => {
+                        const isActive = activeZoneId === zone.id;
+                        return (
+                          <button
+                            key={zone.id}
+                            type="button"
+                            onClick={() => {
+                              setZonesMenuOpen(false);
+                              onJumpToProgress(zone.focusProgress);
+                            }}
+                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition ${
+                              isActive
+                                ? 'bg-[#133329] font-medium text-[#f6f1e9]'
+                                : 'text-[#133329]/85 hover:bg-[#f6f1e9] hover:text-[#133329]'
+                            }`}
+                          >
+                            <span>
+                              <span
+                                className={`mr-2 font-mono text-[10px] ${
+                                  isActive ? 'text-[#d4b475]' : 'text-[#b9975b]'
+                                }`}
+                              >
+                                {zone.indexLabel}
+                              </span>
+                              {zone.title}
+                            </span>
+                            <ArrowRight className="h-3 w-3 opacity-50" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <div
+              className="relative"
+              onMouseEnter={openProductsMenu}
+              onMouseLeave={scheduleCloseProductsMenu}
+            >
+              <button
+                type="button"
+                aria-expanded={productsMenuOpen}
+                onClick={() => setProductsMenuOpen((prev) => !prev)}
+                className={`flex items-center gap-1 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
+                  productsMenuOpen
+                    ? 'text-[#b9975b]'
+                    : 'text-[#133329] hover:text-[#b9975b]'
+                }`}
+              >
+                <span>Products</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    productsMenuOpen ? 'rotate-180 text-[#b9975b]' : ''
+                  }`}
+                />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setProductsMenuOpen(false);
+                setZonesMenuOpen(false);
+                jumpToShop('consultation-enquiry-form');
+              }}
+              className="py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#133329]/85 transition hover:text-[#b9975b]"
+            >
+              BOQ Quote
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setProductsMenuOpen(false);
+                setZonesMenuOpen(false);
+                jumpToShop('showroom-footer');
+              }}
+              className="py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#133329]/85 transition hover:text-[#b9975b]"
+            >
+              Contact
             </button>
           </nav>
 
-          {/* Actions: Store (mobile), Admin (admin-only), Account, Search, Orders, Wishlist, Cart */}
+          {/* Actions: Store (tablet/mobile), Admin (admin-only), Search, Orders, Wishlist, Bag, Sign In */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => jumpToShop('ecommerce-catalogue')}
+              onClick={() => jumpToShop('catalogue-index')}
               className="hidden h-9 items-center rounded-full border border-[#b9975b]/45 bg-[#b9975b]/12 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#133329] transition hover:bg-[#b9975b] hover:text-white sm:flex lg:hidden"
             >
-              Store
+              Products
             </button>
 
             {isAdminAuthorized && (
@@ -377,6 +681,214 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
             </motion.button>
           </div>
         </div>
+
+        {/* Desktop Multi-Column Products Mega-Menu Dropdown */}
+        <AnimatePresence>
+          {productsMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              onMouseEnter={openProductsMenu}
+              onMouseLeave={scheduleCloseProductsMenu}
+              className="hidden lg:block"
+            >
+              <div className="mx-auto max-w-6xl px-6">
+                <div className="mt-1 overflow-hidden rounded-xl border border-[#133329]/12 bg-white shadow-[0_28px_70px_-14px_rgba(19,51,41,0.28)]">
+                  <div className="grid grid-cols-4 gap-8 px-8 py-7">
+                    {MEGA_MENU_COLUMNS.map((column, colIdx) => (
+                      <div key={colIdx} className="space-y-6">
+                        {column.map((group) => {
+                          const isSelected = catalogueCategory === group.category;
+                          return (
+                            <div key={group.title}>
+                              <button
+                                type="button"
+                                onClick={() => handleSelectMegaCategory(group.category)}
+                                className={`inline-block border-b pb-0.5 text-left text-[11px] font-bold uppercase tracking-[0.12em] transition ${
+                                  isSelected
+                                    ? 'border-[#b9975b] text-[#b9975b]'
+                                    : 'border-[#133329]/80 text-[#133329] hover:border-[#b9975b] hover:text-[#b9975b]'
+                                }`}
+                              >
+                                {group.title}
+                              </button>
+                              <ul className="mt-2.5 space-y-1.5">
+                                {group.items.map((item) => (
+                                  <li key={item.label}>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleSelectMegaCategory(item.category || group.category)
+                                      }
+                                      className="block w-full text-left text-[12.5px] leading-snug text-[#18221e]/75 transition hover:translate-x-1 hover:text-[#133329]"
+                                    >
+                                      {item.label}
+                                    </button>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-[#133329]/10 bg-[#f6f1e9]/75 px-8 py-3">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectMegaCategory('All')}
+                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#133329] transition hover:text-[#b9975b]"
+                    >
+                      <span>View Complete Showroom Catalogue ({products.length} Pieces)</span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[#b9975b]" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProductsMenuOpen(false);
+                        jumpToShop('consultation-enquiry-form');
+                      }}
+                      className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9b7a3d] transition hover:text-[#133329]"
+                    >
+                      Request Trade BOQ / Quote →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Mobile & Tablet Navigation Drawer */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-t border-[#133329]/10 bg-white px-4 py-4 shadow-xl lg:hidden"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onJumpToProgress(0);
+                    }}
+                    className="rounded-lg px-2 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#133329]"
+                  >
+                    Home
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      jumpToShop('consultation-enquiry-form');
+                    }}
+                    className="rounded-lg px-2 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#133329]"
+                  >
+                    BOQ Quote
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      jumpToShop('showroom-footer');
+                    }}
+                    className="rounded-lg px-2 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#133329]"
+                  >
+                    Contact
+                  </button>
+                </div>
+
+                {/* Expandable Products Categories */}
+                <div className="rounded-xl border border-[#133329]/12 bg-[#f6f1e9]/60 p-3">
+                  <button
+                    type="button"
+                    onClick={() => setMobileProductsExpanded((prev) => !prev)}
+                    className="flex w-full items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-[#133329]"
+                  >
+                    <span>Products &amp; Departments</span>
+                    <ChevronDown
+                      className={`h-4 w-4 text-[#b9975b] transition-transform ${
+                        mobileProductsExpanded ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {mobileProductsExpanded && (
+                    <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-[#133329]/10 pt-3">
+                      {MEGA_MENU_COLUMNS.flat().map((group) => (
+                        <div key={group.title}>
+                          <button
+                            type="button"
+                            onClick={() => handleSelectMegaCategory(group.category)}
+                            className="border-b border-[#133329]/60 pb-0.5 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#133329]"
+                          >
+                            {group.title}
+                          </button>
+                          <div className="mt-1 space-y-1">
+                            {group.items.slice(0, 3).map((item) => (
+                              <button
+                                key={item.label}
+                                type="button"
+                                onClick={() =>
+                                  handleSelectMegaCategory(item.category || group.category)
+                                }
+                                className="block truncate w-full text-left text-[11px] text-[#18221e]/75"
+                              >
+                                {item.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => handleSelectMegaCategory('All')}
+                        className="col-span-full mt-1 rounded-full bg-[#133329] py-2 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f6f1e9]"
+                      >
+                        View All Products
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Mobile Auth & Zones Quick Row */}
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {!userProfile && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        openAuthModal('login');
+                      }}
+                      className="flex-1 rounded-full bg-[#133329] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#d4b475]"
+                    >
+                      Sign In / Sign Up
+                    </button>
+                  )}
+                  {isAdminAuthorized && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setAdminOpen(true);
+                      }}
+                      className="rounded-full border border-[#b9975b] bg-[#133329] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#d4b475]"
+                    >
+                      Admin Panel
+                    </button>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="h-[2px] w-full bg-[#133329]/10">
           <div

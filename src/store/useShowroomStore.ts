@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { signOut } from 'firebase/auth';
-import { showroomConfig, type ProductItem, type ZoneConfig } from '../config/showroomConfig';
+import { showroomConfig, type ProductCategory, type ProductItem, type ZoneConfig } from '../config/showroomConfig';
 import { auth, isEmailAuthorizedAdmin } from '../lib/firebase';
 import {
   createEnquiryInFirestore,
@@ -225,6 +225,7 @@ interface ShowroomState {
   aiRenderHistory: HiggsfieldRenderRecord[];
   isAuthOpen: boolean;
   isAdminOpen: boolean;
+  catalogueCategory: 'All' | ProductCategory;
   searchQuery: string;
   qualityTier: QualityTier;
   loadedProgress: number;
@@ -328,6 +329,7 @@ interface ShowroomState {
   addAiRenderRecord: (record: HiggsfieldRenderRecord) => void;
   setAuthOpen: (open: boolean) => void;
   setAdminOpen: (open: boolean) => void;
+  setCatalogueCategory: (category: 'All' | ProductCategory) => void;
   setSearchQuery: (q: string) => void;
   setQualityTier: (tier: QualityTier) => void;
   setLoadedProgress: (p: number) => void;
@@ -387,6 +389,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   aiRenderHistory: [],
   isAuthOpen: false,
   isAdminOpen: false,
+  catalogueCategory: 'All',
   searchQuery: '',
   qualityTier: getInitialQualityTier(),
   loadedProgress: 0,
@@ -1035,6 +1038,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
         : {}),
       qualityTier: state.qualityTier,
     })),
+  setCatalogueCategory: (category) => set({ catalogueCategory: category }),
   setSearchQuery: (q) => set({ searchQuery: q }),
   setQualityTier: (tier) => set({ qualityTier: tier }),
   setLoadedProgress: (p) => set({ loadedProgress: p }),

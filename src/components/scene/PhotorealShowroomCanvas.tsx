@@ -554,9 +554,9 @@ export function PhotorealShowroomCanvas() {
 
             <span className="mt-0.5 flex items-center gap-3 sm:mt-1 sm:gap-4">
               <motion.span
-                initial={{ opacity: 0, x: -18 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.75, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, clipPath: 'inset(0 100% 0 0)', x: -12 }}
+                animate={{ opacity: 1, clipPath: 'inset(0 0% 0 0)', x: 0 }}
+                transition={{ duration: 0.9, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
                 className="font-serif text-[clamp(1.75rem,5.6vw,3.85rem)] font-normal italic leading-[0.95] tracking-[0.04em] text-[#f6f1e9]"
               >
                 Interiors Hub

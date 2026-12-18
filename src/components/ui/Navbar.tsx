@@ -384,14 +384,19 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               }}
               className="group flex min-w-0 shrink-0 items-center gap-2 text-left focus:outline-none sm:gap-2.5"
             >
-              <span className="ambient-pulse flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#b9975b]/40 bg-[#133329] font-serif text-xs font-semibold tracking-wider text-[#d4b475] shadow-sm transition group-hover:border-[#d4b475] sm:h-9 sm:w-9 sm:rounded-xl sm:text-sm">
+              <span className="flora-sheen-card ambient-pulse flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#b9975b]/40 bg-[#133329] font-serif text-xs font-semibold tracking-wider text-[#d4b475] shadow-sm transition group-hover:border-[#d4b475] sm:h-9 sm:w-9 sm:rounded-xl sm:text-sm">
                 FH
               </span>
               <div className="min-w-0">
-                <div className="truncate font-serif text-[12px] font-semibold leading-tight tracking-[0.08em] text-[#133329] sm:text-base sm:tracking-[0.13em] xl:text-lg">
+                <motion.div
+                  initial={{ clipPath: 'inset(0 100% 0 0)' }}
+                  animate={{ clipPath: 'inset(0 0% 0 0)' }}
+                  transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                  className="truncate font-serif text-[12px] font-semibold leading-tight tracking-[0.08em] text-[#133329] sm:text-base sm:tracking-[0.13em] xl:text-lg"
+                >
                   <span className="sm:hidden">FLORA INTERIORS HUB</span>
                   <span className="hidden sm:inline">{showroomConfig.brand.name}</span>
-                </div>
+                </motion.div>
                 <div className="hidden text-[9px] uppercase tracking-[0.22em] text-[#b9975b] sm:block">
                   Architectural Showroom
                 </div>

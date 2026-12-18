@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { getRedirectResult, onAuthStateChanged } from 'firebase/auth';
 import { auth } from './lib/firebase';
 import {
@@ -14,6 +14,7 @@ import { useShowroomStore } from './store/useShowroomStore';
 import { Navbar } from './components/ui/Navbar';
 import { QualityControls } from './components/ui/QualityControls';
 import { EcommerceSection } from './components/ui/EcommerceSection';
+import { LogoCutoutPreloader } from './components/ui/LogoCutoutPreloader';
 import { ToastBanner } from './components/ui/ToastBanner';
 
 const PhotorealShowroomCanvas = lazy(() =>
@@ -205,138 +206,10 @@ export function App() {
         <CheckoutPage />
       </Suspense>
 
-      {/* Initial Showroom Loading Curtain */}
+      {/* Initial Showroom Logo Cutout Reveal Curtain */}
       <AnimatePresence>
         {isWalkthrough && showPreloader && (
-          <motion.div
-            initial={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-50 overflow-hidden bg-[#0d241d] px-5 text-[#f6f1e9]"
-          >
-            <motion.img
-              src="/photos/IMG_4845.webp"
-              alt=""
-              initial={{ scale: 1.08, opacity: 0.45 }}
-              animate={{ scale: 1.02, opacity: 0.34 }}
-              transition={{ duration: 1.8, ease: 'easeOut' }}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(8,28,21,.96)_0%,rgba(19,51,41,.82)_48%,rgba(8,28,21,.94)_100%)]" />
-            <div className="absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,.3)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.3)_1px,transparent_1px)] [background-size:42px_42px]" />
-
-            <motion.div
-              animate={{ x: ['-20%', '120%'], opacity: [0, 0.12, 0] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.8 }}
-              className="pointer-events-none absolute inset-y-0 left-0 w-[38%] -skew-x-12 bg-gradient-to-r from-transparent via-white to-transparent blur-2xl"
-            />
-            <motion.div
-              animate={{ scale: [0.8, 1.25, 0.8], opacity: [0.08, 0.22, 0.08] }}
-              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute left-1/2 top-[42%] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d4b475]/20 blur-[90px]"
-            />
-            <motion.div
-              initial={{ y: '-100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '-100%' }}
-              transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
-              className="absolute left-0 top-0 h-1/2 w-full border-b border-[#d4b475]/25 bg-[#0d241d]"
-            />
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
-              className="absolute bottom-0 left-0 h-1/2 w-full border-t border-[#d4b475]/25 bg-[#0d241d]"
-            />
-
-            <div className="pointer-events-none absolute left-4 top-4 h-16 w-16 border-l border-t border-[#d4b475]/55 sm:left-8 sm:top-8 sm:h-24 sm:w-24" />
-            <div className="pointer-events-none absolute bottom-4 right-4 h-16 w-16 border-b border-r border-[#d4b475]/55 sm:bottom-8 sm:right-8 sm:h-24 sm:w-24" />
-
-            <div className="relative flex h-full flex-col items-center justify-center text-center">
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.12 }}
-                className="relative flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28"
-              >
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-                  className="absolute inset-0 rounded-full border border-dashed border-[#d4b475]/40"
-                />
-                <motion.div
-                  animate={{ rotate: -360, scale: [0.92, 1.08, 0.92] }}
-                  transition={{ rotate: { duration: 8, repeat: Infinity, ease: 'linear' }, scale: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' } }}
-                  className="absolute inset-6 rounded-full border border-t-[#e8c985] border-r-transparent border-b-transparent border-l-[#d4b475]/30"
-                />
-                <div className="absolute inset-3 rounded-full border border-[#d4b475]/25" />
-                <motion.div
-                  animate={{ boxShadow: ['0 12px 40px rgba(0,0,0,.28)', '0 12px 55px rgba(212,180,117,.22)', '0 12px 40px rgba(0,0,0,.28)'] }}
-                  transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-                  className="flex h-16 w-16 items-center justify-center rounded-full border border-[#d4b475]/70 bg-[#133329]/70 font-serif text-2xl font-semibold tracking-[0.08em] text-[#e8c985] backdrop-blur-sm sm:h-20 sm:w-20 sm:text-3xl"
-                >
-                  FH
-                </motion.div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.24 }}
-                className="mt-6"
-              >
-                <div className="text-[9px] font-medium uppercase tracking-[0.42em] text-[#d4b475] sm:text-[10px]">
-                  Complete Interior Design Supply
-                </div>
-                <motion.h1
-                  initial={{ clipPath: 'inset(0 100% 0 0)' }}
-                  animate={{ clipPath: 'inset(0 0% 0 0)' }}
-                  transition={{ duration: 1.1, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-3 font-serif text-[clamp(2rem,7vw,4.2rem)] font-medium leading-none tracking-[0.08em] text-white"
-                >
-                  FLORA <span className="text-[#d4b475]">INTERIORS</span>
-                </motion.h1>
-                <p className="mt-3 font-serif text-lg tracking-[0.24em] text-[#ebe2d3]/85 sm:text-xl">
-                  HUB
-                </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.38 }}
-                className="mt-8 w-[min(78vw,360px)]"
-              >
-                <div className="mb-3 flex items-center justify-between text-[9px] font-semibold uppercase tracking-[0.18em] text-[#ebe2d3]/65">
-                  <span>Opening Showroom</span>
-                  <span className="text-[#e8c985]">{Math.round(loadedProgress)}%</span>
-                </div>
-                <div className="relative grid h-[4px] grid-cols-12 gap-1 overflow-hidden rounded-full">
-                  {Array.from({ length: 12 }).map((_, index) => (
-                    <motion.span
-                      key={index}
-                      animate={{ opacity: (loadedProgress / 100) * 12 > index ? 1 : 0.18 }}
-                      transition={{ duration: 0.25 }}
-                      className="rounded-full bg-[#d4b475]"
-                    />
-                  ))}
-                  <motion.span
-                    animate={{ x: ['-120%', '520%'] }}
-                    transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                    className="absolute inset-y-0 left-0 w-[18%] bg-gradient-to-r from-transparent via-white/90 to-transparent"
-                  />
-                </div>
-                <p className="mt-4 text-[10px] uppercase tracking-[0.22em] text-[#ebe2d3]/55">
-                  Surfaces • Kitchens • Lighting • Living
-                </p>
-              </motion.div>
-            </div>
-
-            <div className="absolute bottom-5 left-0 right-0 text-center text-[8px] uppercase tracking-[0.28em] text-white/35 sm:bottom-7">
-              Est. Flora Interiors Hub
-            </div>
-          </motion.div>
+          <LogoCutoutPreloader loadedProgress={loadedProgress} />
         )}
       </AnimatePresence>
 

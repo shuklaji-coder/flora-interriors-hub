@@ -5,9 +5,9 @@ interface LogoCutoutPreloaderProps {
 }
 
 /**
- * Full-screen architectural logo cutout reveal curtain.
- * Punches an expanding Flora Arch + botanical crest cutout through the emerald
- * backdrop using an SVG mask so the live showroom emerges directly from inside the brand mark.
+ * Custom Flora Interiors Hub preloader featuring the bespoke emblem artwork,
+ * warm pendant-lamp glow, brushed-gold shimmer sweep, and a house-silhouette
+ * cutout portal exit into the live showroom.
  */
 export function LogoCutoutPreloader({ loadedProgress }: LogoCutoutPreloaderProps) {
   const clampedProgress = Math.max(0, Math.min(100, Math.round(loadedProgress)));
@@ -17,10 +17,10 @@ export function LogoCutoutPreloader({ loadedProgress }: LogoCutoutPreloaderProps
       initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, pointerEvents: 'none' }}
-      transition={{ duration: 0.4, delay: 0.65, ease: 'easeOut' }}
-      className="fixed inset-0 z-50 overflow-hidden text-[#f6f1e9]"
+      transition={{ duration: 0.35, delay: 0.72, ease: 'easeOut' }}
+      className="fixed inset-0 z-50 overflow-hidden text-[#133329]"
     >
-      {/* Masked Deep Emerald Backdrop with Expanding Flora Arch Cutout */}
+      {/* Seamless #FEF8EC Parchment Backdrop with Architectural House Portal Cutout Mask */}
       <svg
         viewBox="0 0 1000 1000"
         preserveAspectRatio="xMidYMid slice"
@@ -28,22 +28,16 @@ export function LogoCutoutPreloader({ loadedProgress }: LogoCutoutPreloaderProps
         aria-hidden="true"
       >
         <defs>
-          <radialGradient id="flora-curtain-grad" cx="50%" cy="46%" r="70%">
-            <stop offset="0%" stopColor="#133329" />
-            <stop offset="55%" stopColor="#0d261e" />
-            <stop offset="100%" stopColor="#071711" />
-          </radialGradient>
-
           <pattern
-            id="flora-arch-grid"
-            width="42"
-            height="42"
+            id="flora-blueprint-grid"
+            width="46"
+            height="46"
             patternUnits="userSpaceOnUse"
           >
             <path
-              d="M 42 0 L 0 0 0 42"
+              d="M 46 0 L 0 0 0 46"
               fill="none"
-              stroke="rgba(212,180,117,0.09)"
+              stroke="rgba(185,151,91,0.08)"
               strokeWidth="1"
             />
           </pattern>
@@ -56,214 +50,149 @@ export function LogoCutoutPreloader({ loadedProgress }: LogoCutoutPreloaderProps
             width="1000"
             height="1000"
           >
-            {/* White preserves emerald curtain; black punches transparent cutout portal */}
+            {/* White keeps the warm cream backdrop opaque; black punches the house portal hole on exit */}
             <rect x="0" y="0" width="1000" height="1000" fill="white" />
             <motion.g
               initial={{ scale: 0 }}
-              animate={{ scale: 0.56 }}
+              animate={{ scale: 0 }}
               exit={{ scale: 34 }}
               transition={{
-                duration: 0.95,
+                duration: 0.98,
                 ease: [0.76, 0, 0.24, 1],
               }}
-              style={{ transformBox: 'view-box', transformOrigin: '500px 430px' }}
+              style={{ transformBox: 'view-box', transformOrigin: '500px 440px' }}
             >
-              {/* Architectural Arch Silhouette Cutout */}
+              {/* Pitched House Roof & Portal Cutout Silhouette */}
               <path
-                d="M436 512 V412 A64 64 0 0 1 564 412 V512 Z"
+                d="M424 524 V416 L500 356 L576 416 V524 Z"
                 fill="black"
               />
-              {/* Outer Circular Halo Cutout Accent */}
-              <circle cx="500" cy="416" r="96" fill="none" stroke="black" strokeWidth="6" />
             </motion.g>
           </mask>
         </defs>
 
-        {/* Masked Curtain Layer */}
         <g mask="url(#flora-logo-cutout-mask)">
-          <rect x="0" y="0" width="1000" height="1000" fill="url(#flora-curtain-grad)" />
-          <rect x="0" y="0" width="1000" height="1000" fill="url(#flora-arch-grid)" />
+          <rect x="0" y="0" width="1000" height="1000" fill="#FEF8EC" />
+          <rect x="0" y="0" width="1000" height="1000" fill="url(#flora-blueprint-grid)" />
         </g>
 
-        {/* Synchronized Expanding Gold Rim Around the Cutout Portal */}
+        {/* Expanding Gold House Roofline Rim on Portal Exit */}
         <motion.g
-          initial={{ scale: 0.85, opacity: 0 }}
-          animate={{ scale: 0.56, opacity: 0.95 }}
-          exit={{ scale: 34, opacity: 0 }}
+          initial={{ scale: 0.45, opacity: 0 }}
+          animate={{ scale: 0.45, opacity: 0 }}
+          exit={{ scale: 34, opacity: [0, 0.95, 0] }}
           transition={{
-            duration: 0.95,
+            duration: 0.98,
             ease: [0.76, 0, 0.24, 1],
           }}
-          style={{ transformBox: 'view-box', transformOrigin: '500px 430px' }}
+          style={{ transformBox: 'view-box', transformOrigin: '500px 440px' }}
         >
           <path
-            d="M436 512 V412 A64 64 0 0 1 564 412 V512 Z"
+            d="M424 524 V416 L500 356 L576 416 V524 Z"
             fill="none"
-            stroke="#d4b475"
-            strokeWidth="2.4"
-          />
-          <circle
-            cx="500"
-            cy="416"
-            r="96"
-            fill="none"
-            stroke="#e8c985"
-            strokeOpacity="0.65"
-            strokeWidth="1.6"
+            stroke="#b9975b"
+            strokeWidth="2.8"
+            strokeLinejoin="round"
           />
         </motion.g>
       </svg>
 
-      {/* Corner Architectural Brackets */}
+      {/* Subtle Corner Architectural Gold Brackets */}
       <motion.div
-        exit={{ opacity: 0, scale: 1.06 }}
-        transition={{ duration: 0.35 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0, scale: 1.05 }}
+        transition={{ duration: 0.4 }}
         className="pointer-events-none absolute inset-0"
       >
-        <div className="absolute left-4 top-4 h-14 w-14 border-l border-t border-[#d4b475]/55 sm:left-8 sm:top-8 sm:h-24 sm:w-24" />
-        <div className="absolute right-4 top-4 h-14 w-14 border-r border-t border-[#d4b475]/55 sm:right-8 sm:top-8 sm:h-24 sm:w-24" />
-        <div className="absolute bottom-4 left-4 h-14 w-14 border-b border-l border-[#d4b475]/55 sm:bottom-8 sm:left-8 sm:h-24 sm:w-24" />
-        <div className="absolute bottom-4 right-4 h-14 w-14 border-b border-r border-[#d4b475]/55 sm:bottom-8 sm:right-8 sm:h-24 sm:w-24" />
+        <div className="absolute left-4 top-4 h-12 w-12 border-l border-t border-[#b9975b]/55 sm:left-8 sm:top-8 sm:h-20 sm:w-20" />
+        <div className="absolute right-4 top-4 h-12 w-12 border-r border-t border-[#b9975b]/55 sm:right-8 sm:top-8 sm:h-20 sm:w-20" />
+        <div className="absolute bottom-4 left-4 h-12 w-12 border-b border-l border-[#b9975b]/55 sm:bottom-8 sm:left-8 sm:h-20 sm:w-20" />
+        <div className="absolute bottom-4 right-4 h-12 w-12 border-b border-r border-[#b9975b]/55 sm:bottom-8 sm:right-8 sm:h-20 sm:w-20" />
       </motion.div>
 
-      {/* Center Monogram Draw-In + Stencil Cutout Typography */}
+      {/* Center Logo Stage */}
       <motion.div
         exit={{ opacity: 0, scale: 1.08 }}
-        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
         className="relative flex h-full flex-col items-center justify-center px-5 text-center"
       >
-        {/* Botanical FH Architectural Crest */}
-        <div className="relative -mt-10 flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
-            className="absolute inset-0 rounded-full border border-dashed border-[#d4b475]/45"
+        {/* Top Architectural Roof Accent Draw-In */}
+        <svg
+          viewBox="0 0 180 34"
+          className="mb-1 h-6 w-32 sm:h-7 sm:w-40"
+          fill="none"
+          aria-hidden="true"
+        >
+          <motion.path
+            d="M12 28 L90 5 L168 28"
+            pathLength={1}
+            strokeDasharray="1"
+            stroke="#b9975b"
+            strokeOpacity="0.65"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ strokeDashoffset: 1 }}
+            animate={{ strokeDashoffset: 0 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </svg>
+
+        {/* Bespoke Brand Emblem Artwork with Cutout Wipe + Lamp Glow + Foil Shimmer */}
+        <motion.div
+          initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 0.94, opacity: 0.25 }}
+          animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1, opacity: 1 }}
+          transition={{ duration: 0.92, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-[min(86vw,420px)] overflow-hidden sm:w-[460px]"
+        >
+          <img
+            src="/flora-logo.jpg"
+            alt="Flora Interiors Hub — Design, Decor, Live Better"
+            className="block h-auto w-full select-none [mask-image:radial-gradient(ellipse_96%_94%_at_50%_50%,black_78%,transparent_100%)]"
+            draggable={false}
           />
 
-          <svg
-            viewBox="0 0 120 120"
-            className="h-24 w-24 sm:h-28 sm:w-28"
-            fill="none"
-            aria-hidden="true"
-          >
-            {/* Outer Seal Circle */}
-            <motion.circle
-              cx="60"
-              cy="60"
-              r="52"
-              pathLength={1}
-              strokeDasharray="1"
-              stroke="#d4b475"
-              strokeOpacity="0.55"
-              strokeWidth="1.2"
-              initial={{ strokeDashoffset: 1 }}
-              animate={{ strokeDashoffset: 0 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            />
-            {/* Architectural Arch */}
-            <motion.path
-              d="M36 90 V50 A24 24 0 0 1 84 50 V90"
-              pathLength={1}
-              strokeDasharray="1"
-              stroke="#f6f1e9"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              initial={{ strokeDashoffset: 1 }}
-              animate={{ strokeDashoffset: 0 }}
-              transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            />
-            {/* Botanical Symmetrical Leaves */}
-            <motion.path
-              d="M60 88 C60 71 71 61 81 58 C78 72 70 81 60 88 Z M60 88 C60 71 49 61 39 58 C42 72 50 81 60 88 Z"
-              pathLength={1}
-              strokeDasharray="1"
-              stroke="#d4b475"
-              strokeWidth="1.35"
-              strokeLinejoin="round"
-              initial={{ strokeDashoffset: 1, fillOpacity: 0 }}
-              animate={{ strokeDashoffset: 0, fillOpacity: 0.18 }}
-              fill="#d4b475"
-              transition={{ duration: 0.95, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            />
-            {/* Cutout Monogram Initials */}
-            <motion.text
-              x="60"
-              y="55"
-              textAnchor="middle"
-              fill="#e8c985"
-              fontFamily="serif"
-              fontSize="22"
-              fontWeight="600"
-              letterSpacing="3"
-              initial={{ opacity: 0, clipPath: 'inset(100% 0 0 0)' }}
-              animate={{ opacity: 1, clipPath: 'inset(0% 0 0 0)' }}
-              transition={{ duration: 0.65, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            >
-              FH
-            </motion.text>
-          </svg>
-        </div>
-
-        {/* Stencil Cutout Brand Lockup */}
-        <div className="mt-7 overflow-hidden">
+          {/* Warm Amber Pendant-Lamp Bulb Glow Inside the Logo Illustration */}
           <motion.div
-            initial={{ opacity: 0, letterSpacing: '0.6em' }}
-            animate={{ opacity: 1, letterSpacing: '0.38em' }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="text-[9px] font-medium uppercase text-[#d4b475] sm:text-[10px]"
-          >
-            Complete Interior Design Supply
-          </motion.div>
-
-          {/* Horizontal Gold Cutout Slit Line */}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-3 h-[1px] w-48 origin-center bg-gradient-to-r from-transparent via-[#d4b475] to-transparent sm:w-72"
+            animate={{ opacity: [0.28, 0.85, 0.32], scale: [0.85, 1.2, 0.88] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute left-[57%] top-[34%] h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#f5c76b]/55 blur-xl sm:h-14 sm:w-14"
           />
 
-          <motion.h1
-            initial={{ clipPath: 'inset(50% 0 50% 0)', opacity: 0, letterSpacing: '0.22em' }}
-            animate={{ clipPath: 'inset(0% 0 0% 0)', opacity: 1, letterSpacing: '0.09em' }}
-            transition={{ duration: 0.95, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-3 font-serif text-[clamp(2rem,7vw,4.3rem)] font-medium leading-none text-white drop-shadow-[0_10px_28px_rgba(0,0,0,0.65)]"
-          >
-            FLORA <span className="flora-gold-text-shimmer">INTERIORS</span>
-          </motion.h1>
+          {/* Brushed Gold Foil Shimmer Sweep Across the Logo */}
+          <motion.div
+            initial={{ x: '-120%' }}
+            animate={{ x: '230%' }}
+            transition={{
+              duration: 1.35,
+              delay: 0.72,
+              repeat: Infinity,
+              repeatDelay: 2.2,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="pointer-events-none absolute inset-y-0 left-0 w-[34%] -skew-x-12 bg-gradient-to-r from-transparent via-[#fffcf4]/60 to-transparent"
+          />
+        </motion.div>
 
-          <motion.p
-            initial={{ clipPath: 'inset(0 50% 0 50%)', opacity: 0 }}
-            animate={{ clipPath: 'inset(0 0% 0 0%)', opacity: 1 }}
-            transition={{ duration: 0.75, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2.5 font-serif text-base uppercase tracking-[0.34em] text-[#ebe2d3]/90 sm:text-lg"
-          >
-            HUB
-          </motion.p>
-        </div>
-
-        {/* Minimal Loading Gauge */}
+        {/* Minimal Architectural Progress Bar */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.35 }}
-          className="mt-8 w-[min(76vw,340px)]"
+          transition={{ duration: 0.55, delay: 0.38 }}
+          className="mt-5 w-[min(74vw,320px)]"
         >
-          <div className="mb-2.5 flex items-center justify-between text-[9px] font-semibold uppercase tracking-[0.2em] text-[#ebe2d3]/70">
-            <span>Unveiling Showroom</span>
-            <span className="text-[#e8c985]">{clampedProgress}%</span>
+          <div className="mb-2 flex items-center justify-between text-[9px] font-semibold uppercase tracking-[0.22em] text-[#133329]/75 sm:text-[10px]">
+            <span>Entering Showroom</span>
+            <span className="font-mono text-[#9b7a3d]">{clampedProgress}%</span>
           </div>
-          <div className="relative grid h-[3px] grid-cols-12 gap-1 overflow-hidden rounded-full">
-            {Array.from({ length: 12 }).map((_, index) => (
-              <motion.span
-                key={index}
-                animate={{
-                  opacity: (clampedProgress / 100) * 12 > index ? 1 : 0.2,
-                }}
-                transition={{ duration: 0.25 }}
-                className="rounded-full bg-[#e8c985]"
-              />
-            ))}
+          <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-[#133329]/12">
+            <motion.div
+              className="h-full origin-left rounded-full bg-gradient-to-r from-[#133329] via-[#b9975b] to-[#d4b475]"
+              initial={{ width: '0%' }}
+              animate={{ width: `${Math.max(8, clampedProgress)}%` }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+            />
           </div>
         </motion.div>
       </motion.div>

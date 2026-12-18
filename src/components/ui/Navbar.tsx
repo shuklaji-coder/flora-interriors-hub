@@ -384,8 +384,12 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               }}
               className="group flex min-w-0 shrink-0 items-center gap-2 text-left focus:outline-none sm:gap-2.5"
             >
-              <span className="flora-sheen-card ambient-pulse flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#b9975b]/40 bg-[#133329] font-serif text-xs font-semibold tracking-wider text-[#d4b475] shadow-sm transition group-hover:border-[#d4b475] sm:h-9 sm:w-9 sm:rounded-xl sm:text-sm">
-                FH
+              <span className="flora-sheen-card flex h-9 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#b9975b]/45 bg-[#FEF8EC] p-0.5 shadow-sm transition group-hover:border-[#d4b475] sm:h-10 sm:w-11 sm:rounded-xl">
+                <img
+                  src="/flora-logo.jpg"
+                  alt="Flora Interiors Hub"
+                  className="h-full w-full object-contain"
+                />
               </span>
               <div className="min-w-0">
                 <motion.div

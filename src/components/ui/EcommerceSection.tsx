@@ -295,9 +295,16 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                 <Sparkles className="h-3 w-3" />
                 Complete Interior Design Supply Store
               </div>
-              <span className="inline-flex items-center gap-1.5 font-serif text-sm tracking-[0.08em] text-[#133329]">
-                <span className="font-semibold uppercase">Flora Interiors</span>
-                <span className="italic text-[#b9975b]">Hub</span>
+              <span className="inline-flex items-center gap-2 font-serif text-sm tracking-[0.08em] text-[#133329]">
+                <img
+                  src="/flora-logo.jpg"
+                  alt="Flora Interiors Hub"
+                  className="h-8 w-9 rounded-lg border border-[#b9975b]/35 bg-[#FEF8EC] p-0.5 object-contain shadow-xs"
+                />
+                <span>
+                  <span className="font-semibold uppercase">Flora Interiors</span>{' '}
+                  <span className="italic text-[#b9975b]">Hub</span>
+                </span>
               </span>
             </div>
             <h2 className="luxury-reveal mt-3 font-serif text-[2.15rem] leading-[1.02] font-semibold text-[#133329] sm:text-4xl lg:text-5xl">
@@ -1193,10 +1200,14 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#133329] font-serif text-xs font-semibold text-[#d4b475]">
-                FH
-              </span>
+            <div className="flex items-center gap-3">
+              <div className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#b9975b]/35 bg-[#FEF8EC] p-1 shadow-sm">
+                <img
+                  src="/flora-logo.jpg"
+                  alt="Flora Interiors Hub Logo"
+                  className="h-full w-full object-contain"
+                />
+              </div>
               <span className="font-serif text-xl font-semibold tracking-[0.14em] text-[#133329]">
                 {showroomConfig.brand.name}
               </span>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MessageSquare, Send, Sparkles, X } from 'lucide-react';
+import { MessageSquare, Send, X } from 'lucide-react';
 import { showroomConfig } from '../../config/showroomConfig';
 import { useShowroomStore } from '../../store/useShowroomStore';
 
@@ -146,7 +146,11 @@ export function ConciergeChatbot({ onJumpToProgress }: ConciergeChatbotProps) {
           >
             <div className="flex items-center justify-between bg-[linear-gradient(135deg,#133329_0%,#0e261e_100%)] px-4 py-3 text-[#f6f1e9]">
               <div className="flex items-center gap-2 text-xs font-medium tracking-wider uppercase">
-                <Sparkles className="h-3.5 w-3.5 text-[#d4b475]" />
+                <img
+                  src="/flora-logo.jpg"
+                  alt="Flora"
+                  className="h-6 w-7 rounded-md border border-[#d4b475]/40 bg-[#FEF8EC] p-0.5 object-contain"
+                />
                 Showroom Concierge
                 <span className="rounded-full border border-[#d4b475]/30 bg-white/10 px-2 py-0.5 text-[9px] tracking-widest text-[#d4b475]">
                   {aiModeLabel}

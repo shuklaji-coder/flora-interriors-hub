@@ -210,6 +210,47 @@ function drawRupeeAmountRight(
   }
 }
 
+let cachedRealLogoPng: string | null = null;
+
+async function loadRealFloraLogoPng(): Promise<string | null> {
+  if (cachedRealLogoPng) return cachedRealLogoPng;
+  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.crossOrigin = 'anonymous';
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Failed to load logo'));
+      el.src = '/flora-logo.jpg';
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 290;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.fillStyle = '#FEF8EC';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = '#D7D0C3';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+
+    const pad = 12;
+    const maxW = canvas.width - pad * 2;
+    const maxH = canvas.height - pad * 2;
+    const ratio = Math.min(maxW / (img.naturalWidth || 1), maxH / (img.naturalHeight || 1));
+    const drawW = (img.naturalWidth || maxW) * ratio;
+    const drawH = (img.naturalHeight || maxH) * ratio;
+    ctx.drawImage(img, (canvas.width - drawW) / 2, (canvas.height - drawH) / 2, drawW, drawH);
+
+    cachedRealLogoPng = canvas.toDataURL('image/png');
+    return cachedRealLogoPng;
+  } catch {
+    return null;
+  }
+}
+
 function createLogoPngDataUrl(): string | null {
   if (typeof document === 'undefined') return null;
   try {
@@ -486,7 +527,7 @@ export async function generateOrderBillPdf(order: OrderRecord): Promise<jsPDF> {
   const logoY = cursorY + 2;
   const logoW = 46;
   const logoH = 21;
-  const logoPng = createLogoPngDataUrl();
+  const logoPng = (await loadRealFloraLogoPng()) || createLogoPngDataUrl();
   if (logoPng) {
     doc.addImage(logoPng, 'PNG', logoX, logoY, logoW, logoH);
   } else {

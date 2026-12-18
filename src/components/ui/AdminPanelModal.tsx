@@ -477,14 +477,23 @@ export function AdminPanelModal() {
                 <aside className="flex shrink-0 flex-col justify-between bg-[#133329] text-[#f6f1e9] lg:w-64">
                   <div className="p-5">
                     <div className="flex items-center justify-between lg:block">
-                      <div>
-                        <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d4b475]">
-                          <Sparkles className="h-3.5 w-3.5" />
-                          Studio Admin
+                      <div className="flex items-center gap-3 lg:block">
+                        <div className="flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#d4b475]/45 bg-[#FEF8EC] p-1 shadow-md lg:mb-3 lg:h-14 lg:w-16">
+                          <img
+                            src="/flora-logo.jpg"
+                            alt="Flora Interiors Hub"
+                            className="h-full w-full object-contain"
+                          />
                         </div>
-                        <h2 className="mt-1 font-serif text-xl font-medium text-white">
-                          FLORA INTERIORS HUB
-                        </h2>
+                        <div>
+                          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d4b475]">
+                            <Sparkles className="h-3.5 w-3.5" />
+                            Studio Admin
+                          </div>
+                          <h2 className="mt-1 font-serif text-xl font-medium text-white">
+                            FLORA INTERIORS HUB
+                          </h2>
+                        </div>
                       </div>
                       <button
                         type="button"

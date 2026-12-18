@@ -359,6 +359,13 @@ export function AuthModal() {
               />
 
               <div className="relative z-10">
+                <div className="mb-4 inline-flex h-20 w-24 items-center justify-center overflow-hidden rounded-2xl border border-[#d4b475]/50 bg-[#FEF8EC] p-1.5 shadow-lg">
+                  <img
+                    src="/flora-logo.jpg"
+                    alt="Flora Interiors Hub"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#d4b475]/35 bg-white/5 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.22em] text-[#d4b475]">
                   <Sparkles className="h-3 w-3" />
                   Client & Trade Atelier

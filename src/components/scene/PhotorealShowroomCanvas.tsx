@@ -471,52 +471,20 @@ export function PhotorealShowroomCanvas() {
             className="pointer-events-none absolute -left-8 -top-10 -z-10 h-56 w-72 rounded-full bg-[#d4b475]/20 blur-[70px]"
           />
 
-          {/* Botanical Architectural Crest + Eyebrow */}
+          {/* Brand Emblem Crest + Eyebrow */}
           <div className="mb-3 flex items-center gap-3">
-            <svg
-              viewBox="0 0 42 42"
-              className="h-9 w-9 shrink-0 sm:h-11 sm:w-11"
-              fill="none"
-              aria-hidden="true"
+            <motion.div
+              initial={{ opacity: 0, scale: 0.86 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="flora-sheen-card flex h-11 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#d4b475]/75 bg-[#FEF8EC] p-1 shadow-[0_10px_28px_rgba(0,0,0,0.35)] sm:h-12 sm:w-14"
             >
-              <motion.rect
-                x="3"
-                y="3"
-                width="36"
-                height="36"
-                rx="18"
-                pathLength={1}
-                strokeDasharray="1"
-                stroke="#d4b475"
-                strokeOpacity="0.65"
-                strokeWidth="1.2"
-                initial={{ strokeDashoffset: 1, opacity: 0 }}
-                animate={{ strokeDashoffset: 0, opacity: 1 }}
-                transition={{ duration: 1.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              <img
+                src="/flora-logo.jpg"
+                alt="Flora Interiors Hub Logo"
+                className="h-full w-full object-contain"
               />
-              <motion.path
-                d="M14 29V18a7 7 0 0 1 14 0v11"
-                pathLength={1}
-                strokeDasharray="1"
-                stroke="#f6f1e9"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                initial={{ strokeDashoffset: 1, opacity: 0 }}
-                animate={{ strokeDashoffset: 0, opacity: 1 }}
-                transition={{ duration: 1.1, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              />
-              <motion.path
-                d="M21 28c0-6 3.5-9.5 7.5-10.5C27.5 22 24.5 25.5 21 28Zm0 0c0-5-3-8.5-6.5-9.5C15.5 22 18 25.5 21 28Z"
-                pathLength={1}
-                strokeDasharray="1"
-                stroke="#d4b475"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
-                initial={{ strokeDashoffset: 1, opacity: 0 }}
-                animate={{ strokeDashoffset: 0, opacity: 1 }}
-                transition={{ duration: 1.2, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </svg>
+            </motion.div>
             <div>
               <div className="flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.28em] text-[#d4b475] sm:text-[10px]">
                 <span>Pune Flagship Showroom</span>
@@ -657,8 +625,12 @@ export function PhotorealShowroomCanvas() {
               </textPath>
             </text>
           </motion.svg>
-          <div className="absolute flex h-12 w-12 items-center justify-center rounded-full border border-[#d4b475]/55 bg-[#133329]/85 font-serif text-base font-semibold tracking-[0.08em] text-[#e8c985] backdrop-blur-md">
-            FH
+          <div className="absolute flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-[#d4b475]/75 bg-[#FEF8EC] p-1 shadow-lg">
+            <img
+              src="/flora-logo.jpg"
+              alt="Flora Interiors Hub"
+              className="h-full w-full object-contain"
+            />
           </div>
         </motion.div>
       </div>

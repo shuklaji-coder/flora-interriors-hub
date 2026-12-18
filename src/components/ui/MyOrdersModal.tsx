@@ -154,14 +154,23 @@ export function MyOrdersModal() {
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-4 bg-[#133329] px-5 py-4 text-white sm:px-7 sm:py-5">
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#d4b475]">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Client Order Atelier
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#d4b475]/50 bg-[#FEF8EC] p-1 shadow-md">
+                  <img
+                    src="/flora-logo.jpg"
+                    alt="Flora Interiors Hub"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
-                <h2 className="mt-1 font-serif text-2xl font-medium sm:text-3xl">
-                  My Orders {userProfile ? `(${myOrders.length})` : ''}
-                </h2>
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#d4b475]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Client Order Atelier
+                  </div>
+                  <h2 className="mt-1 font-serif text-2xl font-medium sm:text-3xl">
+                    My Orders {userProfile ? `(${myOrders.length})` : ''}
+                  </h2>
+                </div>
               </div>
               <button
                 type="button"

@@ -348,12 +348,19 @@ export function CheckoutPage() {
                 <span className="hidden sm:inline">Back to bag</span>
                 <ShoppingBag className="h-4 w-4 sm:hidden" />
               </button>
-              <div className="text-center">
-                <div className="font-serif text-lg font-semibold tracking-[0.12em] text-[#133329]">
-                  FLORA <span className="text-[#b9975b]">HUB</span>
-                </div>
-                <div className="text-[8px] uppercase tracking-[0.28em] text-[#133329]/55">
-                  Secure Checkout
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/flora-logo.jpg"
+                  alt="Flora Interiors Hub"
+                  className="h-9 w-10 rounded-lg border border-[#b9975b]/40 bg-[#FEF8EC] p-0.5 object-contain shadow-xs"
+                />
+                <div className="text-left">
+                  <div className="font-serif text-sm font-semibold tracking-[0.1em] text-[#133329] sm:text-base">
+                    FLORA <span className="text-[#b9975b]">INTERIORS HUB</span>
+                  </div>
+                  <div className="text-[8px] uppercase tracking-[0.26em] text-[#133329]/55">
+                    Secure Checkout
+                  </div>
                 </div>
               </div>
               <div className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[#133329]/65">

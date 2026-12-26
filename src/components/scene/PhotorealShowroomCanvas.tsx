@@ -486,10 +486,10 @@ export function PhotorealShowroomCanvas() {
               />
             </motion.div>
             <div>
-              <div className="flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.28em] text-[#d4b475] sm:text-[10px]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#d4b475] sm:text-[10px] sm:tracking-[0.28em]">
                 <span>Pune Flagship Showroom</span>
-                <span className="h-1 w-1 rotate-45 bg-[#d4b475]" />
-                <span>Est. Architectural Supply</span>
+                <span className="hidden h-1 w-1 rotate-45 bg-[#d4b475] sm:inline-block" />
+                <span className="hidden sm:inline">Est. Architectural Supply</span>
               </div>
               <motion.div
                 initial={{ scaleX: 0 }}

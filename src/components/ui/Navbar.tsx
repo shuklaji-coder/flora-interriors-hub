@@ -360,9 +360,9 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className="glass-alabaster fixed inset-x-0 top-0 z-40 border-b border-[#133329]/10 shadow-[0_4px_24px_-12px_rgba(19,51,41,0.16)] pt-[env(safe-area-inset-top)]"
       >
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-2.5 sm:h-16 sm:px-6">
           {/* Mobile Menu Trigger + Brand Logo */}
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5 lg:flex-initial">
             <button
               type="button"
               aria-label="Open Navigation Menu"
@@ -370,7 +370,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                 setSearchOpen(false);
                 setMobileMenuOpen((prev) => !prev);
               }}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#133329]/15 bg-white/80 text-[#133329] transition hover:border-[#b9975b] lg:hidden"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#133329]/15 bg-white/80 text-[#133329] transition hover:border-[#b9975b] sm:h-9 sm:w-9 lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -382,24 +382,33 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                 setZonesMenuOpen(false);
                 onJumpToProgress(0);
               }}
-              className="group flex min-w-0 shrink-0 items-center gap-2 text-left focus:outline-none sm:gap-2.5"
+              className="group flex min-w-0 flex-1 items-center gap-1.5 text-left focus:outline-none sm:flex-initial sm:gap-2.5"
             >
-              <span className="flora-sheen-card flex h-9 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#b9975b]/45 bg-[#FEF8EC] p-0.5 shadow-sm transition group-hover:border-[#d4b475] sm:h-10 sm:w-11 sm:rounded-xl">
+              <span className="flora-sheen-card flex h-8 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#b9975b]/45 bg-[#FEF8EC] p-0.5 shadow-sm transition group-hover:border-[#d4b475] sm:h-10 sm:w-11 sm:rounded-xl">
                 <img
                   src="/flora-logo.jpg"
                   alt="Flora Interiors Hub"
                   className="h-full w-full object-contain"
                 />
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1 overflow-hidden">
                 <motion.div
                   initial={{ clipPath: 'inset(0 100% 0 0)' }}
                   animate={{ clipPath: 'inset(0 0% 0 0)' }}
                   transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                  className="truncate font-serif text-[12px] font-semibold leading-tight tracking-[0.08em] text-[#133329] sm:text-base sm:tracking-[0.13em] xl:text-lg"
+                  className="font-serif text-[#133329]"
                 >
-                  <span className="sm:hidden">FLORA INTERIORS HUB</span>
-                  <span className="hidden sm:inline">{showroomConfig.brand.name}</span>
+                  <span className="block sm:hidden">
+                    <span className="block truncate text-[12px] font-semibold leading-none tracking-[0.12em]">
+                      FLORA
+                    </span>
+                    <span className="mt-0.5 block truncate text-[7.5px] font-semibold leading-none tracking-[0.14em] text-[#b9975b]">
+                      INTERIORS HUB
+                    </span>
+                  </span>
+                  <span className="hidden truncate text-base font-semibold leading-tight tracking-[0.13em] sm:block xl:text-lg">
+                    {showroomConfig.brand.name}
+                  </span>
                 </motion.div>
                 <div className="hidden text-[9px] uppercase tracking-[0.22em] text-[#b9975b] sm:block">
                   Architectural Showroom
@@ -545,7 +554,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
           </nav>
 
           {/* Actions: Store (tablet/mobile), Admin (admin-only), Search, Orders, Wishlist, Bag, Sign In */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={() => jumpToShop('catalogue-index')}
@@ -610,9 +619,9 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               whileHover={{ y: -1, scale: 1.04 }}
               whileTap={{ scale: 0.92 }}
               onClick={() => setSearchOpen((prev) => !prev)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#133329]/15 text-[#133329] transition hover:border-[#b9975b] hover:bg-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#133329]/15 text-[#133329] transition hover:border-[#b9975b] hover:bg-white sm:h-9 sm:w-9"
             >
-              <Search className="h-4 w-4" />
+              <Search className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </motion.button>
 
             <motion.button
@@ -622,7 +631,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               whileHover={{ y: -1, scale: 1.02 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => setOrdersOpen(!isOrdersOpen)}
-              className={`relative flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition ${
+              className={`relative flex h-8 w-8 items-center justify-center gap-1.5 rounded-full border text-xs font-medium transition sm:h-9 sm:w-9 md:w-auto md:px-2.5 ${
                 isOrdersOpen
                   ? 'border-[#b9975b] bg-[#133329] text-[#d4b475]'
                   : 'border-[#133329]/15 text-[#133329] hover:border-[#b9975b] hover:bg-white'
@@ -632,10 +641,10 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               <span className="hidden md:inline">Orders</span>
               {myOrders.length > 0 && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                  className={`absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-semibold md:static md:h-auto md:min-w-0 md:px-1.5 md:py-0.5 md:text-[10px] ${
                     isOrdersOpen
-                      ? 'bg-[#d4b475]/25 text-[#d4b475]'
-                      : 'bg-[#b9975b]/20 text-[#133329]'
+                      ? 'bg-[#b9975b] text-[#133329] md:bg-[#d4b475]/25 md:text-[#d4b475]'
+                      : 'bg-[#133329] text-[#f6f1e9] md:bg-[#b9975b]/20 md:text-[#133329]'
                   }`}
                 >
                   {myOrders.length}
@@ -649,9 +658,9 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               whileHover={{ y: -1, scale: 1.04 }}
               whileTap={{ scale: 0.92 }}
               onClick={() => setWishlistOpen(!isWishlistOpen)}
-              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#133329]/15 text-[#133329] transition hover:border-[#b9975b] hover:bg-white"
+              className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#133329]/15 text-[#133329] transition hover:border-[#b9975b] hover:bg-white sm:h-9 sm:w-9"
             >
-              <Heart className="h-4 w-4" />
+              <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <AnimatePresence>
                 {wishlistIds.length > 0 && (
                   <motion.span
@@ -674,7 +683,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               whileHover={{ y: -1, scale: 1.03 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => setCartOpen(!isCartOpen)}
-              className="relative flex h-9 items-center gap-1.5 rounded-full bg-[#133329] px-3 text-xs font-medium text-[#f6f1e9] transition hover:bg-[#1e4a3b]"
+              className="relative flex h-8 items-center gap-1 rounded-full bg-[#133329] px-2.5 text-xs font-medium text-[#f6f1e9] transition hover:bg-[#1e4a3b] sm:h-9 sm:gap-1.5 sm:px-3"
             >
               <ShoppingBag className="h-3.5 w-3.5 text-[#d4b475]" />
               <span className="hidden sm:inline">Bag</span>

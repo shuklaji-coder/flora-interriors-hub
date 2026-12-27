@@ -257,6 +257,28 @@ export async function upsertProductInFirestore(product: ProductItem): Promise<vo
   );
 }
 
+export async function bulkUpsertProductsInFirestore(
+  products: ProductItem[]
+): Promise<void> {
+  if (!db || products.length === 0) return;
+  const CHUNK_SIZE = 400;
+  for (let i = 0; i < products.length; i += CHUNK_SIZE) {
+    const chunk = products.slice(i, i + CHUNK_SIZE);
+    const batch = writeBatch(db);
+    for (const product of chunk) {
+      batch.set(
+        doc(db, 'products', product.id),
+        stripUndefined({
+          ...product,
+          updatedAt: serverTimestamp(),
+        }),
+        { merge: true }
+      );
+    }
+    await batch.commit();
+  }
+}
+
 export async function deleteProductInFirestore(productId: string): Promise<void> {
   if (!db) return;
   await deleteDoc(doc(db, 'products', productId));

@@ -7,6 +7,7 @@ import {
   Download,
   Edit3,
   ExternalLink,
+  FileSpreadsheet,
   ImagePlus,
   Layers,
   LayoutGrid,
@@ -48,6 +49,7 @@ import { useShowroomStore } from '../../store/useShowroomStore';
 import { downloadOrderBill } from '../../utils/orderBillPdf';
 import { AdminAnalyticsView } from './AdminAnalyticsView';
 import { AdminCmsManager } from './AdminCmsManager';
+import { ExcelProductImporter } from './ExcelProductImporter';
 import { ProductThumbnail } from './ProductThumbnail';
 
 type AdminTab =
@@ -176,6 +178,7 @@ export function AdminPanelModal() {
   const [productCategoryFilter, setProductCategoryFilter] = useState<'All' | ProductCategory>('All');
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [showProductForm, setShowProductForm] = useState(false);
+  const [showExcelImporter, setShowExcelImporter] = useState(false);
   const [productForm, setProductForm] = useState(EMPTY_PRODUCT_FORM);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [productSaveError, setProductSaveError] = useState<string | null>(null);
@@ -199,7 +202,8 @@ export function AdminPanelModal() {
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showProductForm) setShowProductForm(false);
+        if (showExcelImporter) setShowExcelImporter(false);
+        else if (showProductForm) setShowProductForm(false);
         else setAdminOpen(false);
       }
     };
@@ -208,7 +212,7 @@ export function AdminPanelModal() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [isAdminOpen, showProductForm, setAdminOpen]);
+  }, [isAdminOpen, showProductForm, showExcelImporter, setAdminOpen]);
 
   const lowStockProducts = useMemo(
     () => products.filter((p) => p.stock <= 5).sort((a, b) => a.stock - b.stock),
@@ -624,14 +628,25 @@ export function AdminPanelModal() {
                     </div>
                     <div className="flex items-center gap-2.5">
                       {tab === 'products' && (
-                        <button
-                          type="button"
-                          onClick={handleStartAddProduct}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#133329] px-4 py-2 text-xs font-medium text-[#f6f1e9] shadow-sm transition hover:bg-[#1e4a3b]"
-                        >
-                          <Plus className="h-3.5 w-3.5 text-[#d4b475]" />
-                          Add Product
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setShowExcelImporter(true)}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#b9975b]/50 bg-[#f6f1e9] px-3.5 py-2 text-xs font-semibold text-[#133329] shadow-xs transition hover:border-[#133329] hover:bg-white"
+                          >
+                            <FileSpreadsheet className="h-3.5 w-3.5 text-[#b9975b]" />
+                            <span className="hidden sm:inline">Import Excel</span>
+                            <span className="sm:hidden">Excel</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleStartAddProduct}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#133329] px-4 py-2 text-xs font-medium text-[#f6f1e9] shadow-sm transition hover:bg-[#1e4a3b]"
+                          >
+                            <Plus className="h-3.5 w-3.5 text-[#d4b475]" />
+                            Add Product
+                          </button>
+                        </>
                       )}
                       <button
                         type="button"
@@ -734,6 +749,14 @@ export function AdminPanelModal() {
                               }`}
                             >
                               Low Stock Only ({lowStockProducts.length})
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShowExcelImporter(true)}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#133329]/20 bg-[#f6f1e9]/70 px-3 py-2 text-xs font-semibold text-[#133329] transition hover:border-[#b9975b]"
+                            >
+                              <FileSpreadsheet className="h-3.5 w-3.5 text-[#b9975b]" />
+                              Bulk Excel Import / Export
                             </button>
                           </div>
 
@@ -1780,6 +1803,15 @@ export function AdminPanelModal() {
                     </div>
                   </motion.form>
                 </motion.div>
+              )}
+            </AnimatePresence>
+
+            <AnimatePresence>
+              {showExcelImporter && (
+                <ExcelProductImporter
+                  categoriesList={CATEGORY_OPTIONS}
+                  onClose={() => setShowExcelImporter(false)}
+                />
               )}
             </AnimatePresence>
           </motion.div>

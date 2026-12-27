@@ -8,6 +8,7 @@ import {
 } from '../config/siteCmsConfig';
 import { auth, isEmailAuthorizedAdmin } from '../lib/firebase';
 import {
+  bulkUpsertProductsInFirestore,
   createEnquiryInFirestore,
   createReviewInFirestore,
   deleteBannerInFirestore,
@@ -311,6 +312,7 @@ interface ShowroomState {
   }) => Promise<EnquiryRecord>;
   updateEnquiryStatus: (enquiryId: string, status: EnquiryStatus) => Promise<void>;
   upsertProduct: (product: ProductItem) => Promise<void>;
+  bulkUpsertProducts: (products: ProductItem[]) => Promise<void>;
   deleteProduct: (productId: string) => Promise<void>;
   upsertBanner: (banner: BannerRecord) => Promise<void>;
   deleteBanner: (bannerId: string) => Promise<void>;
@@ -687,6 +689,28 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
       };
     });
     await upsertProductInFirestore(cleanProduct);
+  },
+
+  bulkUpsertProducts: async (incomingProducts) => {
+    if (incomingProducts.length === 0) return;
+    const cleaned = incomingProducts.map((p) => ({ ...p, deleted: false }));
+    set((state) => {
+      const byId = new Map<string, ProductItem>();
+      for (const existing of state.products) {
+        byId.set(existing.id, existing);
+      }
+      const nextList = [...state.products];
+      for (const item of cleaned) {
+        if (byId.has(item.id)) {
+          const idx = nextList.findIndex((p) => p.id === item.id);
+          if (idx !== -1) nextList[idx] = item;
+        } else {
+          nextList.unshift(item);
+        }
+      }
+      return { products: nextList };
+    });
+    await bulkUpsertProductsInFirestore(cleaned);
   },
 
   deleteProduct: async (productId) => {

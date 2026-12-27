@@ -247,11 +247,7 @@ export function BrowseByCategoriesSection({
   selectedCategory: 'All' | ProductCategory;
   onSelectCategory: (cat: ProductCategory) => void;
 }) {
-  const trackRef = useRef<HTMLDivElement | null>(null);
-
-  const scrollTrack = (dir: -1 | 1) => {
-    trackRef.current?.scrollBy({ left: dir * 360, behavior: 'smooth' });
-  };
+  const [isPaused, setIsPaused] = useState(false);
 
   return (
     <section
@@ -268,54 +264,55 @@ export function BrowseByCategoriesSection({
         </h3>
       </div>
 
-      <div className="relative mt-6">
-        <button
-          type="button"
-          aria-label="Previous categories"
-          onClick={() => scrollTrack(-1)}
-          className="absolute -left-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#133329]/15 bg-white/95 text-[#133329] shadow-md transition hover:border-[#b9975b] hover:bg-[#133329] hover:text-white sm:-left-3 sm:h-10 sm:w-10"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          aria-label="Next categories"
-          onClick={() => scrollTrack(1)}
-          className="absolute -right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#133329]/15 bg-white/95 text-[#133329] shadow-md transition hover:border-[#b9975b] hover:bg-[#133329] hover:text-white sm:-right-3 sm:h-10 sm:w-10"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
+      <div
+        className="relative -mx-3 mt-6 overflow-hidden py-3 sm:-mx-2"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#f6f1e9] to-transparent sm:w-14" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#f6f1e9] to-transparent sm:w-14" />
 
         <div
-          ref={trackRef}
-          className="no-scrollbar flex gap-3.5 overflow-x-auto px-2 py-2 sm:gap-4 sm:px-3"
+          className="animate-marquee-ltr"
+          style={{
+            animationDuration: '38s',
+            animationPlayState: isPaused ? 'paused' : 'running',
+          }}
         >
-          {BROWSE_CATEGORIES.map((item, idx) => {
-            const active = selectedCategory === item.category;
-            return (
-              <motion.button
-                key={item.id}
-                type="button"
-                whileHover={{ y: -6 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => onSelectCategory(item.category)}
-                className={`group flex min-h-[152px] w-[144px] shrink-0 flex-col items-center justify-center gap-3 rounded-xl border p-4 text-center transition duration-200 sm:w-[168px] ${
-                  active
-                    ? 'border-[#b9975b] bg-white shadow-[0_14px_30px_rgba(19,51,41,0.14)] ring-1 ring-[#b9975b]'
-                    : idx % 2 === 0
-                    ? 'border-[#133329]/10 bg-white hover:border-[#b9975b] hover:shadow-[0_12px_26px_rgba(19,51,41,0.1)]'
-                    : 'border-[#133329]/10 bg-[#ebe2d3]/45 hover:border-[#b9975b] hover:bg-white hover:shadow-[0_12px_26px_rgba(19,51,41,0.1)]'
-                }`}
-              >
-                <div className="transition-transform duration-200 group-hover:scale-105">
-                  <DualToneCategoryIcon kind={item.icon} />
-                </div>
-                <span className="text-[12.5px] font-medium leading-tight text-[#133329]">
-                  {item.label}
-                </span>
-              </motion.button>
-            );
-          })}
+          {[0, 1].map((copyIdx) => (
+            <div
+              key={copyIdx}
+              aria-hidden={copyIdx === 1}
+              className="flex shrink-0 gap-3.5 pr-3.5 sm:gap-4 sm:pr-4"
+            >
+              {BROWSE_CATEGORIES.map((item, idx) => {
+                const active = selectedCategory === item.category;
+                return (
+                  <motion.button
+                    key={`${item.id}-${copyIdx}`}
+                    type="button"
+                    whileHover={{ y: -6 }}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => onSelectCategory(item.category)}
+                    className={`group flex min-h-[152px] w-[144px] shrink-0 flex-col items-center justify-center gap-3 rounded-xl border p-4 text-center transition duration-200 sm:w-[168px] ${
+                      active
+                        ? 'border-[#b9975b] bg-white shadow-[0_14px_30px_rgba(19,51,41,0.14)] ring-1 ring-[#b9975b]'
+                        : idx % 2 === 0
+                        ? 'border-[#133329]/10 bg-white hover:border-[#b9975b] hover:shadow-[0_12px_26px_rgba(19,51,41,0.1)]'
+                        : 'border-[#133329]/10 bg-[#ebe2d3]/45 hover:border-[#b9975b] hover:bg-white hover:shadow-[0_12px_26px_rgba(19,51,41,0.1)]'
+                    }`}
+                  >
+                    <div className="transition-transform duration-200 group-hover:scale-105">
+                      <DualToneCategoryIcon kind={item.icon} />
+                    </div>
+                    <span className="text-[12.5px] font-medium leading-tight text-[#133329]">
+                      {item.label}
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
     </section>

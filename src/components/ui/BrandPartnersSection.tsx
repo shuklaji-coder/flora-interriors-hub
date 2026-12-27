@@ -1,13 +1,24 @@
 import { motion } from 'framer-motion';
 import { Award, Globe, ShieldCheck } from 'lucide-react';
-import { PARTNER_BRANDS, type PartnerBrand } from '../../config/partnerBrands';
+import type { CmsBrandPartner } from '../../config/siteCmsConfig';
+import { useShowroomStore } from '../../store/useShowroomStore';
 
 interface BrandPartnersSectionProps {
   selectedBrand: string | null;
-  onSelectBrand: (brand: PartnerBrand) => void;
+  onSelectBrand: (brand: CmsBrandPartner) => void;
 }
 
-function BrandLogoMark({ brand }: { brand: PartnerBrand }) {
+function BrandLogoMark({ brand }: { brand: CmsBrandPartner }) {
+  if (brand.customLogoUrl) {
+    return (
+      <img
+        src={brand.customLogoUrl}
+        alt={brand.name}
+        loading="lazy"
+        className="max-h-12 max-w-[112px] object-contain"
+      />
+    );
+  }
   switch (brand.badgeStyle) {
     case 'hindware':
       return (
@@ -295,6 +306,10 @@ export function BrandPartnersSection({
   selectedBrand,
   onSelectBrand,
 }: BrandPartnersSectionProps) {
+  const brands = useShowroomStore((s) => s.siteCms.brands);
+  const brandInfo = useShowroomStore((s) => s.siteCms.brandInfo);
+  const activeBrands = brands.filter((b) => b.active);
+
   return (
     <section
       id="curated-partners"
@@ -311,14 +326,13 @@ export function BrandPartnersSection({
           className="lg:col-span-4"
         >
           <div className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#b9975b]">
-            Flora Curated Partners
+            {brandInfo.partnersEyebrow}
           </div>
           <h3 className="mt-2 font-serif text-3xl font-semibold leading-tight text-[#133329] sm:text-4xl">
-            Global Reach.{' '}
-            <span className="italic text-[#b9975b]">Local Delivery</span>
+            {brandInfo.partnersHeading}
           </h3>
           <p className="mt-3 text-xs leading-relaxed text-[#18221e]/75 sm:text-sm">
-            We partner directly with India&apos;s and Europe&apos;s most trusted sanitaryware, modular kitchen, architectural hardware, surface, and lighting brands — all stocked and supported from our Pune flagship showroom.
+            {brandInfo.partnersDescription}
           </p>
 
           <div className="mt-6 space-y-3.5 border-t border-[#133329]/10 pt-5">
@@ -363,7 +377,7 @@ export function BrandPartnersSection({
         <div className="lg:col-span-8">
           <div className="overflow-hidden rounded-2xl border border-[#133329]/12 bg-[#133329]/10 shadow-sm">
             <div className="grid grid-cols-2 gap-px sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
-              {PARTNER_BRANDS.map((brand) => {
+              {activeBrands.map((brand) => {
                 const isSelected = selectedBrand === brand.name;
                 return (
                   <button

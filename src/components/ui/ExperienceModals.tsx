@@ -16,93 +16,19 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { showroomConfig, type ProductCategory } from '../../config/showroomConfig';
+import type { BouquetDealItem } from '../../config/siteCmsConfig';
 import { useShowroomStore } from '../../store/useShowroomStore';
-
-interface BouquetPackage {
-  id: string;
-  title: string;
-  tag: string;
-  savings: string;
-  description: string;
-  categories: ProductCategory[];
-  imageUrl: string;
-}
-
-const BOUQUET_PACKAGES: BouquetPackage[] = [
-  {
-    id: 'bouquet-bath',
-    title: 'Signature Bath & Sanitary Suite',
-    tag: 'Bath Bouquet Deal',
-    savings: 'Save up to 15% on Bundle',
-    description:
-      'Coordinated Rimless WC, table-top wash basin, Jaquar/Cera thermostatic rain shower, and brushed brass accessories.',
-    categories: ['Sanitaryware', 'Bath Fittings'],
-    imageUrl: '/photos/IMG_4849.webp',
-  },
-  {
-    id: 'bouquet-kitchen',
-    title: 'Modular Kitchen & Hardware Pack',
-    tag: 'Kitchen Bouquet Deal',
-    savings: 'BOQ Trade Pricing',
-    description:
-      'IS:710 marine plywood carcass, Greenlam 1mm matte laminates, Häfele/Hettich soft-close channels, and quartz/SS sink.',
-    categories: ['Modular Kitchen', 'Fancy Hardware', 'Plywood', 'Laminate'],
-    imageUrl: '/photos/IMG_4857.webp',
-  },
-  {
-    id: 'bouquet-lighting',
-    title: 'Grand Chandelier & Luminaire Bundle',
-    tag: 'Lighting Bouquet Deal',
-    savings: 'Complimentary Site Check',
-    description:
-      'Statement living room crystal chandelier paired with architectural COB downlights, cove LEDs, and designer wall sconces.',
-    categories: ['Fancy Lights', 'Lighting'],
-    imageUrl: '/photos/IMG_4869.webp',
-  },
-  {
-    id: 'bouquet-sleep',
-    title: 'Master Suite Drapery & Comfort Pack',
-    tag: 'Textiles Bouquet Deal',
-    savings: 'Bundle Privilege',
-    description:
-      'Orthopedic memory foam mattress, cloud microfiber pillows, Belgian sheer drapery, and blackout curtain tracks.',
-    categories: ['Mattress', 'Curtains', 'Pillows'],
-    imageUrl: '/photos/IMG_4862.webp',
-  },
-];
-
-const MAKEOVER_PACKAGES = [
-  {
-    id: 'mk-living',
-    title: 'Living & Foyer Smart Makeover',
-    timeline: '7–14 Days',
-    scope: 'Feature wall veneer/wallpaper, statement chandelier, drapery & curated décor artifacts.',
-  },
-  {
-    id: 'mk-kitchen',
-    title: 'Modular Kitchen Upgrade',
-    timeline: '15–21 Days',
-    scope: 'Fluted glass shutters, Hafele/Hettich tandem drawers, quartz sink & under-cabinet LEDs.',
-  },
-  {
-    id: 'mk-bath',
-    title: 'Luxury Bathroom Refresh',
-    timeline: '5–10 Days',
-    scope: 'Jaquar/Cera mixers, concealed cisterns, designer wash basins & PVD bath hardware.',
-  },
-  {
-    id: 'mk-full',
-    title: 'Turnkey 2/3 BHK Interior Supply',
-    timeline: 'Custom Schedule',
-    scope: 'Complete IS:710 plywood, laminates, veneers, hardware, lighting, curtains & sanitaryware.',
-  },
-];
 
 export function ExperienceModals() {
   const activeModal = useShowroomStore((s) => s.activeExperienceModal);
   const setActiveModal = useShowroomStore((s) => s.setActiveExperienceModal);
   const products = useShowroomStore((s) => s.products);
+  const bouquets = useShowroomStore((s) => s.siteCms.bouquets);
+  const makeovers = useShowroomStore((s) => s.siteCms.makeovers);
+  const brandInfo = useShowroomStore((s) => s.siteCms.brandInfo);
+  const activeBrandsCount = useShowroomStore(
+    (s) => s.siteCms.brands.filter((b) => b.active).length
+  );
   const addToCart = useShowroomStore((s) => s.addToCart);
   const setCatalogueCategory = useShowroomStore((s) => s.setCatalogueCategory);
   const submitEnquiry = useShowroomStore((s) => s.submitEnquiry);
@@ -124,7 +50,7 @@ export function ExperienceModals() {
     setActiveModal(null);
   };
 
-  const handleAddBouquet = (pkg: BouquetPackage) => {
+  const handleAddBouquet = (pkg: BouquetDealItem) => {
     const matched = pkg.categories
       .map((cat) => products.find((p) => p.category === cat))
       .filter((p): p is NonNullable<typeof p> => Boolean(p));
@@ -220,7 +146,7 @@ export function ExperienceModals() {
                     Save time and lock coordinated finishes with our curated multi-category Bouquet Deals — add an entire room bundle directly to your selection bag or explore its individual pieces.
                   </p>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {BOUQUET_PACKAGES.map((pkg) => (
+                    {bouquets.map((pkg) => (
                       <div
                         key={pkg.id}
                         className="flex flex-col overflow-hidden rounded-2xl border border-[#133329]/12 bg-white shadow-sm"
@@ -303,7 +229,7 @@ export function ExperienceModals() {
                       Upgrade an existing room or furnish a newly handed-over flat with guided material curation, 3D/photo reference planning, and coordinated delivery from our Solapur Road showroom.
                     </p>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {MAKEOVER_PACKAGES.map((mk) => (
+                      {makeovers.map((mk) => (
                         <button
                           key={mk.id}
                           type="button"
@@ -587,7 +513,7 @@ export function ExperienceModals() {
                     </p>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                       {[
-                        ['24+', 'Curated Partner Brands'],
+                        [`${activeBrandsCount}+`, 'Curated Partner Brands'],
                         ['11+', 'Interior Departments'],
                         ['100%', 'Genuine Branded Supply'],
                       ].map(([val, lbl]) => (
@@ -607,11 +533,11 @@ export function ExperienceModals() {
                     <div className="space-y-2 rounded-2xl border border-[#133329]/12 bg-white p-4 text-xs text-[#18221e]/80">
                       <div className="flex items-start gap-2">
                         <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#b9975b]" />
-                        <span>{showroomConfig.brand.address}</span>
+                        <span>{brandInfo.address}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Phone className="h-4 w-4 shrink-0 text-[#b9975b]" />
-                        <span>+91 {showroomConfig.brand.phone}</span>
+                        <span>+91 {brandInfo.phone}</span>
                       </div>
                     </div>
                   </div>

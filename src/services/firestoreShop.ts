@@ -18,7 +18,13 @@ import {
   uploadBytesResumable,
 } from 'firebase/storage';
 import { showroomConfig, type ProductItem } from '../config/showroomConfig';
+import {
+  mergeSiteCmsConfig,
+  type SiteCmsConfig,
+} from '../config/siteCmsConfig';
 import { db, storage } from '../lib/firebase';
+
+const CMS_BANNER_DOC_ID = '__site_cms__';
 
 export interface BannerRecord {
   id: string;
@@ -191,7 +197,9 @@ export function subscribeCatalogFromFirestore(
       if (!snap.empty) {
         const loaded = snap.docs
           .map((d) => d.data() as BannerRecord)
-          .filter((b) => Boolean(b?.id && b?.title));
+          .filter(
+            (b) => Boolean(b?.id && b?.title) && b.id !== CMS_BANNER_DOC_ID
+          );
         if (loaded.length > 0) {
           onBanners(loaded);
         }
@@ -458,4 +466,84 @@ export async function createReviewInFirestore(
 export async function deleteReviewInFirestore(reviewId: string): Promise<void> {
   if (!db) return;
   await deleteDoc(doc(db, 'reviews', reviewId));
+}
+
+// ==================== SITE CMS & THEME CONFIG ====================
+
+export function subscribeSiteCmsFromFirestore(
+  onCms: (config: SiteCmsConfig, synced: boolean) => void
+): Unsubscribe {
+  if (!db) return () => {};
+
+  const unsubBannerCms = onSnapshot(
+    doc(db, 'banners', CMS_BANNER_DOC_ID),
+    (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data() as { payloadJson?: string };
+      if (!data?.payloadJson) return;
+      try {
+        const parsed = JSON.parse(data.payloadJson) as Partial<SiteCmsConfig>;
+        onCms(mergeSiteCmsConfig(parsed), true);
+      } catch {
+        // Ignore malformed JSON gracefully
+      }
+    },
+    () => {
+      // Fall back gracefully if offline
+    }
+  );
+
+  const unsubSiteDoc = onSnapshot(
+    doc(db, 'siteConfig', 'main'),
+    (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data() as { payloadJson?: string };
+      if (!data?.payloadJson) return;
+      try {
+        const parsed = JSON.parse(data.payloadJson) as Partial<SiteCmsConfig>;
+        onCms(mergeSiteCmsConfig(parsed), true);
+      } catch {
+        // Ignore malformed JSON gracefully
+      }
+    },
+    () => {
+      // Ignore if siteConfig rule is not yet deployed
+    }
+  );
+
+  return () => {
+    unsubBannerCms();
+    unsubSiteDoc();
+  };
+}
+
+export async function saveSiteCmsToFirestore(
+  config: SiteCmsConfig
+): Promise<void> {
+  if (!db) return;
+  const payloadJson = JSON.stringify(config);
+
+  // Mirror to banners/__site_cms__ (works immediately with existing Firestore rules)
+  await setDoc(
+    doc(db, 'banners', CMS_BANNER_DOC_ID),
+    {
+      id: CMS_BANNER_DOC_ID,
+      title: CMS_BANNER_DOC_ID,
+      subtitle: 'Site CMS & Theme Configuration',
+      active: false,
+      payloadJson,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
+
+  // Also write to dedicated siteConfig/main collection when permitted
+  await setDoc(
+    doc(db, 'siteConfig', 'main'),
+    {
+      payloadJson,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true }
+  ).catch(() => {});
 }

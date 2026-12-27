@@ -7,6 +7,7 @@ import {
   subscribeEnquiriesFromFirestore,
   subscribeOrdersFromFirestore,
   subscribeReviewsFromFirestore,
+  subscribeSiteCmsFromFirestore,
   subscribeUserBagAndWishlist,
 } from './services/firestoreShop';
 import { useScrollCameraSync } from './hooks/useScrollCameraSync';
@@ -17,6 +18,7 @@ import { QualityControls } from './components/ui/QualityControls';
 import { EcommerceSection } from './components/ui/EcommerceSection';
 import { LogoCutoutPreloader } from './components/ui/LogoCutoutPreloader';
 import { ToastBanner } from './components/ui/ToastBanner';
+import { ThemeRuntime } from './components/ui/ThemeRuntime';
 import { FloatingWhatsAppButton } from './components/ui/AvyuktaShowcaseSections';
 
 const PhotorealShowroomCanvas = lazy(() =>
@@ -79,10 +81,12 @@ export function App() {
   const qualityTier = useShowroomStore((s) => s.qualityTier);
   const isSceneReady = useShowroomStore((s) => s.isSceneReady);
   const loadedProgress = useShowroomStore((s) => s.loadedProgress);
+  const showPhotoWalkthrough = useShowroomStore((s) => s.siteCms.sections.showPhotoWalkthrough);
+  const showWhatsAppButton = useShowroomStore((s) => s.siteCms.sections.showWhatsAppButton);
   const [showPreloader, setShowPreloader] = useState(true);
   const [preloaderMinTimeElapsed, setPreloaderMinTimeElapsed] = useState(false);
 
-  const isWalkthrough = qualityTier !== '2d';
+  const isWalkthrough = showPhotoWalkthrough && qualityTier !== '2d';
   const userUid = useShowroomStore((s) => s.userProfile?.uid);
   const authInitialized = useShowroomStore((s) => s.authInitialized);
   const isAdminAuthorized = useShowroomStore((s) => s.isAdminAuthorized);
@@ -143,9 +147,13 @@ export function App() {
     const unsubReviews = subscribeReviewsFromFirestore((reviews) =>
       store.setCloudReviews(reviews)
     );
+    const unsubSiteCms = subscribeSiteCmsFromFirestore((config, synced) =>
+      store.applyCloudSiteCms(config, synced)
+    );
     return () => {
       unsubCatalog();
       unsubReviews();
+      unsubSiteCms();
     };
   }, []);
 
@@ -213,6 +221,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <ThemeRuntime />
       <div className="relative min-h-screen bg-[#f6f1e9] text-[#18221e]">
       <Navbar onJumpToProgress={scrollToProgress} />
       <Suspense fallback={null}>
@@ -243,7 +252,7 @@ export function App() {
       <EcommerceSection onJumpToZone={scrollToProgress} />
 
       <QualityControls />
-      <FloatingWhatsAppButton />
+      {showWhatsAppButton && <FloatingWhatsAppButton />}
       <Suspense fallback={null}>
         <ConciergeChatbot onJumpToProgress={scrollToProgress} />
         <ProductQuickView />

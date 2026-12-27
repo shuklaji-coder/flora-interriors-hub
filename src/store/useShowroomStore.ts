@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { signOut } from 'firebase/auth';
 import { showroomConfig, type ProductCategory, type ProductItem, type ZoneConfig } from '../config/showroomConfig';
+import {
+  DEFAULT_SITE_CMS_CONFIG,
+  mergeSiteCmsConfig,
+  type SiteCmsConfig,
+} from '../config/siteCmsConfig';
 import { auth, isEmailAuthorizedAdmin } from '../lib/firebase';
 import {
   createEnquiryInFirestore,
@@ -8,6 +13,7 @@ import {
   deleteBannerInFirestore,
   deleteProductInFirestore,
   deleteReviewInFirestore,
+  saveSiteCmsToFirestore,
   saveUserBagAndWishlist,
   seedCatalogToFirestore,
   upsertBannerInFirestore,
@@ -110,6 +116,27 @@ export type AuthMode = 'login' | 'signup';
 
 const AUTH_STORAGE_KEY = 'flora_hub_user_session_v1';
 const ROLE_STORAGE_KEY = 'flora_hub_user_roles_v1';
+const CMS_STORAGE_KEY = 'flora_hub_site_cms_v1';
+
+const loadStoredSiteCms = (): SiteCmsConfig => {
+  if (typeof window === 'undefined') return DEFAULT_SITE_CMS_CONFIG;
+  try {
+    const raw = window.localStorage.getItem(CMS_STORAGE_KEY);
+    if (!raw) return DEFAULT_SITE_CMS_CONFIG;
+    return mergeSiteCmsConfig(JSON.parse(raw) as Partial<SiteCmsConfig>);
+  } catch {
+    return DEFAULT_SITE_CMS_CONFIG;
+  }
+};
+
+const persistSiteCmsLocal = (config: SiteCmsConfig) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(config));
+  } catch {
+    // Ignore storage quota errors
+  }
+};
 
 const getSavedRoleForEmail = (
   email: string
@@ -237,6 +264,8 @@ interface ShowroomState {
   isAdminOpen: boolean;
   catalogueCategory: 'All' | ProductCategory;
   selectedBrandFilter: string | null;
+  siteCms: SiteCmsConfig;
+  siteCmsSynced: boolean;
   searchQuery: string;
   qualityTier: QualityTier;
   loadedProgress: number;
@@ -346,6 +375,9 @@ interface ShowroomState {
   setAdminOpen: (open: boolean) => void;
   setCatalogueCategory: (category: 'All' | ProductCategory) => void;
   setSelectedBrandFilter: (brand: string | null) => void;
+  setSiteCms: (config: SiteCmsConfig, persistCloud?: boolean) => Promise<void>;
+  applyCloudSiteCms: (config: SiteCmsConfig, synced: boolean) => void;
+  resetSiteCms: () => Promise<void>;
   setSearchQuery: (q: string) => void;
   setQualityTier: (tier: QualityTier) => void;
   setLoadedProgress: (p: number) => void;
@@ -410,6 +442,8 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   isAdminOpen: false,
   catalogueCategory: 'All',
   selectedBrandFilter: null,
+  siteCms: loadStoredSiteCms(),
+  siteCmsSynced: false,
   searchQuery: '',
   qualityTier: getInitialQualityTier(),
   loadedProgress: 0,
@@ -1111,6 +1145,25 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
     })),
   setCatalogueCategory: (category) => set({ catalogueCategory: category }),
   setSelectedBrandFilter: (brand) => set({ selectedBrandFilter: brand }),
+  setSiteCms: async (config, persistCloud = true) => {
+    const merged = mergeSiteCmsConfig(config);
+    persistSiteCmsLocal(merged);
+    set({ siteCms: merged });
+    if (persistCloud) {
+      await saveSiteCmsToFirestore(merged);
+      set({ siteCmsSynced: true });
+    }
+  },
+  applyCloudSiteCms: (config, synced) => {
+    const merged = mergeSiteCmsConfig(config);
+    persistSiteCmsLocal(merged);
+    set({ siteCms: merged, siteCmsSynced: synced });
+  },
+  resetSiteCms: async () => {
+    persistSiteCmsLocal(DEFAULT_SITE_CMS_CONFIG);
+    set({ siteCms: DEFAULT_SITE_CMS_CONFIG });
+    await saveSiteCmsToFirestore(DEFAULT_SITE_CMS_CONFIG).catch(() => {});
+  },
   setSearchQuery: (q) => set({ searchQuery: q }),
   setQualityTier: (tier) => set({ qualityTier: tier }),
   setLoadedProgress: (p) => set({ loadedProgress: p }),

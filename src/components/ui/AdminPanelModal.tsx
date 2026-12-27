@@ -9,14 +9,17 @@ import {
   ExternalLink,
   ImagePlus,
   Layers,
+  LayoutGrid,
   Lock,
   Mail,
   MessageSquareText,
   Package,
+  Palette,
   Plus,
   Search,
   Settings2,
   ShoppingBag,
+  SlidersHorizontal,
   Sparkles,
   Star,
   Tag,
@@ -44,6 +47,7 @@ import {
 import { useShowroomStore } from '../../store/useShowroomStore';
 import { downloadOrderBill } from '../../utils/orderBillPdf';
 import { AdminAnalyticsView } from './AdminAnalyticsView';
+import { AdminCmsManager } from './AdminCmsManager';
 import { ProductThumbnail } from './ProductThumbnail';
 
 type AdminTab =
@@ -52,6 +56,9 @@ type AdminTab =
   | 'orders'
   | 'enquiries'
   | 'banners'
+  | 'theme'
+  | 'brands'
+  | 'content'
   | 'settings';
 
 const CATEGORY_OPTIONS: ProductCategory[] = [
@@ -104,6 +111,7 @@ const EMPTY_PRODUCT_FORM = {
   id: '',
   sku: '',
   name: '',
+  brand: '',
   category: 'Lighting' as ProductCategory,
   zoneId: 'living' as ZoneId,
   dimensions: '',
@@ -144,6 +152,7 @@ export function AdminPanelModal() {
   const wishlistIds = useShowroomStore((s) => s.wishlistIds);
   const banners = useShowroomStore((s) => s.banners);
   const coupons = useShowroomStore((s) => s.coupons);
+  const siteCmsBrands = useShowroomStore((s) => s.siteCms.brands);
   const firestoreSynced = useShowroomStore((s) => s.firestoreSynced);
 
   const updateProductStock = useShowroomStore((s) => s.updateProductStock);
@@ -264,6 +273,7 @@ export function AdminPanelModal() {
       id: product.id,
       sku: product.sku,
       name: product.name,
+      brand: product.brand || '',
       category: product.category,
       zoneId: product.zoneId,
       dimensions: product.dimensions,
@@ -336,6 +346,7 @@ export function AdminPanelModal() {
         id,
         sku: productForm.sku.trim() || `FH-${Date.now().toString().slice(-4)}`,
         name: productForm.name.trim(),
+        brand: productForm.brand.trim() || undefined,
         category: productForm.category,
         zoneId: productForm.zoneId,
         dimensions: productForm.dimensions.trim() || 'Standard Showroom Spec',
@@ -382,6 +393,9 @@ export function AdminPanelModal() {
       badge: openEnquiryCount > 0 ? `${openEnquiryCount} new` : enquiries.length,
     },
     { id: 'banners', label: 'Banners & Coupons', icon: Tag },
+    { id: 'theme', label: 'Theme & Layout', icon: Palette },
+    { id: 'brands', label: 'Brands & Categories', icon: LayoutGrid, badge: siteCmsBrands.filter((b) => b.active).length },
+    { id: 'content', label: 'Sections & Content', icon: SlidersHorizontal },
     { id: 'settings', label: 'Cloud Status', icon: Settings2 },
   ];
 
@@ -1322,6 +1336,21 @@ export function AdminPanelModal() {
                         </motion.div>
                       )}
 
+                      {(tab === 'theme' || tab === 'brands' || tab === 'content') && (
+                        <motion.div
+                          key={`tab-${tab}`}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <AdminCmsManager
+                            mode={tab}
+                            categoriesList={CATEGORY_OPTIONS}
+                          />
+                        </motion.div>
+                      )}
+
                       {tab === 'settings' && (
                         <motion.div
                           key="tab-settings"
@@ -1538,6 +1567,26 @@ export function AdminPanelModal() {
                           />
                         </div>
                       </div>
+
+                        <div>
+                          <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-[#133329]/65">
+                            Partner Brand (Optional)
+                          </label>
+                          <select
+                            value={productForm.brand}
+                            onChange={(e) =>
+                              setProductForm({ ...productForm, brand: e.target.value })
+                            }
+                            className="w-full rounded-xl border border-[#133329]/15 bg-white px-3 py-2"
+                          >
+                            <option value="">Flora House / Unbranded</option>
+                            {siteCmsBrands.map((b) => (
+                              <option key={b.id} value={b.name}>
+                                {b.name} ({b.specialty})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>

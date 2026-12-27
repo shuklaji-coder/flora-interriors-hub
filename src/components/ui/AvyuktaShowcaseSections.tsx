@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -14,96 +14,10 @@ import {
   Users,
   Video,
 } from 'lucide-react';
-import { shopMediaConfig } from '../../config/shopMedia';
 import type { ProductCategory, ProductItem } from '../../config/showroomConfig';
+import type { BrowseCategoryIconKey } from '../../config/siteCmsConfig';
 import { useShowroomStore } from '../../store/useShowroomStore';
 import { ProductCard } from './ProductCard';
-
-const BENTO_COLLECTIONS: Array<{
-  id: string;
-  tag: string;
-  title: string;
-  category: ProductCategory;
-  imageUrl: string;
-  cta: string;
-}> = [
-  {
-    id: 'bento-lights',
-    tag: 'Signature Luminaires',
-    title: 'Crystal & Brass Chandeliers',
-    category: 'Fancy Lights',
-    imageUrl: '/photos/IMG_4869.webp',
-    cta: 'Shop Collection',
-  },
-  {
-    id: 'bento-kitchen',
-    tag: 'Trending Now',
-    title: 'Fluted Glass Modular Kitchens',
-    category: 'Modular Kitchen',
-    imageUrl: '/photos/IMG_4857.webp',
-    cta: 'Explore Kitchens',
-  },
-  {
-    id: 'bento-decor',
-    tag: 'Curator’s Pick',
-    title: 'Sculptures & Collector Art',
-    category: 'Decor & Art',
-    imageUrl: '/photos/IMG_4882.webp',
-    cta: 'Discover Décor',
-  },
-  {
-    id: 'bento-bath',
-    tag: 'Authorized Studio',
-    title: 'Jaquar & Cera Bath Suites',
-    category: 'Bath Fittings',
-    imageUrl: '/photos/IMG_4849.webp',
-    cta: 'View Bath Range',
-  },
-  {
-    id: 'bento-curtains',
-    tag: 'Luxe Living',
-    title: 'Belgian Curtains & Wall Clocks',
-    category: 'Curtains',
-    imageUrl: '/photos/IMG_4862.webp',
-    cta: 'Shop Textiles',
-  },
-];
-
-type BrowseCategoryIconKey =
-  | 'wallpapers'
-  | 'sanitaryware'
-  | 'bath'
-  | 'fans'
-  | 'lights'
-  | 'hinges'
-  | 'artefacts'
-  | 'kitchen'
-  | 'veneer'
-  | 'laminate'
-  | 'plywood'
-  | 'curtains'
-  | 'mattress';
-
-const BROWSE_CATEGORIES: Array<{
-  id: string;
-  label: string;
-  category: ProductCategory;
-  icon: BrowseCategoryIconKey;
-}> = [
-  { id: 'cat-wallpapers', label: 'Wallpapers', category: 'Surface Finishes', icon: 'wallpapers' },
-  { id: 'cat-sanitaryware', label: 'Sanitaryware', category: 'Sanitaryware', icon: 'sanitaryware' },
-  { id: 'cat-bath', label: 'Bath Fittings', category: 'Bath Fittings', icon: 'bath' },
-  { id: 'cat-fans', label: 'Fans & Fixtures', category: 'Architectural Fixtures', icon: 'fans' },
-  { id: 'cat-lights', label: 'Fancy Lights', category: 'Fancy Lights', icon: 'lights' },
-  { id: 'cat-hinges', label: 'Hardware & Hinges', category: 'Fancy Hardware', icon: 'hinges' },
-  { id: 'cat-artefacts', label: 'Artefacts', category: 'Decor & Art', icon: 'artefacts' },
-  { id: 'cat-kitchen', label: 'Modular Kitchen', category: 'Modular Kitchen', icon: 'kitchen' },
-  { id: 'cat-veneer', label: 'Veneer', category: 'Veneer', icon: 'veneer' },
-  { id: 'cat-laminate', label: 'Laminate', category: 'Laminate', icon: 'laminate' },
-  { id: 'cat-plywood', label: 'Plywood', category: 'Plywood', icon: 'plywood' },
-  { id: 'cat-curtains', label: 'Curtains', category: 'Curtains', icon: 'curtains' },
-  { id: 'cat-mattress', label: 'Mattress & Pillows', category: 'Mattress', icon: 'mattress' },
-];
 
 function DualToneCategoryIcon({ kind }: { kind: BrowseCategoryIconKey }) {
   const stroke = '#133329';
@@ -248,6 +162,70 @@ export function BrowseByCategoriesSection({
   onSelectCategory: (cat: ProductCategory) => void;
 }) {
   const [isPaused, setIsPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const halfRef = useRef<HTMLDivElement | null>(null);
+  const offsetRef = useRef<number | null>(null);
+
+  const categories = useShowroomStore((s) => s.siteCms.categories);
+  const autoSlide = useShowroomStore((s) => s.siteCms.sections.categoriesAutoSlide);
+  const speedSec = useShowroomStore((s) => s.siteCms.sections.categoriesSlideSpeedSec);
+
+  const activeCategories = useMemo(
+    () => categories.filter((c) => c.active),
+    [categories]
+  );
+
+  useEffect(() => {
+    if (!autoSlide || activeCategories.length === 0) {
+      if (trackRef.current) {
+        trackRef.current.style.transform = 'translate3d(0px, 0, 0)';
+      }
+      return;
+    }
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const halfWidth = halfRef.current?.offsetWidth || 0;
+      if (halfWidth > 0 && trackRef.current) {
+        if (offsetRef.current === null) {
+          offsetRef.current = -halfWidth;
+        }
+        if (!isPaused) {
+          const pxPerSec = halfWidth / Math.max(10, speedSec || 38);
+          // Positive increment moves track from left (-halfWidth) toward right (0)
+          offsetRef.current += pxPerSec * dt;
+          if (offsetRef.current >= 0) {
+            offsetRef.current -= halfWidth;
+          } else if (offsetRef.current < -halfWidth) {
+            offsetRef.current += halfWidth;
+          }
+          trackRef.current.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+        }
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [autoSlide, isPaused, speedSec, activeCategories.length]);
+
+  const nudgeSlide = (dir: -1 | 1) => {
+    const halfWidth = halfRef.current?.offsetWidth || 0;
+    if (!halfWidth || !trackRef.current) return;
+    const current = offsetRef.current ?? -halfWidth;
+    let next = current + dir * 220;
+    while (next >= 0) next -= halfWidth;
+    while (next < -halfWidth) next += halfWidth;
+    offsetRef.current = next;
+    trackRef.current.style.transform = `translate3d(${next}px, 0, 0)`;
+  };
+
+  if (activeCategories.length === 0) return null;
 
   return (
     <section
@@ -272,20 +250,39 @@ export function BrowseByCategoriesSection({
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#f6f1e9] to-transparent sm:w-14" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#f6f1e9] to-transparent sm:w-14" />
 
+        {autoSlide && (
+          <>
+            <button
+              type="button"
+              aria-label="Slide categories left"
+              onClick={() => nudgeSlide(-1)}
+              className="absolute left-1 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#133329]/15 bg-white/95 text-[#133329] shadow-md transition hover:border-[#b9975b] hover:bg-[#133329] hover:text-white sm:h-9 sm:w-9"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Slide categories right"
+              onClick={() => nudgeSlide(1)}
+              className="absolute right-1 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#133329]/15 bg-white/95 text-[#133329] shadow-md transition hover:border-[#b9975b] hover:bg-[#133329] hover:text-white sm:h-9 sm:w-9"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </>
+        )}
+
         <div
-          className="animate-marquee-ltr"
-          style={{
-            animationDuration: '38s',
-            animationPlayState: isPaused ? 'paused' : 'running',
-          }}
+          ref={trackRef}
+          className="flex w-max will-change-transform"
         >
-          {[0, 1].map((copyIdx) => (
+          {(autoSlide ? [0, 1] : [0]).map((copyIdx) => (
             <div
               key={copyIdx}
+              ref={copyIdx === 0 ? halfRef : undefined}
               aria-hidden={copyIdx === 1}
               className="flex shrink-0 gap-3.5 pr-3.5 sm:gap-4 sm:pr-4"
             >
-              {BROWSE_CATEGORIES.map((item, idx) => {
+              {activeCategories.map((item, idx) => {
                 const active = selectedCategory === item.category;
                 return (
                   <motion.button
@@ -322,21 +319,20 @@ export function BrowseByCategoriesSection({
 type BestsellerTab = 'top-selling' | 'trending' | 'recent' | 'top-rated';
 
 export function TrustStripBar() {
+  const trustBadges = useShowroomStore((s) => s.siteCms.brandInfo.trustBadges);
+  const icons = [Users, Truck, ShieldCheck];
   return (
     <div className="border-b border-[#133329]/10 bg-white/80 px-3 py-2.5 sm:px-8">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-1.5 text-[11px] font-medium text-[#133329]/85 sm:text-xs">
-        <span className="inline-flex items-center gap-1.5">
-          <Users className="h-3.5 w-3.5 text-[#b9975b]" />
-          Trusted by 10,000+ Clients &amp; Designers
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Truck className="h-3.5 w-3.5 text-[#b9975b]" />
-          Delivering Across Pune &amp; 100+ Cities
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#b9975b]" />
-          100% Genuine Branded Products
-        </span>
+        {trustBadges.map((badge, idx) => {
+          const Icon = icons[idx % icons.length];
+          return (
+            <span key={`${badge}-${idx}`} className="inline-flex items-center gap-1.5">
+              <Icon className="h-3.5 w-3.5 text-[#b9975b]" />
+              {badge}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
@@ -347,7 +343,9 @@ export function WhatsNewBentoGrid({
 }: {
   onSelectCategory: (cat: ProductCategory) => void;
 }) {
-  const [lead, ...rest] = BENTO_COLLECTIONS;
+  const bentoItems = useShowroomStore((s) => s.siteCms.bentoItems);
+  if (bentoItems.length === 0) return null;
+  const [lead, ...rest] = bentoItems;
 
   return (
     <section aria-label="Curated Collections Bento Grid" className="mt-12 sm:mt-16">
@@ -435,14 +433,18 @@ export function WhatsNewBentoGrid({
 export function RealHomesReelsSection() {
   const reelTrackRef = useRef<HTMLDivElement | null>(null);
   const [activeReelId, setActiveReelId] = useState<string | null>(null);
+  const videos = useShowroomStore((s) => s.siteCms.videos);
+  const brandInfo = useShowroomStore((s) => s.siteCms.brandInfo);
   const reels = useMemo(
-    () => shopMediaConfig.videos.filter((v) => Boolean(v.videoUrl)),
-    []
+    () => videos.filter((v) => Boolean(v.videoUrl)),
+    [videos]
   );
 
   const scrollReels = (dir: -1 | 1) => {
     reelTrackRef.current?.scrollBy({ left: dir * 320, behavior: 'smooth' });
   };
+
+  if (reels.length === 0) return null;
 
   return (
     <section
@@ -459,7 +461,7 @@ export function RealHomesReelsSection() {
           <span className="italic text-[#d4b475]">Real Transformations.</span>
         </h3>
         <p className="mt-1 text-xs font-medium tracking-widest text-[#d4b475]">
-          #MySpaceByFlora • Pune Flagship Walkthroughs
+          {brandInfo.instagramHashtag}
         </p>
       </div>
 
@@ -536,7 +538,9 @@ export function RealHomesReelsSection() {
 
       <div className="mt-7 flex justify-center">
         <a
-          href="https://wa.me/918655870090?text=Hello%20Flora%20Interiors%20Hub%2C%20please%20share%20live%20showroom%20videos%20and%20catalog%20details."
+          href={`https://wa.me/${(brandInfo.whatsappNumber || '918655870090').replace(/\D/g, '')}?text=${encodeURIComponent(
+            `Hello ${brandInfo.name}, please share live showroom videos and catalog details.`
+          )}`}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-2 rounded-full bg-[#d4b475] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#133329] transition hover:bg-[#e1c489]"
@@ -725,11 +729,14 @@ export function ShopBestsellersTabs({
 }
 
 export function DigitalVideoShowcase() {
+  const videos = useShowroomStore((s) => s.siteCms.videos);
   const featuredVideos = useMemo(
-    () => shopMediaConfig.videos.filter((v) => v.aspect === '16:9' && v.videoUrl).slice(0, 4),
-    []
+    () => videos.filter((v) => v.aspect === '16:9' && v.videoUrl).slice(0, 4),
+    [videos]
   );
-  const [selectedVideo, setSelectedVideo] = useState(featuredVideos[0]);
+  const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
+  const selectedVideo =
+    featuredVideos.find((v) => v.id === selectedVideoId) || featuredVideos[0];
 
   if (!selectedVideo) return null;
 
@@ -764,7 +771,7 @@ export function DigitalVideoShowcase() {
               <button
                 key={vid.id}
                 type="button"
-                onClick={() => setSelectedVideo(vid)}
+                onClick={() => setSelectedVideoId(vid.id)}
                 className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition ${
                   active
                     ? 'border-[#133329] bg-[#133329] text-[#f6f1e9] shadow-sm'
@@ -796,42 +803,17 @@ export function DigitalVideoShowcase() {
 }
 
 export function FooterUspStrip() {
-  const usps = [
-    {
-      icon: Truck,
-      title: 'Free Pune Delivery',
-      desc: 'Across eligible showroom orders',
-    },
-    {
-      icon: CheckCircle2,
-      title: 'Easy Returns',
-      desc: 'Hassle-free sealed item support',
-    },
-    {
-      icon: BadgePercent,
-      title: 'Best Trade Prices',
-      desc: 'Direct dealer & BOQ pricing',
-    },
-    {
-      icon: Package,
-      title: '24+ Top Brands',
-      desc: 'Widest curated interior supply',
-    },
-    {
-      icon: Award,
-      title: '100% Authentic',
-      desc: 'Genuine GST & warranty backed',
-    },
-  ];
+  const cmsUsps = useShowroomStore((s) => s.siteCms.usps);
+  const icons = [Truck, CheckCircle2, BadgePercent, Package, Award];
 
   return (
     <div className="border-t border-[#133329]/15 bg-[#133329] px-4 py-6 text-[#f6f1e9] sm:px-8">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {usps.map((usp) => {
-          const Icon = usp.icon;
+        {cmsUsps.map((usp, idx) => {
+          const Icon = icons[idx % icons.length];
           return (
             <div
-              key={usp.title}
+              key={usp.id}
               className="flex items-center gap-3 rounded-xl border border-white/12 bg-white/5 px-3.5 py-3"
             >
               <Icon className="h-5 w-5 shrink-0 text-[#d4b475]" />
@@ -852,13 +834,18 @@ export function FooterUspStrip() {
 }
 
 export function FloatingWhatsAppButton() {
+  const brandInfo = useShowroomStore((s) => s.siteCms.brandInfo);
+  const waNum = (brandInfo.whatsappNumber || brandInfo.phone || '918655870090').replace(/\D/g, '');
+  const fullWa = waNum.length === 10 ? `91${waNum}` : waNum;
   return (
     <a
-      href="https://wa.me/918655870090?text=Hello%20FLORA%20INTERIORS%20HUB%2C%20I%20would%20like%20assistance%20with%20interior%20products%20%26%20pricing."
+      href={`https://wa.me/${fullWa}?text=${encodeURIComponent(
+        `Hello ${brandInfo.name}, I would like assistance with interior products & pricing.`
+      )}`}
       target="_blank"
       rel="noreferrer"
       aria-label="Chat on WhatsApp"
-      title="Chat with Flora Interiors Hub on WhatsApp"
+      title={`Chat with ${brandInfo.name} on WhatsApp`}
       className="fixed bottom-[calc(.75rem+env(safe-area-inset-bottom))] left-3 z-30 inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-3.5 text-xs font-semibold text-white shadow-lg transition hover:scale-105 hover:bg-[#1ebe57] sm:bottom-6 sm:left-8 sm:h-12 sm:px-4"
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">

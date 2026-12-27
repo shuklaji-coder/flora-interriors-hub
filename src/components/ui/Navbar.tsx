@@ -183,6 +183,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
   const isWishlistOpen = useShowroomStore((s) => s.isWishlistOpen);
   const isCompareOpen = useShowroomStore((s) => s.isCompareOpen);
   const searchQuery = useShowroomStore((s) => s.searchQuery);
+  const brandInfo = useShowroomStore((s) => s.siteCms.brandInfo);
 
   const setCartOpen = useShowroomStore((s) => s.setCartOpen);
   const setCheckoutOpen = useShowroomStore((s) => s.setCheckoutOpen);
@@ -415,11 +416,11 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                     </span>
                   </span>
                   <span className="hidden truncate text-base font-semibold leading-tight tracking-[0.13em] sm:block xl:text-lg">
-                    {showroomConfig.brand.name}
+                    {brandInfo.name}
                   </span>
                 </motion.div>
                 <div className="hidden text-[9px] uppercase tracking-[0.22em] text-[#b9975b] sm:block">
-                  Architectural Showroom
+                  {brandInfo.subtitle}
                 </div>
               </div>
             </button>
@@ -917,6 +918,16 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                     className="rounded-xl border border-[#133329]/12 bg-[#f6f1e9]/70 px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[#133329]"
                   >
                     24+ Partner Brands
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      jumpToShop('showroom-location');
+                    }}
+                    className="rounded-xl border border-[#133329]/12 bg-[#f6f1e9]/70 px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[#133329]"
+                  >
+                    Drone Map &amp; Directions
                   </button>
                   <button
                     type="button"

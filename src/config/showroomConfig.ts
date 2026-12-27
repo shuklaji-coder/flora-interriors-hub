@@ -51,6 +51,7 @@ export interface ProductItem {
   id: string;
   sku: string;
   name: string;
+  brand?: string;
   category: ProductCategory;
   zoneId: ZoneId;
   dimensions: string;

@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { shopMediaConfig } from '../../config/shopMedia';
-import { PARTNER_BRANDS, type PartnerBrand } from '../../config/partnerBrands';
+import type { CmsBrandPartner } from '../../config/siteCmsConfig';
 import {
   showroomConfig,
   type ProductCategory,
@@ -38,6 +38,7 @@ import {
 } from './AvyuktaShowcaseSections';
 import { BrandPartnersSection } from './BrandPartnersSection';
 import { ProductCard } from './ProductCard';
+import { ShowroomLocationSection } from './ShowroomLocationSection';
 
 interface EcommerceSectionProps {
   onJumpToZone: (progress: number) => void;
@@ -157,6 +158,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   const setSelectedBrandFilter = useShowroomStore((s) => s.setSelectedBrandFilter);
   const setActiveExperienceModal = useShowroomStore((s) => s.setActiveExperienceModal);
   const setQualityTier = useShowroomStore((s) => s.setQualityTier);
+  const siteCms = useShowroomStore((s) => s.siteCms);
   const [selectedZone, setSelectedZone] = useState<'all' | ZoneId>('all');
   const [catalogueQuery, setCatalogueQuery] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -198,7 +200,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   const filteredProducts = useMemo(() => {
     const q = catalogueQuery.trim().toLowerCase();
     const activeBrandObj = selectedBrandFilter
-      ? PARTNER_BRANDS.find((b) => b.name === selectedBrandFilter)
+      ? siteCms.brands.find((b) => b.name === selectedBrandFilter)
       : undefined;
 
     const matched = products.filter((p) => {
@@ -206,14 +208,16 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
       const zoneMatch = selectedZone === 'all' || p.zoneId === selectedZone;
       if (!catMatch || !zoneMatch) return false;
       if (activeBrandObj) {
-        const text = `${p.name} ${p.material} ${p.description} ${p.category}`.toLowerCase();
+        const text = `${p.name} ${p.brand || ''} ${p.material} ${p.description} ${p.category}`.toLowerCase();
+        const exactBrand = p.brand && p.brand.toLowerCase() === activeBrandObj.name.toLowerCase();
         const keywordHit = activeBrandObj.searchKeywords.some((kw) => text.includes(kw));
         const categoryHit = p.category === activeBrandObj.primaryCategory;
-        if (!keywordHit && !categoryHit) return false;
+        if (!exactBrand && !keywordHit && !categoryHit) return false;
       }
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
+        (p.brand || '').toLowerCase().includes(q) ||
         p.material.toLowerCase().includes(q) ||
         p.sku.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q)
@@ -235,7 +239,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
       });
     }
     return sorted;
-  }, [products, selectedCategory, selectedZone, selectedBrandFilter, catalogueQuery, sortBy]);
+  }, [products, selectedCategory, selectedZone, selectedBrandFilter, siteCms.brands, catalogueQuery, sortBy]);
 
   const visibleProducts = useMemo(
     () => (viewLimit === 'all' ? filteredProducts : filteredProducts.slice(0, viewLimit)),
@@ -248,7 +252,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
     (selectedBrandFilter ? 1 : 0) +
     (catalogueQuery.trim() ? 1 : 0);
 
-  const handleSelectBrand = (brand: PartnerBrand) => {
+  const handleSelectBrand = (brand: CmsBrandPartner) => {
     if (selectedBrandFilter === brand.name) {
       setSelectedBrandFilter(null);
       return;
@@ -275,8 +279,10 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   const activeBanner = banners.find((b) => b.active);
   const galleryPhotos = shopMediaConfig.galleryPhotos.slice(0, 12);
   const showroomMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    showroomConfig.brand.address
+    siteCms.brandInfo.address
   )}`;
+  const cmsSections = siteCms.sections;
+  const cmsBrandInfo = siteCms.brandInfo;
 
   const marqueeProducts = useMemo(() => {
     const featured = products.filter((p) => p.featured || p.bestSeller);
@@ -316,23 +322,25 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
       )}
 
       {/* Animated Specialties Marquee Ribbon */}
-      <div className="overflow-hidden border-b border-[#133329]/12 bg-[#0e271f] py-2.5 text-[#f6f1e9]">
-        <div
-          className="animate-marquee-ltr flex items-center gap-6 text-[10px] font-medium uppercase tracking-[0.26em]"
-          style={{ animationDuration: '38s' }}
-        >
-          {[...showroomConfig.brand.services, ...showroomConfig.brand.services].map(
-            (service, idx) => (
-              <span key={`${service}-${idx}`} className="inline-flex shrink-0 items-center gap-6">
-                <span className="text-[#ebe2d3]/90">{service}</span>
-                <span className="h-1.5 w-1.5 rotate-45 bg-[#d4b475]" />
-              </span>
-            )
-          )}
+      {cmsSections.showSpecialtiesRibbon && (
+        <div className="overflow-hidden border-b border-[#133329]/12 bg-[#0e271f] py-2.5 text-[#f6f1e9]">
+          <div
+            className="animate-marquee-ltr flex items-center gap-6 text-[10px] font-medium uppercase tracking-[0.26em]"
+            style={{ animationDuration: '38s' }}
+          >
+            {[...cmsBrandInfo.servicesRibbon, ...cmsBrandInfo.servicesRibbon].map(
+              (service, idx) => (
+                <span key={`${service}-${idx}`} className="inline-flex shrink-0 items-center gap-6">
+                  <span className="text-[#ebe2d3]/90">{service}</span>
+                  <span className="h-1.5 w-1.5 rotate-45 bg-[#d4b475]" />
+                </span>
+              )
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
-      <TrustStripBar />
+      {cmsSections.showTrustStrip && <TrustStripBar />}
 
       <div className="mx-auto max-w-7xl px-3 pb-10 pt-8 sm:px-8 sm:py-16 lg:py-20">
         {/* Hero Header */}
@@ -347,25 +355,22 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="gold-shimmer inline-flex items-center gap-1.5 rounded-full border border-[#b9975b]/35 bg-[#b9975b]/10 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.24em] text-[#9b7a3d]">
                 <Sparkles className="h-3 w-3" />
-                Complete Interior Design Supply Store
+                {cmsBrandInfo.heroEyebrow}
               </div>
               <span className="inline-flex items-center gap-2 font-serif text-sm tracking-[0.08em] text-[#133329]">
                 <img
                   src="/flora-logo.jpg"
-                  alt="Flora Interiors Hub"
+                  alt={cmsBrandInfo.name}
                   className="h-8 w-9 rounded-lg border border-[#b9975b]/35 bg-[#FEF8EC] p-0.5 object-contain shadow-xs"
                 />
-                <span>
-                  <span className="font-semibold uppercase">Flora Interiors</span>{' '}
-                  <span className="italic text-[#b9975b]">Hub</span>
-                </span>
+                <span className="font-semibold uppercase">{cmsBrandInfo.name}</span>
               </span>
             </div>
             <h2 className="luxury-reveal mt-3 font-serif text-[2.15rem] leading-[1.02] font-semibold text-[#133329] sm:text-4xl lg:text-5xl">
-              Everything for Interior Designing
+              {cmsBrandInfo.heroHeading}
             </h2>
             <p className="mt-2.5 max-w-2xl text-xs leading-relaxed text-[#18221e]/75 sm:text-sm">
-              Source architectural marble slabs, herringbone oak flooring, fluted walnut wall panels, modular kitchens, lighting, textiles, furniture, and botanicals in one showroom.
+              {cmsBrandInfo.heroDescription}
             </p>
           </div>
           <div className="flex flex-col items-start gap-2.5 sm:items-end sm:gap-3">
@@ -387,12 +392,13 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
               )}
             </div>
             <p className="max-w-xs text-[11px] leading-relaxed text-[#18221e]/60 sm:text-right">
-              {showroomConfig.brand.notice}
+              {cmsBrandInfo.notice}
             </p>
           </div>
         </motion.div>
 
         {/* ==================== SHOWROOM PHOTO MARQUEE ==================== */}
+        {cmsSections.showCollectionMarquee && (
         <div id="showroom-photo-grid" className="mt-10 sm:mt-14">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -479,18 +485,23 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             </div>
           </div>
         </div>
+        )}
 
         {/* ==================== BROWSE BY CATEGORIES (ICON CAROUSEL) ==================== */}
-        <BrowseByCategoriesSection
-          selectedCategory={selectedCategory}
-          onSelectCategory={handleSelectCollectionCategory}
-        />
+        {cmsSections.showBrowseCategories && (
+          <BrowseByCategoriesSection
+            selectedCategory={selectedCategory}
+            onSelectCategory={handleSelectCollectionCategory}
+          />
+        )}
 
         {/* ==================== WHAT'S NEW BENTO GRID ==================== */}
-        <WhatsNewBentoGrid onSelectCategory={handleSelectCollectionCategory} />
+        {cmsSections.showWhatsNewBento && (
+          <WhatsNewBentoGrid onSelectCategory={handleSelectCollectionCategory} />
+        )}
 
         {/* ==================== PRODUCT AUTO-SCROLLER (LEFT TO RIGHT) ==================== */}
-        {marqueeProducts.length > 0 && (
+        {cmsSections.showTrendingMarquee && marqueeProducts.length > 0 && (
           <div className="mt-14 sm:mt-20">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
@@ -553,9 +564,12 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
         )}
 
         {/* ==================== SHOP OUR BESTSELLERS (TABBED) ==================== */}
-        <ShopBestsellersTabs onJumpToZone={handleJumpToZone} />
+        {cmsSections.showBestsellersTabs && (
+          <ShopBestsellersTabs onJumpToZone={handleJumpToZone} />
+        )}
 
         {/* ==================== 2B. SHOWROOM SECTIONS (SHOP BY DEPARTMENT) ==================== */}
+        {cmsSections.showDepartmentsGrid && (
         <div className="mt-12 sm:mt-16">
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#133329]/12 pb-4">
             <div>
@@ -644,8 +658,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             })}
           </div>
         </div>
-
-        {/* ==================== 3. COMPLETE INTERIOR SUPPLY CATALOGUE ==================== */}
+        )}
         <div id="catalogue-index" className="mt-12 scroll-mt-20 sm:mt-16">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -972,18 +985,23 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
         </div>
 
         {/* ==================== REAL HOMES REELS + ELEVATE LIFESTYLE + VIDEO SHOWCASE + 24 BRANDS ==================== */}
-        <RealHomesReelsSection />
+        {cmsSections.showRealHomesReels && <RealHomesReelsSection />}
 
-        <ElevateLifestyleSection onLaunchVirtualTour={handleLaunchVirtualTour} />
+        {cmsSections.showElevateLifestyle && (
+          <ElevateLifestyleSection onLaunchVirtualTour={handleLaunchVirtualTour} />
+        )}
 
-        <DigitalVideoShowcase />
+        {cmsSections.showDigitalVideoShowcase && <DigitalVideoShowcase />}
 
-        <BrandPartnersSection
-          selectedBrand={selectedBrandFilter}
-          onSelectBrand={handleSelectBrand}
-        />
+        {cmsSections.showBrandPartners && (
+          <BrandPartnersSection
+            selectedBrand={selectedBrandFilter}
+            onSelectBrand={handleSelectBrand}
+          />
+        )}
 
         {/* ==================== 3B. ARCHITECTURAL SUPPLY PROMISE ==================== */}
+        {cmsSections.showSupplyPromise && (
         <div id="showroom-promise" className="mt-20 grid scroll-mt-20 grid-cols-1 gap-4 sm:grid-cols-3">
           {[
             {
@@ -1023,8 +1041,10 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             </motion.div>
           ))}
         </div>
+        )}
 
         {/* ==================== 4. TRADE & HOMEOWNER CONSULTATION FORM ==================== */}
+        {cmsSections.showConsultationForm && (
         <motion.div
           id="consultation-enquiry-form"
           initial={{ opacity: 0, y: 26 }}
@@ -1067,21 +1087,21 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                 className="flex items-start gap-2 transition hover:text-[#d4b475]"
               >
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#d4b475]" />
-                <span>Showroom: {showroomConfig.brand.address}</span>
+                <span>Showroom: {cmsBrandInfo.address}</span>
               </a>
               <a
-                href={`tel:${showroomConfig.brand.phone}`}
+                href={`tel:${cmsBrandInfo.phone}`}
                 className="flex items-center gap-2 transition hover:text-[#d4b475]"
               >
                 <Phone className="h-4 w-4 shrink-0 text-[#d4b475]" />
-                <span>Telephone: {showroomConfig.brand.phone}</span>
+                <span>Telephone: {cmsBrandInfo.phone}</span>
               </a>
               <a
-                href={`mailto:${showroomConfig.brand.email}`}
+                href={`mailto:${cmsBrandInfo.email}`}
                 className="flex items-center gap-2 transition hover:text-[#d4b475]"
               >
                 <Mail className="h-4 w-4 shrink-0 text-[#d4b475]" />
-                <span>Email: {showroomConfig.brand.email}</span>
+                <span>Email: {cmsBrandInfo.email}</span>
               </a>
             </div>
             <div className="mt-6 space-y-2">
@@ -1283,8 +1303,13 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             </AnimatePresence>
           </form>
         </motion.div>
+        )}
+
+        {/* ==================== 4B. DRONE AERIAL VIEW & GOOGLE MAPS DIRECTIONS ==================== */}
+        {cmsSections.showLocationMap && <ShowroomLocationSection />}
 
         {/* ==================== 5. PUNE SHOWROOM GUIDE & FAQ (LOCAL SEO) ==================== */}
+        {cmsSections.showPuneFaq && (
         <section
           aria-label="Pune Interior Supply Guide and Frequently Asked Questions"
           className="mt-14 rounded-2xl border border-[#133329]/12 bg-white/85 p-5 shadow-xs sm:mt-20 sm:rounded-3xl sm:p-8 lg:p-10"
@@ -1321,24 +1346,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             </div>
 
             <div className="divide-y divide-[#133329]/12 lg:col-span-7">
-              {[
-                {
-                  q: 'Where is FLORA INTERIORS HUB showroom located in Pune?',
-                  a: 'FLORA INTERIORS HUB is located at Ground Floor, G. No. 913, The Pune East Building, Near Loni Kalbhor Toll, Kadamwak Wasti, Solapur Road, Pune - 412201, Maharashtra. Call or WhatsApp +91 8655870090 for directions or a site visit.',
-                },
-                {
-                  q: 'What interior products and brands are available at FLORA INTERIORS HUB?',
-                  a: 'We supply Sanitaryware, Jaquar & Cera Bath Fittings, Modular Kitchen systems (Hafele & Hettich hardware), Fancy Door/Wardrobe Hardware, Mattresses, Belgian Curtains, Pillows, Crystal Chandeliers & Fancy Lights, Natural Veneers, Greenlam Laminates, and IS:710 Marine Plywood.',
-                },
-                {
-                  q: 'Do you support architects, interior designers, and bulk BOQ orders?',
-                  a: 'Yes. Homeowners, interior designers, and turnkey contractors can request itemized BOQ quotes, schedule Pune site measurements, and order swatch selections directly through our Trade Desk or WhatsApp (+91 8655870090).',
-                },
-                {
-                  q: 'Which areas around Pune do you deliver interior materials to?',
-                  a: 'We deliver across Loni Kalbhor, Hadapsar, Kharadi, Magarpatta, Viman Nagar, Koregaon Park, Solapur Road, Baner, Wakad, Pimpri-Chinchwad, and pan-Maharashtra project sites.',
-                },
-              ].map((faq, idx) => {
+              {siteCms.faqs.map((faq, idx) => {
                 const isOpen = openFaqIndex === idx;
                 return (
                   <div key={faq.q} className="py-3 first:pt-0 last:pb-0">
@@ -1378,10 +1386,11 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             </div>
           </div>
         </section>
+        )}
       </div>
 
       {/* USP Strip + Luxury Footer */}
-      <FooterUspStrip />
+      {cmsSections.showFooterUsp && <FooterUspStrip />}
 
       <footer
         id="showroom-footer"
@@ -1398,11 +1407,11 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                 />
               </div>
               <span className="font-serif text-xl font-semibold tracking-[0.14em] text-[#133329]">
-                {showroomConfig.brand.name}
+                {cmsBrandInfo.name}
               </span>
             </div>
             <p className="mt-2.5 max-w-md text-xs leading-relaxed text-[#18221e]/70">
-              {showroomConfig.brand.tagline}
+              {cmsBrandInfo.tagline}
             </p>
             <p className="mt-3 text-[11px] text-[#18221e]/55">
               Complete Interior Design Supply • 24+ Partner Brands • Photo &amp; Video Showroom Showcase
@@ -1454,7 +1463,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
               Products &amp; Services
             </div>
             <ul className="mt-3 space-y-1.5">
-              {showroomConfig.brand.services.map((service) => (
+              {cmsBrandInfo.servicesRibbon.map((service) => (
                 <li key={service}>{service}</li>
               ))}
             </ul>
@@ -1472,21 +1481,21 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                 className="flex items-start gap-1.5 transition hover:text-[#b9975b]"
               >
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>{showroomConfig.brand.address}</span>
+                <span>{cmsBrandInfo.address}</span>
               </a>
               <a
-                href={`tel:${showroomConfig.brand.phone}`}
+                href={`tel:${cmsBrandInfo.phone}`}
                 className="flex items-center gap-1.5 transition hover:text-[#b9975b]"
               >
                 <Phone className="h-3.5 w-3.5 shrink-0" />
-                <span>{showroomConfig.brand.phone}</span>
+                <span>{cmsBrandInfo.phone}</span>
               </a>
               <a
-                href={`mailto:${showroomConfig.brand.email}`}
+                href={`mailto:${cmsBrandInfo.email}`}
                 className="flex items-center gap-1.5 transition hover:text-[#b9975b]"
               >
                 <Mail className="h-3.5 w-3.5 shrink-0" />
-                <span className="break-all">{showroomConfig.brand.email}</span>
+                <span className="break-all">{cmsBrandInfo.email}</span>
               </a>
             </div>
           </div>

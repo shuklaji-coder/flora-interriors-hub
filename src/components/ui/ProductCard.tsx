@@ -121,7 +121,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col items-center justify-between px-3 pb-3.5 pt-3 text-center sm:px-4 sm:pb-5 sm:pt-4">
         <div className="w-full">
           <div className="truncate text-[9px] font-semibold uppercase tracking-[0.16em] text-[#18221e]/55 sm:text-[10px]">
-            {product.category}
+            {product.brand ? `${product.brand} • ${product.category}` : product.category}
           </div>
 
           <h4

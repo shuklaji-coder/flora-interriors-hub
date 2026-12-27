@@ -28,6 +28,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /siteConfig/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // User-scoped cart & wishlist cloud sync
     match /users/{uid} {
       allow read, write: if isSignedIn() && request.auth.uid == uid;

@@ -69,6 +69,259 @@ const BENTO_COLLECTIONS: Array<{
   },
 ];
 
+type BrowseCategoryIconKey =
+  | 'wallpapers'
+  | 'sanitaryware'
+  | 'bath'
+  | 'fans'
+  | 'lights'
+  | 'hinges'
+  | 'artefacts'
+  | 'kitchen'
+  | 'veneer'
+  | 'laminate'
+  | 'plywood'
+  | 'curtains'
+  | 'mattress';
+
+const BROWSE_CATEGORIES: Array<{
+  id: string;
+  label: string;
+  category: ProductCategory;
+  icon: BrowseCategoryIconKey;
+}> = [
+  { id: 'cat-wallpapers', label: 'Wallpapers', category: 'Surface Finishes', icon: 'wallpapers' },
+  { id: 'cat-sanitaryware', label: 'Sanitaryware', category: 'Sanitaryware', icon: 'sanitaryware' },
+  { id: 'cat-bath', label: 'Bath Fittings', category: 'Bath Fittings', icon: 'bath' },
+  { id: 'cat-fans', label: 'Fans & Fixtures', category: 'Architectural Fixtures', icon: 'fans' },
+  { id: 'cat-lights', label: 'Fancy Lights', category: 'Fancy Lights', icon: 'lights' },
+  { id: 'cat-hinges', label: 'Hardware & Hinges', category: 'Fancy Hardware', icon: 'hinges' },
+  { id: 'cat-artefacts', label: 'Artefacts', category: 'Decor & Art', icon: 'artefacts' },
+  { id: 'cat-kitchen', label: 'Modular Kitchen', category: 'Modular Kitchen', icon: 'kitchen' },
+  { id: 'cat-veneer', label: 'Veneer', category: 'Veneer', icon: 'veneer' },
+  { id: 'cat-laminate', label: 'Laminate', category: 'Laminate', icon: 'laminate' },
+  { id: 'cat-plywood', label: 'Plywood', category: 'Plywood', icon: 'plywood' },
+  { id: 'cat-curtains', label: 'Curtains', category: 'Curtains', icon: 'curtains' },
+  { id: 'cat-mattress', label: 'Mattress & Pillows', category: 'Mattress', icon: 'mattress' },
+];
+
+function DualToneCategoryIcon({ kind }: { kind: BrowseCategoryIconKey }) {
+  const stroke = '#133329';
+  const accent = '#d4b475';
+
+  switch (kind) {
+    case 'wallpapers':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <rect x="14" y="12" width="28" height="40" rx="3" fill={accent} fillOpacity="0.35" stroke={stroke} strokeWidth="2.4" />
+          <path d="M42 12h4a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4h-4" stroke={stroke} strokeWidth="2.4" />
+          <circle cx="46" cy="16" r="3" fill={accent} stroke={stroke} strokeWidth="2" />
+          <path d="M24 23l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill={accent} stroke={stroke} strokeWidth="1.6" />
+          <path d="M33 36l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill={accent} stroke={stroke} strokeWidth="1.4" />
+        </svg>
+      );
+    case 'sanitaryware':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <rect x="21" y="10" width="22" height="14" rx="2.5" stroke={stroke} strokeWidth="2.4" />
+          <rect x="27" y="15" width="10" height="4" rx="2" fill={accent} stroke={stroke} strokeWidth="1.6" />
+          <path d="M18 28h28a0 0 0 0 1 0 0c0 9-6 15-14 15s-14-6-14-15z" fill={accent} fillOpacity="0.3" stroke={stroke} strokeWidth="2.4" />
+          <path d="M25 42l-2 12h18l-2-12" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M18 54h28" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+      );
+    case 'bath':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <rect x="19" y="10" width="26" height="36" rx="7" fill={accent} fillOpacity="0.22" stroke={stroke} strokeWidth="2.4" />
+          <circle cx="32" cy="25" r="7" fill="white" stroke={stroke} strokeWidth="2.2" />
+          <path d="M32 25l3-3" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="27" cy="39" r="2.2" fill={accent} stroke={stroke} strokeWidth="1.6" />
+          <circle cx="37" cy="39" r="2.2" fill={accent} stroke={stroke} strokeWidth="1.6" />
+          <path d="M26 46v8M38 46v8" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+      );
+    case 'fans':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <path d="M32 10v16M25 10h14" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
+          <ellipse cx="20" cy="32" rx="9" ry="4.5" transform="rotate(-18 20 32)" stroke={stroke} strokeWidth="2.2" />
+          <ellipse cx="44" cy="32" rx="9" ry="4.5" transform="rotate(18 44 32)" stroke={stroke} strokeWidth="2.2" />
+          <ellipse cx="32" cy="44" rx="4.5" ry="9" stroke={stroke} strokeWidth="2.2" />
+          <circle cx="32" cy="32" r="5" fill={accent} stroke={stroke} strokeWidth="2.2" />
+        </svg>
+      );
+    case 'lights':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <path d="M32 17a12 12 0 0 0-8 21c1.5 1.4 2.5 3 2.8 5h10.4c.3-2 1.3-3.6 2.8-5a12 12 0 0 0-8-21z" fill={accent} fillOpacity="0.25" stroke={stroke} strokeWidth="2.4" />
+          <rect x="26.5" y="43" width="11" height="7" rx="2" fill={accent} stroke={stroke} strokeWidth="2" />
+          <path d="M32 25v11M28 29c0-2 2-3.5 4-3.5s4 1.5 4 3.5" stroke={stroke} strokeWidth="2" strokeLinecap="round" />
+          <path d="M32 8v4M16 14l3 3M48 14l-3 3M11 29h4M49 29h4" stroke={accent} strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+      );
+    case 'hinges':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <rect x="14" y="14" width="15" height="36" rx="2" fill={accent} fillOpacity="0.22" stroke={stroke} strokeWidth="2.2" />
+          <rect x="35" y="14" width="15" height="36" rx="2" fill={accent} fillOpacity="0.22" stroke={stroke} strokeWidth="2.2" />
+          <rect x="29" y="10" width="6" height="44" rx="3" fill="white" stroke={stroke} strokeWidth="2.2" />
+          {[22, 32, 42].map((cy) => (
+            <g key={cy}>
+              <circle cx="21.5" cy={cy} r="2.2" fill={accent} stroke={stroke} strokeWidth="1.4" />
+              <circle cx="42.5" cy={cy} r="2.2" fill={accent} stroke={stroke} strokeWidth="1.4" />
+            </g>
+          ))}
+        </svg>
+      );
+    case 'artefacts':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <circle cx="32" cy="18" r="6" fill={accent} stroke={stroke} strokeWidth="2.2" />
+          <circle cx="32" cy="18" r="2" fill={stroke} />
+          <path d="M32 24v7" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M22 44c0-7 4.5-13 10-13s10 6 10 13" fill={accent} fillOpacity="0.28" stroke={stroke} strokeWidth="2.4" />
+          <rect x="17" y="44" width="30" height="7" rx="3.5" stroke={stroke} strokeWidth="2.4" />
+        </svg>
+      );
+    case 'kitchen':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <rect x="11" y="14" width="42" height="14" rx="2" fill={accent} fillOpacity="0.28" stroke={stroke} strokeWidth="2.2" />
+          <path d="M25 14v14M39 14v14" stroke={stroke} strokeWidth="2" />
+          <rect x="11" y="34" width="42" height="18" rx="2" stroke={stroke} strokeWidth="2.2" />
+          <path d="M11 40h42M25 34v18M39 34v18" stroke={stroke} strokeWidth="2" />
+          <circle cx="18" cy="46" r="1.6" fill={accent} />
+          <circle cx="32" cy="46" r="1.6" fill={accent} />
+          <circle cx="46" cy="46" r="1.6" fill={accent} />
+        </svg>
+      );
+    case 'veneer':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <rect x="14" y="12" width="36" height="40" rx="3" fill={accent} fillOpacity="0.28" stroke={stroke} strokeWidth="2.4" />
+          <path d="M22 12v40M30 12v40M38 12v40M44 12v40" stroke={stroke} strokeWidth="1.8" strokeDasharray="3 2" />
+          <path d="M14 26c8-3 14 3 22 0s8 2 14 0" stroke={stroke} strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+    case 'laminate':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <rect x="12" y="20" width="30" height="32" rx="3" fill="white" stroke={stroke} strokeWidth="2.2" />
+          <rect x="20" y="14" width="30" height="32" rx="3" fill={accent} fillOpacity="0.35" stroke={stroke} strokeWidth="2.2" />
+          <circle cx="35" cy="30" r="5" fill="white" stroke={stroke} strokeWidth="2" />
+        </svg>
+      );
+    case 'plywood':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <path d="M12 22l20-9 20 9-20 9-20-9z" fill={accent} fillOpacity="0.4" stroke={stroke} strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M12 31l20 9 20-9M12 40l20 9 20-9" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'curtains':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <path d="M10 14h44" stroke={stroke} strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M14 14v38h14c0-10 4-16 4-24V14" fill={accent} fillOpacity="0.3" stroke={stroke} strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M50 14v38H36c0-10-4-16-4-24V14" fill={accent} fillOpacity="0.3" stroke={stroke} strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M14 34h12M38 34h12" stroke={stroke} strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+    case 'mattress':
+      return (
+        <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden="true">
+          <rect x="10" y="24" width="44" height="18" rx="4" fill={accent} fillOpacity="0.32" stroke={stroke} strokeWidth="2.4" />
+          <rect x="14" y="17" width="15" height="7" rx="3" fill="white" stroke={stroke} strokeWidth="2" />
+          <rect x="35" y="17" width="15" height="7" rx="3" fill="white" stroke={stroke} strokeWidth="2" />
+          <path d="M14 42v6M50 42v6M10 33h44" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      );
+  }
+}
+
+export function BrowseByCategoriesSection({
+  selectedCategory,
+  onSelectCategory,
+}: {
+  selectedCategory: 'All' | ProductCategory;
+  onSelectCategory: (cat: ProductCategory) => void;
+}) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollTrack = (dir: -1 | 1) => {
+    trackRef.current?.scrollBy({ left: dir * 360, behavior: 'smooth' });
+  };
+
+  return (
+    <section
+      id="browse-categories"
+      aria-label="Shop by Category Browse by Categories"
+      className="mt-12 sm:mt-16"
+    >
+      <div className="text-center">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#b9975b]">
+          Shop by Category
+        </div>
+        <h3 className="mt-1 font-serif text-3xl font-semibold text-[#133329] sm:text-4xl">
+          Browse by <span className="italic text-[#b9975b]">Categories</span>
+        </h3>
+      </div>
+
+      <div className="relative mt-6">
+        <button
+          type="button"
+          aria-label="Previous categories"
+          onClick={() => scrollTrack(-1)}
+          className="absolute -left-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#133329]/15 bg-white/95 text-[#133329] shadow-md transition hover:border-[#b9975b] hover:bg-[#133329] hover:text-white sm:-left-3 sm:h-10 sm:w-10"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          aria-label="Next categories"
+          onClick={() => scrollTrack(1)}
+          className="absolute -right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#133329]/15 bg-white/95 text-[#133329] shadow-md transition hover:border-[#b9975b] hover:bg-[#133329] hover:text-white sm:-right-3 sm:h-10 sm:w-10"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+
+        <div
+          ref={trackRef}
+          className="no-scrollbar flex gap-3.5 overflow-x-auto px-2 py-2 sm:gap-4 sm:px-3"
+        >
+          {BROWSE_CATEGORIES.map((item, idx) => {
+            const active = selectedCategory === item.category;
+            return (
+              <motion.button
+                key={item.id}
+                type="button"
+                whileHover={{ y: -6 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => onSelectCategory(item.category)}
+                className={`group flex min-h-[152px] w-[144px] shrink-0 flex-col items-center justify-center gap-3 rounded-xl border p-4 text-center transition duration-200 sm:w-[168px] ${
+                  active
+                    ? 'border-[#b9975b] bg-white shadow-[0_14px_30px_rgba(19,51,41,0.14)] ring-1 ring-[#b9975b]'
+                    : idx % 2 === 0
+                    ? 'border-[#133329]/10 bg-white hover:border-[#b9975b] hover:shadow-[0_12px_26px_rgba(19,51,41,0.1)]'
+                    : 'border-[#133329]/10 bg-[#ebe2d3]/45 hover:border-[#b9975b] hover:bg-white hover:shadow-[0_12px_26px_rgba(19,51,41,0.1)]'
+                }`}
+              >
+                <div className="transition-transform duration-200 group-hover:scale-105">
+                  <DualToneCategoryIcon kind={item.icon} />
+                </div>
+                <span className="text-[12.5px] font-medium leading-tight text-[#133329]">
+                  {item.label}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 type BestsellerTab = 'top-selling' | 'trending' | 'recent' | 'top-rated';
 
 export function TrustStripBar() {

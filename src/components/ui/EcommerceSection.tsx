@@ -27,6 +27,7 @@ import {
 import { getWhatsAppShareUrl } from '../../services/firestoreShop';
 import { useShowroomStore } from '../../store/useShowroomStore';
 import {
+  BrowseByCategoriesSection,
   DigitalVideoShowcase,
   ElevateLifestyleSection,
   FooterUspStrip,
@@ -478,6 +479,12 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             </div>
           </div>
         </div>
+
+        {/* ==================== BROWSE BY CATEGORIES (ICON CAROUSEL) ==================== */}
+        <BrowseByCategoriesSection
+          selectedCategory={selectedCategory}
+          onSelectCategory={handleSelectCollectionCategory}
+        />
 
         {/* ==================== WHAT'S NEW BENTO GRID ==================== */}
         <WhatsNewBentoGrid onSelectCategory={handleSelectCollectionCategory} />

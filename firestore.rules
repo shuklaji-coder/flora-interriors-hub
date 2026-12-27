@@ -12,6 +12,7 @@ service cloud.firestore {
         request.auth.token.admin == true ||
         request.auth.token.email in [
           'florainteriorsapp@gmail.com',
+          'florainteriorshub@gmail.com',
           'shuklarohan388@gmail.com'
         ]
       );

@@ -68,6 +68,7 @@ googleProvider.setCustomParameters({
 
 const DEFAULT_ADMIN_EMAILS = [
   'florainteriorsapp@gmail.com',
+  'florainteriorshub@gmail.com',
   'shuklarohan388@gmail.com',
 ];
 
@@ -77,7 +78,7 @@ export function getConfiguredAdminEmails(): string[] {
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  return configured.length > 0 ? configured : DEFAULT_ADMIN_EMAILS;
+  return Array.from(new Set([...DEFAULT_ADMIN_EMAILS, ...configured]));
 }
 
 export function isEmailAuthorizedAdmin(email: string | null | undefined): boolean {

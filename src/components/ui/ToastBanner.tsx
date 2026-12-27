@@ -8,6 +8,7 @@ export function ToastBanner() {
   const dismissToast = useShowroomStore((s) => s.dismissToast);
   const setCartOpen = useShowroomStore((s) => s.setCartOpen);
   const setWishlistOpen = useShowroomStore((s) => s.setWishlistOpen);
+  const setCompareOpen = useShowroomStore((s) => s.setCompareOpen);
 
   useEffect(() => {
     if (!toast) return;
@@ -44,11 +45,16 @@ export function ToastBanner() {
                 onClick={() => {
                   if (toast.actionType === 'open-cart') setCartOpen(true);
                   if (toast.actionType === 'open-wishlist') setWishlistOpen(true);
+                  if (toast.actionType === 'open-compare') setCompareOpen(true);
                   dismissToast();
                 }}
                 className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#d4b475] px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#133329] transition hover:bg-[#e1c489]"
               >
-                {toast.actionType === 'open-cart' ? 'View Bag' : 'Wishlist'}
+                {toast.actionType === 'open-cart'
+                  ? 'View Bag'
+                  : toast.actionType === 'open-compare'
+                  ? 'Compare'
+                  : 'Wishlist'}
                 <ArrowRight className="h-3 w-3" />
               </button>
             )}

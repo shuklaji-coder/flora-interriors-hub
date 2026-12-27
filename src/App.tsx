@@ -10,12 +10,14 @@ import {
   subscribeUserBagAndWishlist,
 } from './services/firestoreShop';
 import { useScrollCameraSync } from './hooks/useScrollCameraSync';
+import { useDynamicSeo } from './hooks/useDynamicSeo';
 import { useShowroomStore } from './store/useShowroomStore';
 import { Navbar } from './components/ui/Navbar';
 import { QualityControls } from './components/ui/QualityControls';
 import { EcommerceSection } from './components/ui/EcommerceSection';
 import { LogoCutoutPreloader } from './components/ui/LogoCutoutPreloader';
 import { ToastBanner } from './components/ui/ToastBanner';
+import { FloatingWhatsAppButton } from './components/ui/AvyuktaShowcaseSections';
 
 const PhotorealShowroomCanvas = lazy(() =>
   import('./components/scene/PhotorealShowroomCanvas').then((m) => ({
@@ -57,6 +59,16 @@ const MyOrdersModal = lazy(() =>
     default: m.MyOrdersModal,
   }))
 );
+const CompareModal = lazy(() =>
+  import('./components/ui/CompareModal').then((m) => ({
+    default: m.CompareModal,
+  }))
+);
+const ExperienceModals = lazy(() =>
+  import('./components/ui/ExperienceModals').then((m) => ({
+    default: m.ExperienceModals,
+  }))
+);
 const ConciergeChatbot = lazy(() =>
   import('./components/ui/ConciergeChatbot').then((m) => ({
     default: m.ConciergeChatbot,
@@ -75,6 +87,7 @@ export function App() {
   const authInitialized = useShowroomStore((s) => s.authInitialized);
   const isAdminAuthorized = useShowroomStore((s) => s.isAdminAuthorized);
   const { scrollToProgress } = useScrollCameraSync(isWalkthrough);
+  useDynamicSeo();
 
   useEffect(() => {
     const minimumDisplayTimer = window.setTimeout(() => {
@@ -230,9 +243,12 @@ export function App() {
       <EcommerceSection onJumpToZone={scrollToProgress} />
 
       <QualityControls />
+      <FloatingWhatsAppButton />
       <Suspense fallback={null}>
         <ConciergeChatbot onJumpToProgress={scrollToProgress} />
         <ProductQuickView />
+        <CompareModal />
+        <ExperienceModals />
         <HiggsfieldStudioDrawer />
         <AdminPanelModal />
         <AuthModal />

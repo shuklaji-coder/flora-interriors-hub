@@ -1,0 +1,27 @@
+{
+  "name": "FLORA INTERIORS HUB — Architectural Showroom Pune",
+  "short_name": "FLORA HUB",
+  "description": "Complete Interior Design Supply in Pune: Sanitaryware, Bath Fittings, Modular Kitchens, Fancy Hardware, Mattress, Curtains, Pillows, Fancy Lights, Veneer, Laminate & Plywood.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FEF8EC",
+  "theme_color": "#133329",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/flora-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

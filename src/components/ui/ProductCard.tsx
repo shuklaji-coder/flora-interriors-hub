@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, Heart, ShoppingBag, Star } from 'lucide-react';
+import { Check, GitCompareArrows, Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { ProductItem } from '../../config/showroomConfig';
 import { useShowroomStore } from '../../store/useShowroomStore';
@@ -10,7 +10,7 @@ interface ProductCardProps {
   isWished: boolean;
   onSelect: (product: ProductItem) => void;
   onToggleWishlist: (productId: string) => void;
-  onAddToCart: (product: ProductItem) => void;
+  onAddToCart: (product: ProductItem, quantity?: number) => void;
   onJumpToZone?: (product: ProductItem) => void;
   index?: number;
   animateInView?: boolean;
@@ -28,7 +28,11 @@ export function ProductCard({
   className = '',
 }: ProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
+  const [qty, setQty] = useState(1);
   const reviews = useShowroomStore((s) => s.reviews);
+  const compareIds = useShowroomStore((s) => s.compareIds);
+  const toggleCompare = useShowroomStore((s) => s.toggleCompare);
+  const isCompared = compareIds.includes(product.id);
 
   const ratingSummary = useMemo(() => {
     const productReviews = reviews.filter((r) => r.productId === product.id);
@@ -92,6 +96,25 @@ export function ProductCard({
         >
           <Heart className="h-3.5 w-3.5" fill={isWished ? 'currentColor' : 'none'} />
         </motion.button>
+
+        <motion.button
+          type="button"
+          aria-label="Compare Product"
+          title={isCompared ? 'Remove from Compare' : 'Add to Compare'}
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.85 }}
+          onClick={(event) => {
+            event.stopPropagation();
+            toggleCompare(product.id);
+          }}
+          className={`absolute right-2.5 top-11 flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-sm transition sm:right-3 sm:top-12 sm:h-8 sm:w-8 ${
+            isCompared
+              ? 'border-[#133329] bg-[#133329] text-[#d4b475] shadow-sm'
+              : 'border-[#133329]/10 bg-white/85 text-[#133329]/70 hover:bg-white hover:text-[#133329]'
+          }`}
+        >
+          <GitCompareArrows className="h-3.5 w-3.5" />
+        </motion.button>
       </div>
 
       {/* Minimal Centered Boutique Typography */}
@@ -123,53 +146,80 @@ export function ProductCard({
           </div>
         </div>
 
-        <motion.button
-          type="button"
-          animate={
-            justAdded
-              ? {
-                  scale: [1, 0.94, 1.04, 1],
-                  backgroundColor: ['#133329', '#1e4a3b', '#b9975b', '#133329'],
-                  color: '#f6f1e9',
-                }
-              : { scale: 1 }
-          }
-          whileTap={{ scale: 0.92 }}
-          onClick={(event) => {
-            event.stopPropagation();
-            onAddToCart(product);
-            setJustAdded(true);
-            const rect = event.currentTarget.getBoundingClientRect();
-            window.dispatchEvent(
-              new CustomEvent('flora:fly-to-bag', {
-                detail: {
-                  rect: {
-                    left: rect.left,
-                    top: rect.top,
-                    width: rect.width,
-                    height: rect.height,
+        <div className="mt-3 flex items-center gap-1.5">
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="inline-flex h-8 shrink-0 items-center rounded-full border border-[#133329]/15 bg-[#f6f1e9]/70 px-1 text-[#133329] sm:h-9"
+          >
+            <button
+              type="button"
+              aria-label="Decrease quantity"
+              onClick={() => setQty((prev) => Math.max(1, prev - 1))}
+              className="flex h-6 w-6 items-center justify-center rounded-full transition hover:bg-white"
+            >
+              <Minus className="h-3 w-3" />
+            </button>
+            <span className="min-w-[18px] text-center text-[11px] font-semibold">
+              {qty}
+            </span>
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              onClick={() => setQty((prev) => Math.min(99, prev + 1))}
+              className="flex h-6 w-6 items-center justify-center rounded-full transition hover:bg-white"
+            >
+              <Plus className="h-3 w-3" />
+            </button>
+          </div>
+
+          <motion.button
+            type="button"
+            animate={
+              justAdded
+                ? {
+                    scale: [1, 0.94, 1.04, 1],
+                    backgroundColor: ['#133329', '#1e4a3b', '#b9975b', '#133329'],
+                    color: '#f6f1e9',
+                  }
+                : { scale: 1 }
+            }
+            whileTap={{ scale: 0.92 }}
+            onClick={(event) => {
+              event.stopPropagation();
+              onAddToCart(product, qty);
+              setJustAdded(true);
+              const rect = event.currentTarget.getBoundingClientRect();
+              window.dispatchEvent(
+                new CustomEvent('flora:fly-to-bag', {
+                  detail: {
+                    rect: {
+                      left: rect.left,
+                      top: rect.top,
+                      width: rect.width,
+                      height: rect.height,
+                    },
+                    imageUrl: product.imageUrl,
                   },
-                  imageUrl: product.imageUrl,
-                },
-              })
-            );
-          }}
-          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#133329]/20 bg-transparent px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#133329] transition hover:border-[#133329] hover:bg-[#133329] hover:text-[#f6f1e9] sm:py-2"
-        >
-          {justAdded ? (
-            <>
-              <motion.span initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }}>
-                <Check className="h-3 w-3" strokeWidth={2.8} />
-              </motion.span>
-              Added
-            </>
-          ) : (
-            <>
-              <ShoppingBag className="h-3 w-3 text-[#b9975b]" />
-              Add to Bag
-            </>
-          )}
-        </motion.button>
+                })
+              );
+            }}
+            className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full border border-[#133329]/20 bg-transparent px-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#133329] transition hover:border-[#133329] hover:bg-[#133329] hover:text-[#f6f1e9] sm:h-9"
+          >
+            {justAdded ? (
+              <>
+                <motion.span initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }}>
+                  <Check className="h-3 w-3" strokeWidth={2.8} />
+                </motion.span>
+                Added
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="h-3 w-3 shrink-0 text-[#b9975b]" />
+                <span className="truncate">Add</span>
+              </>
+            )}
+          </motion.button>
+        </div>
       </div>
     </motion.article>
   );

@@ -30,6 +30,13 @@ export interface CouponRecord {
 }
 
 export type QualityTier = 'photoreal' | '2d';
+export type ExperienceModalType =
+  | null
+  | 'bouquet'
+  | 'makeover'
+  | 'associates'
+  | 'about'
+  | 'policies';
 
 export interface CartEntry {
   product: ProductItem;
@@ -202,6 +209,7 @@ interface ShowroomState {
   hoveredProductId: string | null;
   cart: CartEntry[];
   wishlistIds: string[];
+  compareIds: string[];
   orders: OrderRecord[];
   enquiries: EnquiryRecord[];
   reviews: ProductReview[];
@@ -219,6 +227,8 @@ interface ShowroomState {
   isCheckoutOpen: boolean;
   isOrdersOpen: boolean;
   isWishlistOpen: boolean;
+  isCompareOpen: boolean;
+  activeExperienceModal: ExperienceModalType;
   isAiStudioOpen: boolean;
   aiStudioPresetPrompt: string | null;
   aiStudioCapturedFrame: string | null;
@@ -226,6 +236,7 @@ interface ShowroomState {
   isAuthOpen: boolean;
   isAdminOpen: boolean;
   catalogueCategory: 'All' | ProductCategory;
+  selectedBrandFilter: string | null;
   searchQuery: string;
   qualityTier: QualityTier;
   loadedProgress: number;
@@ -234,22 +245,24 @@ interface ShowroomState {
     id: number;
     title: string;
     subtitle?: string;
-    actionType?: 'open-cart' | 'open-wishlist';
+    actionType?: 'open-cart' | 'open-wishlist' | 'open-compare';
   } | null;
 
   syncScrollMeta: (p: number, inShop?: boolean) => void;
   showToast: (payload: {
     title: string;
     subtitle?: string;
-    actionType?: 'open-cart' | 'open-wishlist';
+    actionType?: 'open-cart' | 'open-wishlist' | 'open-compare';
   }) => void;
   dismissToast: () => void;
   setSelectedProduct: (product: ProductItem | null) => void;
   setHoveredProductId: (id: string | null) => void;
-  addToCart: (product: ProductItem) => void;
+  addToCart: (product: ProductItem, quantity?: number) => void;
   updateCartQuantity: (productId: string, delta: number) => void;
   removeFromCart: (productId: string) => void;
   toggleWishlist: (productId: string) => void;
+  toggleCompare: (productId: string) => void;
+  clearCompare: () => void;
   applyCoupon: (code: string) => boolean;
   placePlaceholderOrder: (email: string) => OrderRecord;
   acceptServerOrder: (order: OrderRecord) => void;
@@ -323,6 +336,8 @@ interface ShowroomState {
   setCheckoutOpen: (open: boolean) => void;
   setOrdersOpen: (open: boolean) => void;
   setWishlistOpen: (open: boolean) => void;
+  setCompareOpen: (open: boolean) => void;
+  setActiveExperienceModal: (modal: ExperienceModalType) => void;
   setAiStudioOpen: (open: boolean) => void;
   openAiStudioWithContext: (opts?: { prompt?: string; captureCurrent?: boolean }) => void;
   setAiStudioCapturedFrame: (frame: string | null) => void;
@@ -330,6 +345,7 @@ interface ShowroomState {
   setAuthOpen: (open: boolean) => void;
   setAdminOpen: (open: boolean) => void;
   setCatalogueCategory: (category: 'All' | ProductCategory) => void;
+  setSelectedBrandFilter: (brand: string | null) => void;
   setSearchQuery: (q: string) => void;
   setQualityTier: (tier: QualityTier) => void;
   setLoadedProgress: (p: number) => void;
@@ -366,6 +382,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   hoveredProductId: null,
   cart: [],
   wishlistIds: [],
+  compareIds: [],
   orders: [],
   enquiries: [],
   reviews: [],
@@ -383,6 +400,8 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   isCheckoutOpen: false,
   isOrdersOpen: false,
   isWishlistOpen: false,
+  isCompareOpen: false,
+  activeExperienceModal: null,
   isAiStudioOpen: false,
   aiStudioPresetPrompt: null,
   aiStudioCapturedFrame: null,
@@ -390,6 +409,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   isAuthOpen: false,
   isAdminOpen: false,
   catalogueCategory: 'All',
+  selectedBrandFilter: null,
   searchQuery: '',
   qualityTier: getInitialQualityTier(),
   loadedProgress: 0,
@@ -432,23 +452,24 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
   setSelectedProduct: (product) => set({ selectedProduct: product }),
   setHoveredProductId: (id) => set({ hoveredProductId: id }),
 
-  addToCart: (product) =>
+  addToCart: (product, quantity = 1) =>
     set((state) => {
+      const addQty = Math.max(1, Math.floor(quantity));
       const existing = state.cart.find((item) => item.product.id === product.id);
       const nextCart = existing
         ? state.cart.map((item) =>
             item.product.id === product.id
-              ? { ...item, quantity: item.quantity + 1 }
+              ? { ...item, quantity: item.quantity + addQty }
               : item
           )
-        : [...state.cart, { product, quantity: 1 }];
+        : [...state.cart, { product, quantity: addQty }];
       persistBagIfLoggedIn(state.userProfile?.uid, nextCart, state.wishlistIds);
       return {
         cart: nextCart,
         toast: {
           id: Date.now(),
           title: 'Added to Selection Bag',
-          subtitle: product.name,
+          subtitle: addQty > 1 ? `${addQty} × ${product.name}` : product.name,
           actionType: 'open-cart',
         },
       };
@@ -492,6 +513,37 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
         },
       };
     }),
+
+  toggleCompare: (productId) =>
+    set((state) => {
+      const exists = state.compareIds.includes(productId);
+      const product = state.products.find((p) => p.id === productId);
+      if (exists) {
+        return {
+          compareIds: state.compareIds.filter((id) => id !== productId),
+          toast: {
+            id: Date.now(),
+            title: 'Removed from Compare',
+            subtitle: product?.name,
+          },
+        };
+      }
+      const nextCompare =
+        state.compareIds.length >= 4
+          ? [...state.compareIds.slice(1), productId]
+          : [...state.compareIds, productId];
+      return {
+        compareIds: nextCompare,
+        toast: {
+          id: Date.now(),
+          title: `Added to Compare (${nextCompare.length}/4)`,
+          subtitle: product?.name,
+          actionType: 'open-compare',
+        },
+      };
+    }),
+
+  clearCompare: () => set({ compareIds: [] }),
 
   applyCoupon: (code) => {
     const match = get().coupons.find(
@@ -989,7 +1041,26 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
       isCartOpen: false,
       isCheckoutOpen: false,
       isOrdersOpen: false,
+      isCompareOpen: false,
       isAiStudioOpen: false,
+    }),
+  setCompareOpen: (open) =>
+    set({
+      isCompareOpen: open,
+      isCartOpen: false,
+      isCheckoutOpen: false,
+      isOrdersOpen: false,
+      isWishlistOpen: false,
+      isAiStudioOpen: false,
+    }),
+  setActiveExperienceModal: (modal) =>
+    set({
+      activeExperienceModal: modal,
+      isCartOpen: false,
+      isCheckoutOpen: false,
+      isOrdersOpen: false,
+      isWishlistOpen: false,
+      isCompareOpen: false,
     }),
   setAiStudioOpen: (open) =>
     set((state) => ({
@@ -1039,6 +1110,7 @@ export const useShowroomStore = create<ShowroomState>((set, get) => ({
       qualityTier: state.qualityTier,
     })),
   setCatalogueCategory: (category) => set({ catalogueCategory: category }),
+  setSelectedBrandFilter: (brand) => set({ selectedBrandFilter: brand }),
   setSearchQuery: (q) => set({ searchQuery: q }),
   setQualityTier: (tier) => set({ qualityTier: tier }),
   setLoadedProgress: (p) => set({ loadedProgress: p }),

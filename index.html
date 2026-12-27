@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FLORA INTERIORS HUB — Architectural Showroom, Modular Kitchens &amp; Luxury Interiors in Pune</title>
+    <title>FLORA INTERIORS HUB — Architectural Showroom, Modular Kitchens, Lights &amp; Interior Supply in Pune</title>
     <meta
       name="description"
-      content="Visit FLORA INTERIORS HUB in Pune (Solapur Road, near Loni Kalbhor) for modular kitchens, Italian marble &amp; terrazzo finishes, herringbone oak flooring, sanitaryware, hardware, plywood, veneer, laminates, lighting, curtains, and bespoke furniture."
+      content="Visit FLORA INTERIORS HUB in Pune (Solapur Road, near Loni Kalbhor) for modular kitchens, fancy lights &amp; chandeliers, sanitaryware, bath fittings, fancy hardware, mattresses, curtains, pillows, veneers, laminates &amp; IS:710 plywood."
     />
     <meta
       name="keywords"
-      content="Flora Interiors Hub, Flora Interiors Pune, interior design showroom Pune, modular kitchen Pune, marble slabs, herringbone oak flooring, fluted walnut panels, architectural lighting, sanitaryware hardware Pune, plywood veneer laminate Loni Kalbhor, bespoke furniture Pune"
+      content="Flora Interiors Hub, Flora Interiors Pune, interior design showroom Pune, modular kitchen Pune, fancy chandeliers lights Pune, sanitaryware bath fittings Pune, Jaquar Cera dealers Pune, fancy hardware handles Pune, IS 710 plywood veneer laminate Loni Kalbhor, curtains mattress pillows Solapur Road Pune"
     />
     <meta name="author" content="FLORA INTERIORS HUB" />
     <meta
@@ -22,9 +22,11 @@
     <meta name="theme-color" content="#133329" />
 
     <link rel="canonical" href="https://florainteriorshub.com/" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="icon" type="image/jpeg" href="/flora-logo.jpg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/flora-logo.jpg" />
+    <link rel="preload" as="image" href="/flora-logo.jpg" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_IN" />
@@ -67,19 +69,45 @@
             "@id": "https://florainteriorshub.com/#website",
             "url": "https://florainteriorshub.com/",
             "name": "FLORA INTERIORS HUB",
-            "inLanguage": "en-IN"
+            "inLanguage": "en-IN",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://florainteriorshub.com/?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://florainteriorshub.com/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://florainteriorshub.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Showroom Catalogue",
+                "item": "https://florainteriorshub.com/#catalogue-index"
+              }
+            ]
           },
           {
             "@type": "HomeGoodsStore",
             "@id": "https://florainteriorshub.com/#store",
             "name": "FLORA INTERIORS HUB",
             "url": "https://florainteriorshub.com/",
-            "description": "Complete Interior Design Supply, Surfaces, Modular Kitchens, Lighting & Bespoke Furniture in Pune.",
+            "description": "Complete Interior Design Supply, Sanitaryware, Bath Fittings, Modular Kitchens, Fancy Hardware, Mattresses, Curtains, Pillows, Fancy Lights, Veneers, Laminates & IS:710 Plywood in Pune.",
             "image": "https://florainteriorshub.com/og-preview.jpg",
             "logo": "https://florainteriorshub.com/flora-logo.jpg",
             "telephone": "+91-8655870090",
             "email": "florainteriorshub@gmail.com",
             "priceRange": "INR",
+            "sameAs": [
+              "https://wa.me/918655870090"
+            ],
             "address": {
               "@type": "PostalAddress",
               "streetAddress": "Grd. Floor, G. No. 913, The Pune East Building, Near Loni Kalbhor Toll, Kadamwak Wasti, Solapur Road",
@@ -88,24 +116,71 @@
               "postalCode": "412201",
               "addressCountry": "IN"
             },
-            "areaServed": ["Pune", "Maharashtra", "India"],
+            "areaServed": [
+              "Loni Kalbhor",
+              "Hadapsar",
+              "Kharadi",
+              "Magarpatta",
+              "Koregaon Park",
+              "Pune",
+              "Maharashtra",
+              "India"
+            ],
             "hasOfferCatalog": {
               "@type": "OfferCatalog",
               "name": "Interior Design Supply Catalogue",
               "itemListElement": [
-                { "@type": "OfferCatalog", "name": "Surface Finishes" },
+                { "@type": "OfferCatalog", "name": "Sanitaryware" },
+                { "@type": "OfferCatalog", "name": "Bath Fittings" },
                 { "@type": "OfferCatalog", "name": "Modular Kitchen" },
-                { "@type": "OfferCatalog", "name": "Kitchen Essentials" },
-                { "@type": "OfferCatalog", "name": "Architectural Fixtures" },
-                { "@type": "OfferCatalog", "name": "Lighting" },
-                { "@type": "OfferCatalog", "name": "Textiles & Rugs" },
-                { "@type": "OfferCatalog", "name": "Seating" },
-                { "@type": "OfferCatalog", "name": "Dining" },
-                { "@type": "OfferCatalog", "name": "Tables & Storage" },
-                { "@type": "OfferCatalog", "name": "Decor & Art" },
-                { "@type": "OfferCatalog", "name": "Botanicals" }
+                { "@type": "OfferCatalog", "name": "Fancy Hardware" },
+                { "@type": "OfferCatalog", "name": "Mattress" },
+                { "@type": "OfferCatalog", "name": "Curtains" },
+                { "@type": "OfferCatalog", "name": "Pillows" },
+                { "@type": "OfferCatalog", "name": "Fancy Lights" },
+                { "@type": "OfferCatalog", "name": "Veneer" },
+                { "@type": "OfferCatalog", "name": "Laminate" },
+                { "@type": "OfferCatalog", "name": "Plywood" }
               ]
             }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://florainteriorshub.com/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Where is FLORA INTERIORS HUB showroom located in Pune?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "FLORA INTERIORS HUB is located at Ground Floor, G. No. 913, The Pune East Building, Near Loni Kalbhor Toll, Kadamwak Wasti, Solapur Road, Pune - 412201, Maharashtra. Call or WhatsApp +91 8655870090 for directions or a site visit."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What interior products and brands are available at FLORA INTERIORS HUB?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "We supply Sanitaryware, Jaquar & Cera Bath Fittings, Modular Kitchen systems (Hafele & Hettich hardware), Fancy Door/Wardrobe Hardware, Mattresses, Belgian Curtains, Pillows, Crystal Chandeliers & Fancy Lights, Natural Veneers, Greenlam Laminates, and IS:710 Marine Plywood."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do you support architects, interior designers, and bulk BOQ orders?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Homeowners, interior designers, and turnkey contractors can request itemized BOQ quotes, schedule Pune site measurements, and order swatch selections directly through our Trade Desk or WhatsApp (+91 8655870090)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which areas around Pune do you deliver interior materials to?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "We deliver across Loni Kalbhor, Hadapsar, Kharadi, Magarpatta, Viman Nagar, Koregaon Park, Solapur Road, Baner, Wakad, Pimpri-Chinchwad, and pan-Maharashtra project sites."
+                }
+              }
+            ]
           }
         ]
       }

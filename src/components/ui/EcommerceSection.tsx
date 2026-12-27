@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { shopMediaConfig } from '../../config/shopMedia';
+import { PARTNER_BRANDS, type PartnerBrand } from '../../config/partnerBrands';
 import {
   showroomConfig,
   type ProductCategory,
@@ -25,6 +26,16 @@ import {
 } from '../../config/showroomConfig';
 import { getWhatsAppShareUrl } from '../../services/firestoreShop';
 import { useShowroomStore } from '../../store/useShowroomStore';
+import {
+  DigitalVideoShowcase,
+  ElevateLifestyleSection,
+  FooterUspStrip,
+  RealHomesReelsSection,
+  ShopBestsellersTabs,
+  TrustStripBar,
+  WhatsNewBentoGrid,
+} from './AvyuktaShowcaseSections';
+import { BrandPartnersSection } from './BrandPartnersSection';
 import { ProductCard } from './ProductCard';
 
 interface EcommerceSectionProps {
@@ -141,6 +152,10 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
 
   const selectedCategory = useShowroomStore((s) => s.catalogueCategory);
   const setSelectedCategory = useShowroomStore((s) => s.setCatalogueCategory);
+  const selectedBrandFilter = useShowroomStore((s) => s.selectedBrandFilter);
+  const setSelectedBrandFilter = useShowroomStore((s) => s.setSelectedBrandFilter);
+  const setActiveExperienceModal = useShowroomStore((s) => s.setActiveExperienceModal);
+  const setQualityTier = useShowroomStore((s) => s.setQualityTier);
   const [selectedZone, setSelectedZone] = useState<'all' | ZoneId>('all');
   const [catalogueQuery, setCatalogueQuery] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -159,6 +174,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   const [enquirySentId, setEnquirySentId] = useState<string | null>(null);
   const [isSubmittingEnquiry, setIsSubmittingEnquiry] = useState(false);
   const [whatsappNotice, setWhatsappNotice] = useState<string | null>(null);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [enquiryForm, setEnquiryForm] = useState({
     name: '',
     email: '',
@@ -180,10 +196,20 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
 
   const filteredProducts = useMemo(() => {
     const q = catalogueQuery.trim().toLowerCase();
+    const activeBrandObj = selectedBrandFilter
+      ? PARTNER_BRANDS.find((b) => b.name === selectedBrandFilter)
+      : undefined;
+
     const matched = products.filter((p) => {
       const catMatch = selectedCategory === 'All' || p.category === selectedCategory;
       const zoneMatch = selectedZone === 'all' || p.zoneId === selectedZone;
       if (!catMatch || !zoneMatch) return false;
+      if (activeBrandObj) {
+        const text = `${p.name} ${p.material} ${p.description} ${p.category}`.toLowerCase();
+        const keywordHit = activeBrandObj.searchKeywords.some((kw) => text.includes(kw));
+        const categoryHit = p.category === activeBrandObj.primaryCategory;
+        if (!keywordHit && !categoryHit) return false;
+      }
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
@@ -208,7 +234,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
       });
     }
     return sorted;
-  }, [products, selectedCategory, selectedZone, catalogueQuery, sortBy]);
+  }, [products, selectedCategory, selectedZone, selectedBrandFilter, catalogueQuery, sortBy]);
 
   const visibleProducts = useMemo(
     () => (viewLimit === 'all' ? filteredProducts : filteredProducts.slice(0, viewLimit)),
@@ -218,7 +244,32 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   const activeFilterCount =
     (selectedCategory !== 'All' ? 1 : 0) +
     (selectedZone !== 'all' ? 1 : 0) +
+    (selectedBrandFilter ? 1 : 0) +
     (catalogueQuery.trim() ? 1 : 0);
+
+  const handleSelectBrand = (brand: PartnerBrand) => {
+    if (selectedBrandFilter === brand.name) {
+      setSelectedBrandFilter(null);
+      return;
+    }
+    setSelectedBrandFilter(brand.name);
+    setSelectedCategory('All');
+    setSelectedZone('all');
+    document.getElementById('catalogue-index')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleSelectCollectionCategory = (cat: 'All' | ProductCategory) => {
+    setSelectedBrandFilter(null);
+    setSelectedCategory(cat);
+    setSelectedZone('all');
+    document.getElementById('catalogue-index')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleLaunchVirtualTour = () => {
+    setQualityTier('photoreal');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => onJumpToZone(0.09), 350);
+  };
 
   const activeBanner = banners.find((b) => b.active);
   const galleryPhotos = shopMediaConfig.galleryPhotos.slice(0, 12);
@@ -279,6 +330,8 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
           )}
         </div>
       </div>
+
+      <TrustStripBar />
 
       <div className="mx-auto max-w-7xl px-3 pb-10 pt-8 sm:px-8 sm:py-16 lg:py-20">
         {/* Hero Header */}
@@ -426,6 +479,9 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
           </div>
         </div>
 
+        {/* ==================== WHAT'S NEW BENTO GRID ==================== */}
+        <WhatsNewBentoGrid onSelectCategory={handleSelectCollectionCategory} />
+
         {/* ==================== PRODUCT AUTO-SCROLLER (LEFT TO RIGHT) ==================== */}
         {marqueeProducts.length > 0 && (
           <div className="mt-14 sm:mt-20">
@@ -488,6 +544,9 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             </div>
           </div>
         )}
+
+        {/* ==================== SHOP OUR BESTSELLERS (TABBED) ==================== */}
+        <ShopBestsellersTabs onJumpToZone={handleJumpToZone} />
 
         {/* ==================== 2B. SHOWROOM SECTIONS (SHOP BY DEPARTMENT) ==================== */}
         <div className="mt-12 sm:mt-16">
@@ -805,6 +864,18 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                     <X className="h-3 w-3" />
                   </motion.button>
                 )}
+                {selectedBrandFilter && (
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setSelectedBrandFilter(null)}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#b9975b] bg-[#133329] px-2.5 py-1 text-[#d4b475] transition"
+                  >
+                    Brand: {selectedBrandFilter}
+                    <X className="h-3 w-3" />
+                  </motion.button>
+                )}
                 {catalogueQuery.trim() && (
                   <motion.button
                     type="button"
@@ -824,6 +895,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                   onClick={() => {
                     setSelectedZone('all');
                     setSelectedCategory('All');
+                    setSelectedBrandFilter(null);
                     setCatalogueQuery('');
                   }}
                   className="font-semibold text-[#9b7a3d] underline hover:text-[#133329]"
@@ -881,6 +953,7 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
                 onClick={() => {
                   setSelectedCategory('All');
                   setSelectedZone('all');
+                  setSelectedBrandFilter(null);
                   setCatalogueQuery('');
                 }}
                 className="mt-5 rounded-full bg-[#133329] px-6 py-2 text-xs font-semibold uppercase tracking-wider text-[#f6f1e9] transition hover:bg-[#1e4a3b]"
@@ -890,6 +963,18 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             </div>
           )}
         </div>
+
+        {/* ==================== REAL HOMES REELS + ELEVATE LIFESTYLE + VIDEO SHOWCASE + 24 BRANDS ==================== */}
+        <RealHomesReelsSection />
+
+        <ElevateLifestyleSection onLaunchVirtualTour={handleLaunchVirtualTour} />
+
+        <DigitalVideoShowcase />
+
+        <BrandPartnersSection
+          selectedBrand={selectedBrandFilter}
+          onSelectBrand={handleSelectBrand}
+        />
 
         {/* ==================== 3B. ARCHITECTURAL SUPPLY PROMISE ==================== */}
         <div id="showroom-promise" className="mt-20 grid scroll-mt-20 grid-cols-1 gap-4 sm:grid-cols-3">
@@ -1191,9 +1276,106 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
             </AnimatePresence>
           </form>
         </motion.div>
+
+        {/* ==================== 5. PUNE SHOWROOM GUIDE & FAQ (LOCAL SEO) ==================== */}
+        <section
+          aria-label="Pune Interior Supply Guide and Frequently Asked Questions"
+          className="mt-14 rounded-2xl border border-[#133329]/12 bg-white/85 p-5 shadow-xs sm:mt-20 sm:rounded-3xl sm:p-8 lg:p-10"
+        >
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#b9975b]">
+                Pune Architectural Supply Guide
+              </div>
+              <h2 className="mt-2 font-serif text-2xl font-semibold text-[#133329] sm:text-3xl">
+                One-Stop Interior Showroom on Solapur Road, Pune
+              </h2>
+              <p className="mt-3 text-xs leading-relaxed text-[#18221e]/75 sm:text-sm">
+                From IS:710 Marine Plywood, Greenlam 1mm Laminates, and Natural Burma Teak Veneers to Jaquar &amp; Cera Sanitaryware, Hafele Modular Kitchens, Fancy PVD Hardware, Chandeliers, Curtains, Mattresses, and Décor — FLORA INTERIORS HUB supplies complete residential and commercial projects across Pune.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {[
+                  'Loni Kalbhor',
+                  'Hadapsar',
+                  'Kharadi',
+                  'Magarpatta',
+                  'Koregaon Park',
+                  'Solapur Road',
+                  'Pune & PCMC',
+                ].map((area) => (
+                  <span
+                    key={area}
+                    className="rounded-full border border-[#133329]/12 bg-[#f6f1e9] px-2.5 py-1 text-[10px] font-medium text-[#133329]"
+                  >
+                    {area}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="divide-y divide-[#133329]/12 lg:col-span-7">
+              {[
+                {
+                  q: 'Where is FLORA INTERIORS HUB showroom located in Pune?',
+                  a: 'FLORA INTERIORS HUB is located at Ground Floor, G. No. 913, The Pune East Building, Near Loni Kalbhor Toll, Kadamwak Wasti, Solapur Road, Pune - 412201, Maharashtra. Call or WhatsApp +91 8655870090 for directions or a site visit.',
+                },
+                {
+                  q: 'What interior products and brands are available at FLORA INTERIORS HUB?',
+                  a: 'We supply Sanitaryware, Jaquar & Cera Bath Fittings, Modular Kitchen systems (Hafele & Hettich hardware), Fancy Door/Wardrobe Hardware, Mattresses, Belgian Curtains, Pillows, Crystal Chandeliers & Fancy Lights, Natural Veneers, Greenlam Laminates, and IS:710 Marine Plywood.',
+                },
+                {
+                  q: 'Do you support architects, interior designers, and bulk BOQ orders?',
+                  a: 'Yes. Homeowners, interior designers, and turnkey contractors can request itemized BOQ quotes, schedule Pune site measurements, and order swatch selections directly through our Trade Desk or WhatsApp (+91 8655870090).',
+                },
+                {
+                  q: 'Which areas around Pune do you deliver interior materials to?',
+                  a: 'We deliver across Loni Kalbhor, Hadapsar, Kharadi, Magarpatta, Viman Nagar, Koregaon Park, Solapur Road, Baner, Wakad, Pimpri-Chinchwad, and pan-Maharashtra project sites.',
+                },
+              ].map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div key={faq.q} className="py-3 first:pt-0 last:pb-0">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="flex w-full items-center justify-between gap-3 py-1 text-left"
+                    >
+                      <span className="font-serif text-base font-semibold text-[#133329] sm:text-lg">
+                        {faq.q}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-[#b9975b] transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.22 }}
+                          className="overflow-hidden"
+                        >
+                          <p className="pb-1.5 pt-1 text-xs leading-relaxed text-[#18221e]/75 sm:text-[13px]">
+                            {faq.a}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
       </div>
 
-      {/* Luxury Footer */}
+      {/* USP Strip + Luxury Footer */}
+      <FooterUspStrip />
+
       <footer
         id="showroom-footer"
         className="scroll-mt-20 border-t border-[#133329]/15 bg-[#ebe2d3]/75 px-4 py-12 text-xs text-[#18221e]/75 sm:px-8"
@@ -1216,8 +1398,26 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
               {showroomConfig.brand.tagline}
             </p>
             <p className="mt-3 text-[11px] text-[#18221e]/55">
-              Complete Interior Design Supply • Photo &amp; Video Showroom Showcase
+              Complete Interior Design Supply • 24+ Partner Brands • Photo &amp; Video Showroom Showcase
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                { label: 'About Us', modal: 'about' as const },
+                { label: 'Bouquet Deals', modal: 'bouquet' as const },
+                { label: 'Smart Makeover', modal: 'makeover' as const },
+                { label: 'Associate With Us', modal: 'associates' as const },
+                { label: 'Policies & Delivery', modal: 'policies' as const },
+              ].map((link) => (
+                <button
+                  key={link.label}
+                  type="button"
+                  onClick={() => setActiveExperienceModal(link.modal)}
+                  className="rounded-full border border-[#133329]/15 bg-white/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#133329] transition hover:border-[#b9975b]"
+                >
+                  {link.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div>

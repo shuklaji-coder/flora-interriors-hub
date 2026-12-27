@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Download,
+  GitCompareArrows,
   Heart,
   Menu,
   Minus,
@@ -171,6 +172,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
   const products = useShowroomStore((s) => s.products);
   const cart = useShowroomStore((s) => s.cart);
   const wishlistIds = useShowroomStore((s) => s.wishlistIds);
+  const compareIds = useShowroomStore((s) => s.compareIds);
   const orders = useShowroomStore((s) => s.orders);
   const coupons = useShowroomStore((s) => s.coupons);
   const appliedCoupon = useShowroomStore((s) => s.appliedCoupon);
@@ -179,12 +181,15 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
   const isCartOpen = useShowroomStore((s) => s.isCartOpen);
   const isOrdersOpen = useShowroomStore((s) => s.isOrdersOpen);
   const isWishlistOpen = useShowroomStore((s) => s.isWishlistOpen);
+  const isCompareOpen = useShowroomStore((s) => s.isCompareOpen);
   const searchQuery = useShowroomStore((s) => s.searchQuery);
 
   const setCartOpen = useShowroomStore((s) => s.setCartOpen);
   const setCheckoutOpen = useShowroomStore((s) => s.setCheckoutOpen);
   const setOrdersOpen = useShowroomStore((s) => s.setOrdersOpen);
   const setWishlistOpen = useShowroomStore((s) => s.setWishlistOpen);
+  const setCompareOpen = useShowroomStore((s) => s.setCompareOpen);
+  const setActiveExperienceModal = useShowroomStore((s) => s.setActiveExperienceModal);
   const openAuthModal = useShowroomStore((s) => s.openAuthModal);
   const setAdminOpen = useShowroomStore((s) => s.setAdminOpen);
   const setCatalogueCategory = useShowroomStore((s) => s.setCatalogueCategory);
@@ -243,6 +248,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
         if (mobileMenuOpen) setMobileMenuOpen(false);
         if (isCartOpen) setCartOpen(false);
         if (isWishlistOpen) setWishlistOpen(false);
+        if (isCompareOpen) setCompareOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -254,8 +260,10 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
     mobileMenuOpen,
     isCartOpen,
     isWishlistOpen,
+    isCompareOpen,
     setCartOpen,
     setWishlistOpen,
+    setCompareOpen,
   ]);
 
   useEffect(() => {
@@ -420,7 +428,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
           {/* Primary Boutique Navigation Links + Products Mega-Menu */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden items-center gap-5 lg:flex xl:gap-7"
+            className="hidden items-center gap-3.5 lg:flex xl:gap-5"
           >
             <button
               type="button"
@@ -429,7 +437,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                 setZonesMenuOpen(false);
                 onJumpToProgress(0);
               }}
-              className="py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#133329]/85 transition hover:text-[#b9975b]"
+              className="py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#133329]/85 transition hover:text-[#b9975b]"
             >
               Home
             </button>
@@ -443,7 +451,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                 type="button"
                 aria-expanded={zonesMenuOpen}
                 onClick={() => setZonesMenuOpen((prev) => !prev)}
-                className={`flex items-center gap-1 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
+                className={`flex items-center gap-1 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition ${
                   zonesMenuOpen ? 'text-[#b9975b]' : 'text-[#133329]/85 hover:text-[#b9975b]'
                 }`}
               >
@@ -513,7 +521,7 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                 type="button"
                 aria-expanded={productsMenuOpen}
                 onClick={() => setProductsMenuOpen((prev) => !prev)}
-                className={`flex items-center gap-1 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
+                className={`flex items-center gap-1 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition ${
                   productsMenuOpen
                     ? 'text-[#b9975b]'
                     : 'text-[#133329] hover:text-[#b9975b]'
@@ -533,11 +541,11 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               onClick={() => {
                 setProductsMenuOpen(false);
                 setZonesMenuOpen(false);
-                jumpToShop('consultation-enquiry-form');
+                setActiveExperienceModal('makeover');
               }}
-              className="py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#133329]/85 transition hover:text-[#b9975b]"
+              className="hidden py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#133329]/85 transition hover:text-[#b9975b] xl:block"
             >
-              BOQ Quote
+              Makeover
             </button>
 
             <button
@@ -545,11 +553,47 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
               onClick={() => {
                 setProductsMenuOpen(false);
                 setZonesMenuOpen(false);
-                jumpToShop('showroom-footer');
+                setActiveExperienceModal('bouquet');
               }}
-              className="py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#133329]/85 transition hover:text-[#b9975b]"
+              className="hidden py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#133329]/85 transition hover:text-[#b9975b] xl:block"
             >
-              Contact
+              Bouquet Deal
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setProductsMenuOpen(false);
+                setZonesMenuOpen(false);
+                setActiveExperienceModal('associates');
+              }}
+              className="py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#133329]/85 transition hover:text-[#b9975b]"
+            >
+              Associates
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setProductsMenuOpen(false);
+                setZonesMenuOpen(false);
+                jumpToShop('curated-partners');
+              }}
+              className="py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#133329]/85 transition hover:text-[#b9975b]"
+            >
+              Brands
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setProductsMenuOpen(false);
+                setZonesMenuOpen(false);
+                jumpToShop('consultation-enquiry-form');
+              }}
+              className="py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#133329]/85 transition hover:text-[#b9975b]"
+            >
+              BOQ Quote
             </button>
           </nav>
 
@@ -648,6 +692,27 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                   }`}
                 >
                   {myOrders.length}
+                </span>
+              )}
+            </motion.button>
+
+            <motion.button
+              type="button"
+              aria-label="Compare Products"
+              title="Compare Products"
+              whileHover={{ y: -1, scale: 1.04 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => setCompareOpen(!isCompareOpen)}
+              className={`relative hidden h-8 w-8 items-center justify-center rounded-full border transition sm:flex sm:h-9 sm:w-9 ${
+                isCompareOpen
+                  ? 'border-[#b9975b] bg-[#133329] text-[#d4b475]'
+                  : 'border-[#133329]/15 text-[#133329] hover:border-[#b9975b] hover:bg-white'
+              }`}
+            >
+              <GitCompareArrows className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              {compareIds.length > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#133329] text-[10px] font-semibold text-[#d4b475]">
+                  {compareIds.length}
                 </span>
               )}
             </motion.button>
@@ -821,6 +886,47 @@ export function Navbar({ onJumpToProgress }: NavbarProps) {
                     className="rounded-lg px-2 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#133329]"
                   >
                     Contact
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { label: 'Bouquet Deals', modal: 'bouquet' as const },
+                    { label: 'Smart Makeover', modal: 'makeover' as const },
+                    { label: 'Associate With Us', modal: 'associates' as const },
+                    { label: 'About Flora', modal: 'about' as const },
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setActiveExperienceModal(item.modal);
+                      }}
+                      className="rounded-xl border border-[#133329]/12 bg-[#f6f1e9]/70 px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[#133329]"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      jumpToShop('curated-partners');
+                    }}
+                    className="rounded-xl border border-[#133329]/12 bg-[#f6f1e9]/70 px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[#133329]"
+                  >
+                    24+ Partner Brands
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setCompareOpen(true);
+                    }}
+                    className="rounded-xl border border-[#133329]/12 bg-[#f6f1e9]/70 px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[#133329]"
+                  >
+                    Compare ({compareIds.length})
                   </button>
                 </div>
 

@@ -2,10 +2,13 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
+  GitCompareArrows,
   Heart,
   Image as ImageIcon,
   Maximize2,
   MessageSquarePlus,
+  Minus,
+  Plus,
   ShoppingBag,
   Star,
   Trash2,
@@ -19,6 +22,7 @@ export function ProductQuickView() {
   const [mediaTab, setMediaTab] = useState<'photo' | 'video'>('photo');
   const [zoomedPhotoUrl, setZoomedPhotoUrl] = useState<string | null>(null);
   const [justAdded, setJustAdded] = useState(false);
+  const [qty, setQty] = useState(1);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewTitle, setReviewTitle] = useState('');
   const [reviewComment, setReviewComment] = useState('');
@@ -30,6 +34,8 @@ export function ProductQuickView() {
   const addToCart = useShowroomStore((s) => s.addToCart);
   const wishlistIds = useShowroomStore((s) => s.wishlistIds);
   const toggleWishlist = useShowroomStore((s) => s.toggleWishlist);
+  const compareIds = useShowroomStore((s) => s.compareIds);
+  const toggleCompare = useShowroomStore((s) => s.toggleCompare);
   const reviews = useShowroomStore((s) => s.reviews);
   const userProfile = useShowroomStore((s) => s.userProfile);
   const isAdminAuthorized = useShowroomStore((s) => s.isAdminAuthorized);
@@ -41,6 +47,7 @@ export function ProductQuickView() {
     setMediaTab('photo');
     setZoomedPhotoUrl(null);
     setJustAdded(false);
+    setQty(1);
     setReviewRating(5);
     setReviewTitle('');
     setReviewComment('');
@@ -115,6 +122,7 @@ export function ProductQuickView() {
   const resolvedPhotoUrl = selectedProduct.imageUrl || previewMeta?.imageUrl;
   const hasVideo = Boolean(selectedProduct.videoUrl);
   const isWishlisted = wishlistIds.includes(selectedProduct.id);
+  const isCompared = compareIds.includes(selectedProduct.id);
 
   const handleReviewSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -464,7 +472,28 @@ export function ProductQuickView() {
             </section>
           </main>
 
-          <footer className="absolute bottom-0 inset-x-0 z-20 grid grid-cols-[1fr_auto] gap-2 border-t border-[#133329]/10 bg-white/95 px-4 pb-[calc(.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl sm:px-8 sm:py-4">
+          <footer className="absolute bottom-0 inset-x-0 z-20 grid grid-cols-[auto_1fr_auto_auto] gap-2 border-t border-[#133329]/10 bg-white/95 px-4 pb-[calc(.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl sm:px-8 sm:py-4">
+            <div className="inline-flex h-12 items-center rounded-full border border-[#133329]/20 bg-[#f6f1e9] px-1.5 text-[#133329]">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                onClick={() => setQty((prev) => Math.max(1, prev - 1))}
+                className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-white"
+              >
+                <Minus className="h-3.5 w-3.5" />
+              </button>
+              <span className="min-w-[24px] text-center text-xs font-semibold">
+                {qty}
+              </span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                onClick={() => setQty((prev) => Math.min(99, prev + 1))}
+                className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-white"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </button>
+            </div>
             <motion.button
               type="button"
               animate={
@@ -474,7 +503,7 @@ export function ProductQuickView() {
               }
               whileTap={{ scale: 0.94 }}
               onClick={(event) => {
-                addToCart(selectedProduct);
+                addToCart(selectedProduct, qty);
                 setJustAdded(true);
                 const rect = event.currentTarget.getBoundingClientRect();
                 window.dispatchEvent(
@@ -507,6 +536,19 @@ export function ProductQuickView() {
                 </>
               )}
             </motion.button>
+            <button
+              type="button"
+              aria-label="Compare product"
+              title="Add to Compare"
+              onClick={() => toggleCompare(selectedProduct.id)}
+              className={`flex h-12 w-12 items-center justify-center rounded-full border ${
+                isCompared
+                  ? 'border-[#133329] bg-[#133329] text-[#d4b475]'
+                  : 'border-[#133329]/20 bg-white text-[#133329]'
+              }`}
+            >
+              <GitCompareArrows className="h-4 w-4" />
+            </button>
             <button
               type="button"
               aria-label="Toggle wishlist"

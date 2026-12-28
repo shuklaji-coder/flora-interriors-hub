@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Loader2,
   Package,
   Play,
   ShieldCheck,
@@ -318,6 +319,62 @@ export function BrowseByCategoriesSection({
 
 type BestsellerTab = 'top-selling' | 'trending' | 'recent' | 'top-rated';
 
+function SmoothVideoPlayer({
+  src,
+  poster,
+  autoPlay = false,
+  loop = false,
+  muted = false,
+  className = 'h-full w-full object-cover',
+}: {
+  src?: string;
+  poster?: string;
+  autoPlay?: boolean;
+  loop?: boolean;
+  muted?: boolean;
+  className?: string;
+}) {
+  const [isBuffering, setIsBuffering] = useState(autoPlay);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    setIsBuffering(autoPlay);
+    const vid = videoRef.current;
+    if (autoPlay && vid) {
+      vid.play().catch(() => {});
+    }
+  }, [src, autoPlay]);
+
+  return (
+    <div className="relative flex h-full w-full items-center justify-center bg-[#0e271f]">
+      <video
+        ref={videoRef}
+        src={src}
+        poster={poster}
+        controls
+        autoPlay={autoPlay}
+        loop={loop}
+        muted={muted}
+        playsInline
+        preload={autoPlay ? 'auto' : 'metadata'}
+        onLoadedData={() => setIsBuffering(false)}
+        onCanPlay={() => setIsBuffering(false)}
+        onPlaying={() => setIsBuffering(false)}
+        onWaiting={() => setIsBuffering(true)}
+        className={className}
+      />
+      {isBuffering && (
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/35 backdrop-blur-[1px]">
+          <Loader2 className="h-7 w-7 animate-spin text-[#d4b475]" />
+          <span className="rounded-full bg-[#133329]/85 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#f6f1e9]">
+            Loading Stream...
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function TrustStripBar() {
   const trustBadges = useShowroomStore((s) => s.siteCms.brandInfo.trustBadges);
   const icons = [Users, Truck, ShieldCheck];
@@ -495,12 +552,10 @@ export function RealHomesReelsSection() {
                 className="group relative aspect-[9/14] w-[220px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-black shadow-md transition-transform duration-300 hover:-translate-y-1 sm:w-[250px]"
               >
                 {isPlaying && reel.videoUrl ? (
-                  <video
+                  <SmoothVideoPlayer
                     src={reel.videoUrl}
                     poster={reel.posterUrl}
-                    controls
                     autoPlay
-                    playsInline
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -756,12 +811,10 @@ export function DigitalVideoShowcase() {
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-[#133329]/12 bg-white p-3 shadow-sm sm:rounded-3xl sm:p-5">
         <div className="relative flex aspect-[16/10] max-h-[540px] w-full items-center justify-center overflow-hidden rounded-xl bg-[#0e271f] sm:aspect-[16/9] sm:rounded-2xl">
-          <video
+          <SmoothVideoPlayer
             key={selectedVideo.id}
             src={selectedVideo.videoUrl || undefined}
             poster={selectedVideo.posterUrl}
-            controls
-            playsInline
             className={`h-full ${isPortrait ? 'w-auto max-w-full object-contain' : 'w-full object-cover'}`}
           />
         </div>

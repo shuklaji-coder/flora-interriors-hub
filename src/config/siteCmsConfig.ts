@@ -275,7 +275,7 @@ export const DEFAULT_SITE_CMS_CONFIG: SiteCmsConfig = {
     showroomTimings: 'Open Daily • 10:00 AM – 8:30 PM',
     googleMapsQuery:
       'Flora Interiors Hub, The Pune East Building, Near Loni Kalbhor Toll, Solapur Road, Pune 412201',
-    droneVideoUrl: '/videos/IMG_4890.mp4',
+    droneVideoUrl: '/videos/7ECC8B8F-091D-42D9-933C-E5AB789CEABD.MP4',
   },
   categories: [
     { id: 'cat-wallpapers', label: 'Wallpapers', category: 'Surface Finishes', icon: 'wallpapers', active: true },
@@ -437,12 +437,24 @@ export const DEFAULT_SITE_CMS_CONFIG: SiteCmsConfig = {
 
 export function mergeSiteCmsConfig(partial?: Partial<SiteCmsConfig> | null): SiteCmsConfig {
   if (!partial) return DEFAULT_SITE_CMS_CONFIG;
+  const legacyPattern = /\/videos\/IMG_4\d+\.mp4/i;
+  const rawDrone = partial.brandInfo?.droneVideoUrl;
+  const safeDroneUrl =
+    rawDrone && !legacyPattern.test(rawDrone)
+      ? rawDrone
+      : DEFAULT_SITE_CMS_CONFIG.brandInfo.droneVideoUrl;
+
+  const incomingVideos = Array.isArray(partial.videos)
+    ? partial.videos.filter((v) => v?.videoUrl && !legacyPattern.test(v.videoUrl))
+    : [];
+
   return {
     theme: { ...DEFAULT_SITE_CMS_CONFIG.theme, ...(partial.theme || {}) },
     sections: { ...DEFAULT_SITE_CMS_CONFIG.sections, ...(partial.sections || {}) },
     brandInfo: {
       ...DEFAULT_SITE_CMS_CONFIG.brandInfo,
       ...(partial.brandInfo || {}),
+      droneVideoUrl: safeDroneUrl,
       servicesRibbon:
         Array.isArray(partial.brandInfo?.servicesRibbon) && partial.brandInfo.servicesRibbon.length > 0
           ? partial.brandInfo.servicesRibbon
@@ -473,8 +485,8 @@ export function mergeSiteCmsConfig(partial?: Partial<SiteCmsConfig> | null): Sit
         ? partial.makeovers
         : DEFAULT_SITE_CMS_CONFIG.makeovers,
     videos:
-      Array.isArray(partial.videos) && partial.videos.length > 0
-        ? partial.videos
+      incomingVideos.length > 0
+        ? incomingVideos
         : DEFAULT_SITE_CMS_CONFIG.videos,
     usps:
       Array.isArray(partial.usps) && partial.usps.length > 0

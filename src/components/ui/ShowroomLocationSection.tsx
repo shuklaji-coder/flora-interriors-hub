@@ -152,7 +152,7 @@ export function ShowroomLocationSection() {
                     muted
                     controls
                     playsInline
-                    className="h-full w-full object-cover"
+                    className="h-full w-full bg-[#0e271f] object-contain"
                   />
                 ) : (
                   <motion.img

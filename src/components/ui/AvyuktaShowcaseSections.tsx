@@ -730,15 +730,17 @@ export function ShopBestsellersTabs({
 
 export function DigitalVideoShowcase() {
   const videos = useShowroomStore((s) => s.siteCms.videos);
-  const featuredVideos = useMemo(
-    () => videos.filter((v) => v.aspect === '16:9' && v.videoUrl).slice(0, 4),
-    [videos]
-  );
+  const featuredVideos = useMemo(() => {
+    const landscape = videos.filter((v) => v.aspect === '16:9' && v.videoUrl);
+    return (landscape.length > 0 ? landscape : videos.filter((v) => Boolean(v.videoUrl))).slice(0, 4);
+  }, [videos]);
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
   const selectedVideo =
     featuredVideos.find((v) => v.id === selectedVideoId) || featuredVideos[0];
 
   if (!selectedVideo) return null;
+
+  const isPortrait = selectedVideo.aspect === '9:16';
 
   return (
     <section aria-label="Product Showcase Digital Experience" className="mt-14 sm:mt-20">
@@ -753,14 +755,14 @@ export function DigitalVideoShowcase() {
       </div>
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-[#133329]/12 bg-white p-3 shadow-sm sm:rounded-3xl sm:p-5">
-        <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-black sm:rounded-2xl">
+        <div className="relative flex aspect-[16/10] max-h-[540px] w-full items-center justify-center overflow-hidden rounded-xl bg-[#0e271f] sm:aspect-[16/9] sm:rounded-2xl">
           <video
             key={selectedVideo.id}
             src={selectedVideo.videoUrl || undefined}
             poster={selectedVideo.posterUrl}
             controls
             playsInline
-            className="h-full w-full object-cover"
+            className={`h-full ${isPortrait ? 'w-auto max-w-full object-contain' : 'w-full object-cover'}`}
           />
         </div>
 

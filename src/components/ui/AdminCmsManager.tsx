@@ -33,10 +33,8 @@ const SECTION_LABELS: Array<{ key: keyof SiteSectionsVisibility; label: string }
   { key: 'showCollectionMarquee', label: 'Showroom Photo Marquee' },
   { key: 'showBrowseCategories', label: 'Browse by Categories Carousel' },
   { key: 'categoriesAutoSlide', label: 'Categories Left-to-Right Auto-Slide' },
-  { key: 'showWhatsNewBento', label: "What's New 5-Card Bento Grid" },
   { key: 'showTrendingMarquee', label: 'Trending Products Auto-Scroller' },
   { key: 'showBestsellersTabs', label: 'Shop Our Bestsellers (Tabbed)' },
-  { key: 'showDepartmentsGrid', label: 'Showroom Sections (11 Departments)' },
   { key: 'showRealHomesReels', label: 'Real Homes Video Reels Section' },
   { key: 'showElevateLifestyle', label: 'Elevate Your Lifestyle (4 Cards)' },
   { key: 'showDigitalVideoShowcase', label: 'Digital Showroom Video Showcase' },
@@ -826,88 +824,6 @@ export function AdminCmsManager({ mode, categoriesList }: AdminCmsManagerProps) 
                   className="w-full rounded-xl border border-[#133329]/15 px-3 py-2"
                 />
               </label>
-            </div>
-          </div>
-
-          {/* What's New 5-Card Bento Editor */}
-          <div className="rounded-2xl border border-[#133329]/10 bg-white p-5 shadow-sm">
-            <h4 className="font-serif text-xl font-semibold text-[#133329]">
-              What&apos;s New Bento Grid (5 Featured Looks)
-            </h4>
-            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-              {draft.bentoItems.map((tile, idx) => (
-                <div
-                  key={tile.id}
-                  className="space-y-2 rounded-xl border border-[#133329]/12 bg-[#f6f1e9]/45 p-3 text-xs"
-                >
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      value={tile.tag}
-                      placeholder="Tag"
-                      onChange={(e) => {
-                        const next = [...draft.bentoItems];
-                        next[idx] = { ...tile, tag: e.target.value };
-                        setDraft({ ...draft, bentoItems: next });
-                      }}
-                      className="rounded-lg border border-[#133329]/15 bg-white px-2.5 py-1.5"
-                    />
-                    <select
-                      value={tile.category}
-                      onChange={(e) => {
-                        const next = [...draft.bentoItems];
-                        next[idx] = {
-                          ...tile,
-                          category: e.target.value as ProductCategory,
-                        };
-                        setDraft({ ...draft, bentoItems: next });
-                      }}
-                      className="rounded-lg border border-[#133329]/15 bg-white px-2.5 py-1.5"
-                    >
-                      {categoriesList.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <input
-                    type="text"
-                    value={tile.title}
-                    placeholder="Title"
-                    onChange={(e) => {
-                      const next = [...draft.bentoItems];
-                      next[idx] = { ...tile, title: e.target.value };
-                      setDraft({ ...draft, bentoItems: next });
-                    }}
-                    className="w-full rounded-lg border border-[#133329]/15 bg-white px-2.5 py-1.5 font-medium"
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      value={tile.imageUrl}
-                      placeholder="Image URL"
-                      onChange={(e) => {
-                        const next = [...draft.bentoItems];
-                        next[idx] = { ...tile, imageUrl: e.target.value };
-                        setDraft({ ...draft, bentoItems: next });
-                      }}
-                      className="rounded-lg border border-[#133329]/15 bg-white px-2.5 py-1.5"
-                    />
-                    <input
-                      type="text"
-                      value={tile.cta}
-                      placeholder="CTA Text"
-                      onChange={(e) => {
-                        const next = [...draft.bentoItems];
-                        next[idx] = { ...tile, cta: e.target.value };
-                        setDraft({ ...draft, bentoItems: next });
-                      }}
-                      className="rounded-lg border border-[#133329]/15 bg-white px-2.5 py-1.5"
-                    />
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
 

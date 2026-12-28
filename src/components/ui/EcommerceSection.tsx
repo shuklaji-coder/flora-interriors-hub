@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Camera,
   CheckCircle2,
   ChevronDown,
   Mail,
   MapPin,
-  Maximize2,
   MessageCircle,
   Pause,
   Phone,
@@ -16,7 +14,6 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { shopMediaConfig } from '../../config/shopMedia';
 import type { CmsBrandPartner } from '../../config/siteCmsConfig';
 import {
   showroomConfig,
@@ -32,7 +29,6 @@ import {
   ElevateLifestyleSection,
   FooterUspStrip,
   RealHomesReelsSection,
-  ShopBestsellersTabs,
   TrustStripBar,
 } from './AvyuktaShowcaseSections';
 import { BrandPartnersSection } from './BrandPartnersSection';
@@ -90,12 +86,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'name-asc'>('featured');
   const [viewLimit, setViewLimit] = useState<12 | 30 | 'all'>(30);
   const [isProductMarqueePaused, setIsProductMarqueePaused] = useState(false);
-  const [isGalleryMarqueePaused, setIsGalleryMarqueePaused] = useState(false);
-  const [lightboxPhoto, setLightboxPhoto] = useState<{
-    url: string;
-    title: string;
-    caption: string;
-  } | null>(null);
   const [clientRole, setClientRole] = useState<'Homeowner' | 'Interior Designer / Trade'>(
     'Homeowner'
   );
@@ -202,7 +192,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
   };
 
   const activeBanner = banners.find((b) => b.active);
-  const galleryPhotos = shopMediaConfig.galleryPhotos.slice(0, 12);
   const showroomMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     siteCms.brandInfo.address
   )}`;
@@ -213,17 +202,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
     const featured = products.filter((p) => p.featured || p.bestSeller);
     return (featured.length >= 6 ? featured : products).slice(0, 10);
   }, [products]);
-
-  useEffect(() => {
-    if (!lightboxPhoto) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setLightboxPhoto(null);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [lightboxPhoto]);
 
   const handleJumpToZone = (product: ProductItem) => {
     const zone = showroomConfig.zones.find((z) => z.id === product.zoneId);
@@ -322,96 +300,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
           </div>
         </motion.div>
 
-        {/* ==================== SHOWROOM PHOTO MARQUEE ==================== */}
-        {cmsSections.showCollectionMarquee && (
-        <div id="showroom-photo-grid" className="mt-10 sm:mt-14">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-wrap items-end justify-between gap-3 border-b border-[#133329]/12 pb-4"
-          >
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#b9975b]">
-                <Camera className="h-3.5 w-3.5" />
-                Real Showroom Collection
-              </div>
-              <h3 className="mt-1 font-serif text-2xl font-semibold text-[#133329] sm:text-3xl lg:text-4xl">
-                Our Collection
-              </h3>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsGalleryMarqueePaused((paused) => !paused)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#133329]/20 bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#133329] transition hover:border-[#b9975b]"
-              >
-                {isGalleryMarqueePaused ? (
-                  <>
-                    <Play className="h-3 w-3 text-[#b9975b]" />
-                    Resume
-                  </>
-                ) : (
-                  <>
-                    <Pause className="h-3 w-3 text-[#b9975b]" />
-                    Pause
-                  </>
-                )}
-              </button>
-              <span className="rounded-full border border-[#133329]/15 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-[#133329]/75">
-                Tap Any Photo to Zoom
-              </span>
-            </div>
-          </motion.div>
-
-          <div className="marquee-wrapper relative -mx-4 mt-4 overflow-hidden px-4 sm:mx-0 sm:mt-5 sm:px-0">
-            <div
-              className="animate-marquee-ltr gap-2.5 sm:gap-4"
-              style={{
-                animationDuration: '48s',
-                animationPlayState: isGalleryMarqueePaused ? 'paused' : undefined,
-              }}
-            >
-              {[...galleryPhotos, ...galleryPhotos].map((photo, idx) => (
-                <motion.button
-                  key={`${photo.id}-${idx}`}
-                  type="button"
-                  whileHover={{ y: -4 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() =>
-                    setLightboxPhoto({
-                      url: photo.imageUrl,
-                      title: photo.title,
-                      caption: photo.caption,
-                    })
-                  }
-                  className="flora-sheen-card group relative aspect-[16/11] w-[220px] shrink-0 overflow-hidden rounded-xl border border-[#133329]/12 bg-[#133329] text-left shadow-sm transition-shadow hover:border-[#b9975b] hover:shadow-xl sm:w-[300px] sm:rounded-2xl"
-                >
-                  <img
-                    src={photo.imageUrl}
-                    alt={photo.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover opacity-95 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                  <div className="absolute inset-0 border-[5px] border-white/0 transition group-hover:border-white/10" />
-                  <Maximize2 className="absolute right-2.5 top-2.5 hidden h-3.5 w-3.5 text-white/85 opacity-0 transition group-hover:opacity-100 sm:block" />
-                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-3">
-                    <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#d4b475] sm:text-[9px]">
-                      {photo.tag}
-                    </div>
-                    <div className="mt-0.5 line-clamp-2 font-serif text-[13px] font-medium leading-tight text-white sm:truncate sm:text-base">
-                      {photo.title}
-                    </div>
-                  </div>
-                </motion.button>
-              ))}
-            </div>
-          </div>
-        </div>
-        )}
-
         {/* ==================== BROWSE BY CATEGORIES (ICON CAROUSEL) ==================== */}
         {cmsSections.showBrowseCategories && (
           <BrowseByCategoriesSection
@@ -481,11 +369,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
               </div>
             </div>
           </div>
-        )}
-
-        {/* ==================== SHOP OUR BESTSELLERS (TABBED) ==================== */}
-        {cmsSections.showBestsellersTabs && (
-          <ShopBestsellersTabs onJumpToZone={handleJumpToZone} />
         )}
 
         <div id="catalogue-index" className="mt-12 scroll-mt-20 sm:mt-16">
@@ -1330,50 +1213,6 @@ export function EcommerceSection({ onJumpToZone }: EcommerceSectionProps) {
           </div>
         </div>
       </footer>
-
-
-      <AnimatePresence>
-        {lightboxPhoto && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightboxPhoto(null)}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-3 backdrop-blur-md sm:p-6"
-          >
-            <button
-              type="button"
-              aria-label="Close photo preview"
-              onClick={() => setLightboxPhoto(null)}
-              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 sm:right-6 sm:top-6"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#133329] shadow-2xl"
-            >
-              <img
-                src={lightboxPhoto.url}
-                alt={lightboxPhoto.title}
-                className="max-h-[70dvh] w-full bg-black object-contain sm:max-h-[76vh]"
-              />
-              <div className="px-4 py-3 text-[#f6f1e9] sm:px-5 sm:py-3.5">
-                <div className="font-serif text-lg font-medium text-white sm:text-xl">
-                  {lightboxPhoto.title}
-                </div>
-                <div className="mt-0.5 text-xs text-[#ebe2d3]/80">
-                  {lightboxPhoto.caption}
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }
